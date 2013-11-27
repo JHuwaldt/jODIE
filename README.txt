@@ -9,7 +9,7 @@ jODIE is a Java wrapper program for the OTIS utility "ODIE".  jODIE can read n-d
 
 jODIE works by calling the native FORTRAN program "odie" in the background hiding it's complexities from the user.  The ODIE executive program is supplied with jODIE but it requires the full OTIS 4 package in order to compile and run it.  If you do not have OTIS, this program will not be useful!
 
-OTIS stands for "Optimal Trajectories by Implicit Simulation" and is a trajectory analysis and optimization simulation program developed by NASA and Boeing and is used primarily for aerospace applications in the United States.  OTIS itself is restricted by US Export Regulations (ITAR in particular) and so can not be distributed by online.  However, the ODIE utility and any tools that work with it are not export restricted.  You can find out more about OTIS here:
+OTIS stands for "Optimal Trajectories by Implicit Simulation" and is a trajectory analysis and optimization simulation program developed by NASA and Boeing and is used primarily for aerospace applications in the United States.  OTIS and ODIE are products of the United States government and are in the public domain.  OTIS itself is restricted by US Export Regulations (ITAR in particular) and so can not be distributed by me.  However, the ODIE utility and any tools that work with it are not export restricted.  You can find out more about OTIS here:
 http://otis.grc.nasa.gov
 
 
@@ -19,7 +19,7 @@ Version 1.0.0	27-NOV-2013
 
 
 Legal notice:
-Table Reader functional table reading and writing program.
+jODIE -- The OTIS ODIE utility wrapper program.
 Copyright (C) 2013  Joseph A. Huwaldt <jhuwaldt@me.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
