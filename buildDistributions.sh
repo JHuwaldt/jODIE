@@ -12,6 +12,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/jODIE.jar $DEST_DIR/.
+cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
 mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
@@ -28,6 +29,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/jODIE.jar $DEST_DIR/.
+cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 
@@ -59,6 +61,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp -r dist/jODIE.app $DEST_DIR/.
+cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 hdiutil create dist/jODIE_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname jODIE -ov 
 # hdiutil convert dist/jODIE_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
