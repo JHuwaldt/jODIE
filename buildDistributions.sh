@@ -36,8 +36,8 @@ DEST_FILE_PFX="jODIE_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
 svn export file:///Users/jhuwaldt/Programming/Repositories/jODIE/trunk/ $DEST_DIR
-rm -rf $DEST_DIR/dist/jODIE.app
 rm -rf $DEST_DIR/art
+mkdir $DEST_DIR/dist
 cp dist/JODIE.jar $DEST_DIR/dist/.
 cp -r dist/jODIE.app $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
