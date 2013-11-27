@@ -5,6 +5,8 @@
 !   ODIE  OTIS Data Interactive Examiner
 !   A program to examine tabluar data input used in OTIS
 !
+!   ODIE is a product of the United States Government and is in the public domain.
+!
 ! History of Code Changes:
 ! ========================
 ! J.P.Riehl    Added changes to run with the OTIS 4 directory structure, 
