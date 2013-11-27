@@ -1,0 +1,44 @@
+README for:  jODIE
+Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Version:  1.0.0
+Date:  November 27, 2013
+Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
+
+
+jODIE is a Java wrapper program for the OTIS utility "ODIE".  jODIE can read n-dimensional functional tables from various file formats and convert between them and the native OTIS table format. In addition, jODIE allows you to preview how OTIS will interpret a particular table with various interpolation options by plotting the table data overlaid with how OTIS will interpolate the table.
+
+jODIE works by calling the native FORTRAN program "odie" in the background hiding it's complexities from the user.  The ODIE executive program is supplied with jODIE but it requires the full OTIS 4 package in order to compile and run it.  If you do not have OTIS, this program will not be useful!
+
+OTIS stands for "Optimal Trajectories by Implicit Simulation" and is a trajectory analysis and optimization simulation program developed by NASA and Boeing and is used primarily for aerospace applications in the United States.  OTIS itself is restricted by US Export Regulations (ITAR in particular) and so can not be distributed by online.  However, the ODIE utility and any tools that work with it are not export restricted.  You can find out more about OTIS here:
+http://otis.grc.nasa.gov
+
+
+Revision History:
+Version 1.0.0	27-NOV-2013
+* Initial release of the ODIE program based on TableReader version 1.13.0.
+
+
+Legal notice:
+Table Reader functional table reading and writing program.
+Copyright (C) 2013  Joseph A. Huwaldt <jhuwaldt@me.com>
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.  Or visit the Free Software Foundation's web site:
+    http://www.gnu.org/copyleft/gpl.html
+
+Some of the code for this program is protected by the GNU Lesser General Public License.  You can find a copy of this license included with the program and with the source code.
+
+Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html).  You can find a copy of this license included with the program and with the source code.
+
+The source code for this program is available for download here:
+http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
+
+Feel free to contact me if you have any problems or questions about this program.
+
+Ad astra,
+
+Joseph A. Huwaldt
+jhuwaldt@me.com
