@@ -1,7 +1,7 @@
 /*
 *   MathTools  -- A collection of useful math utility routines.
 *
-*   Copyright (C) 1999-2013 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2014 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -33,9 +33,9 @@ import java.math.BigInteger;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version March 7, 2013
+*  @version January 23, 2014
 **/
-public class MathTools {
+public final class MathTools {
 
 	/**
 	*  The natural logarithm of 10.
@@ -57,31 +57,47 @@ public class MathTools {
     **/
     public static final double MIN_LOG = Math.log(Double.MIN_VALUE);
     
-	/**
-	*	The smallest roundoff in quantities of double size 0, EPS, such that 0 + EPS > 0.
-	**/
-	public static final double EPS = epsilon(0.);
-	
-	/**
-	*	Square-Root of EPS.
-	**/
-	public static final double SQRT_EPS = Math.sqrt(EPS);
-	
-	/**
-	*	The smallest roundoff in quantities of float size 0, EPSF, such that 0 + EPSF > 0.
-	**/
-	public static final double EPSF = epsilon(0F);
-	
-	/**
-	*	The smallest roundoff in quantities of double size 1, EPS1, such that 1 + EPS1 > 1.
-	**/
-	public static final double EPS1 = epsilon(1.);
-	
-	/**
-	*	The smallest roundoff in quantities of float size 1, EPSF1, such that 1 + EPSF1 > 1.
-	**/
-	public static final double EPSF1 = epsilon(1F);
-	
+    /**
+     * The machine epsilon (macheps) or unit roundoff for <code>double</code> in the Java environment.
+     * Machine epsilon gives an upper bound on the relative error due to rounding in floating
+     * point arithmetic.  Machine epsilon is the smallest number such that (1.0 + EPS != 1.0).
+     */
+    public static final double EPS;
+    static {
+        //  Estimate MACHEPS
+        double machEps = 1.0;
+        do {
+            machEps /= 2.0;
+        } while ((1.0 + (machEps / 2.0)) != 1.0);
+        EPS = machEps;
+    }
+    
+    /**
+     * Square-root of the machine epsilon for <code>double</code>.
+     */
+    public static final double SQRT_EPS = Math.sqrt(EPS);
+    
+    /**
+     * The machine epsilon (macheps) or unit roundoff for <code>float</code> in the Java environment.
+     * Machine epsilon gives an upper bound on the relative error due to rounding in floating
+     * point arithmetic.  Machine epsilon is the smallest number such that (1F + EPSF != 1F).
+     */
+    public static final float EPSF;
+    static {
+        //  Estimate MACHEPSF
+        float machEps = 1.0f;
+        do {
+            machEps /= 2.0f;
+        } while ((float)(1.0 + (machEps / 2.0)) != 1.0);
+        EPSF = machEps;
+    }
+    
+    /**
+     * Square-root of the machine epsilon for <code>float</code>.
+     */
+    public static final float SQRT_EPSF = (float)Math.sqrt(EPSF);
+    
+    
 	/**
 	*  Prevent anyone from instantiating this utility class.
 	**/
@@ -634,16 +650,18 @@ public class MathTools {
 		return -tmp + Math.log(2.5066282746310005*ser/x);
 	}
 	
-	/**
-	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
-	**/
+    /**
+     * Returns the smallest roundoff in quantities of size x, EPSILON, such that x + EPSILON > x.
+     * This is the Units in the Last Place (ULP) and is different than the machine roundoff EPS (macheps).
+     */
 	public static double epsilon(double x) {
 		return Math.ulp(x);
 	}
 	
-	/**
-	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
-	**/
+    /**
+     * Returns the smallest roundoff in quantities of size x, EPSILON, such that x + EPSILON > x.
+     * This is the Units in the Last Place (ULP) and is different than the machine roundoff EPS (macheps).
+     */
 	public static float epsilon(float x) {
 		return Math.ulp(x);
 	}
@@ -653,7 +671,7 @@ public class MathTools {
      * machine precision.
      */
     public static boolean isApproxEqual(double a, double b) {
-        return Math.abs(a - b) < Math.ulp(a);
+        return Math.abs(a - b) < EPS;
     }
     
     /**
@@ -661,7 +679,23 @@ public class MathTools {
      * machine precision.
      */
     public static boolean isApproxEqual(float a, float b) {
-        return Math.abs(a - b) < Math.ulp(a);
+        return Math.abs(a - b) < EPSF;
+    }
+    
+    /**
+     * Returns true if the supplied number is approximately zero to within
+     * machine precision.
+     */
+    public static boolean isApproxZero(double a) {
+        return Math.abs(a) < EPS;
+    }
+    
+    /**
+     * Returns true if the supplied number is approximately zero to within
+     * machine precision.
+     */
+    public static boolean isApproxZero(float a) {
+        return Math.abs(a) < EPSF;
     }
     
 	/**
