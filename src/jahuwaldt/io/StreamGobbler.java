@@ -26,7 +26,7 @@ import java.io.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Michael C. Daconta, JavaWorld.com, 12/29/00
-*  @version   November 4, 2013
+*  @version   January 30, 2014
 **/
 public class StreamGobbler extends Thread {
     private InputStream is;
@@ -108,7 +108,7 @@ public class StreamGobbler extends Thread {
 	}
 	
     /**
-     * Return the number of lines of output from ODIE that are currently
+     * Return the number of lines of output that are currently
      * buffered.
      */
     public int getNumberOfLines() {
