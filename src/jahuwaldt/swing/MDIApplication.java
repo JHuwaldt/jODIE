@@ -10,11 +10,13 @@
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 *
 *      --- Joseph A. Huwaldt
-**/
+*/
 package jahuwaldt.swing;
 
+import java.awt.Dialog;
 import java.lang.ref.SoftReference;
 import java.awt.Frame;
+import java.awt.Window;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
@@ -34,52 +36,51 @@ import net.roydesign.app.AboutJMenuItem;
 
 
 /**
-*  This is a wrapper for an application instance.  It is an extension of
-*  Steve Roy's excellent MRJ Adapter package "Application" that
-*  adds Window Menu support and other features used by Multi-Document-Interface
-*  (MDI) applications.  Under MacOS X, an application instance will automatically call
-*  "handleNew()" method if the user brings the application forward and there
-*  are no open window's registered.  On non-Mac platforms, the application will quit
-*  once the last document window has been closed.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  April 25, 2004
-*  @version   September 14, 2012
-**/
+ * This is a wrapper for an application instance. It is an extension of Steve Roy's
+ * excellent MRJ Adapter package "Application" that adds Window Menu support and other
+ * features used by Multi-Document-Interface (MDI) applications. Under MacOS X, an
+ * application instance will automatically call "handleNew()" method if the user brings
+ * the application forward and there are no open window's registered. On non-Mac
+ * platforms, the application will quit once the last document window has been closed.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: April 25, 2004
+ * @version January 29, 2014
+ */
 public class MDIApplication extends Application {
 
 	/**
 	*  A list of all open document windows.
-	**/
-	private static Stack<Frame> openWindows = new Stack<Frame>();
+	*/
+	private static Stack<Window> openWindows = new Stack<Window>();
 	
 	/**
 	*  A list of references to JMenu objects used to hold "Windows" menus.
-	**/
+	*/
 	private static ArrayList<SoftReference<JMenu>> windowsMenus = new ArrayList<SoftReference<JMenu>>();
 	
 	/**
-	*  A list of objects that want to be notified if the application is going'
+	*  A list of objects that want to be notified if the application is going
 	*  to quit.
-	**/
+	*/
 	private static List<QuitListener> quitList = new ArrayList<QuitListener>();
 	
 	/**
 	*  The resource bundle for this application.
-	**/
+	*/
 	private ResourceBundle resBundle = null;
 	
 	/**
 	*  The filename filter for this application.
-	**/
+	*/
 	private FilenameFilter fnFilter = null;
 	
 	
 	//-------------------------------------------------------------------------
 	/**
 	*  Constructor a new Application instance with no name.
-	**/
+	*/
 	public MDIApplication() {
 		
 		//  Handle "Application ReOpen Event" by bringing a window forward or by creating a
@@ -89,7 +90,7 @@ public class MDIApplication extends Application {
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
-					Frame window = openWindows.peek();
+					Window window = openWindows.peek();
 					window.setVisible(true);
 					
 				} else {
@@ -105,7 +106,7 @@ public class MDIApplication extends Application {
 	*  Constructor a new Application instance that has the specified name.
 	*
 	*  @param  name  The name of the application.
-	**/
+	*/
 	public MDIApplication( String name ) {
 
 		//  Set the application name.
@@ -118,7 +119,7 @@ public class MDIApplication extends Application {
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
-					Frame window = openWindows.peek();
+					Window window = openWindows.peek();
 					window.setVisible(true);
 					
 				} else {
@@ -132,11 +133,11 @@ public class MDIApplication extends Application {
 	//-------------------------------------------------------------------------
 	/**
 	*  Used to set the resource bundle for this application.  This is provided as
-	*  a convencience for storing the resource bundle so that it is accessible
+	*  a convenience for storing the resource bundle so that it is accessible
 	*  throughout an application.
 	*
 	*  @param bundle  The resource bundle to be stored with this application.
-	**/
+	*/
 	public void setResourceBundle(ResourceBundle bundle) {
 		this.resBundle = bundle;
 	}
@@ -144,18 +145,18 @@ public class MDIApplication extends Application {
 	/**
 	*  Returns the resource bundle stored with this application.  If no resource
 	*  bundle has been stored, then null is returned.
-	**/
+	*/
 	public ResourceBundle getResourceBundle() {
 		return resBundle;
 	}
 	
 	/**
 	*  Used to set the filename filter for this application.  This is provided as
-	*  a convencience for storing the filename filter so that it is accessible
+	*  a convenience for storing the filename filter so that it is accessible
 	*  throughout an application.
 	*
 	*  @param filter  The filename filter to be stored with this application.
-	**/
+	*/
 	public void setFilenameFilter(FilenameFilter filter) {
 		this.fnFilter = filter;
 	}
@@ -163,21 +164,23 @@ public class MDIApplication extends Application {
 	/**
 	*  Return a reference to this application's file name filter or null
 	*  if a filename filter has not been stored.
-	**/
+	*/
 	public FilenameFilter getFilenameFilter() {
 		return fnFilter;
 	}
 	
-	/**
-	*  Register the supplied window with the list of windows managed by this
-	*  MDI Application.  Technically, the window should be made visible before
-	*  calling this method to avoid an inconsistant user interface state (a window
-	*  listed in the "Windows" menu, but not visible).  The window will be removed
-	*  from the "Windows" menu when it's "dispose" method is called.
-	*
-	*  @param  window  The window to be added to the list of open windows.
-	**/
-	public void addWindow(Frame window) {
+    /**
+     * Register the supplied window with the list of windows managed by this MDI
+     * Application. Technically, the window should be made visible before calling this
+     * method to avoid an inconsistent user interface state (a window listed in the
+     * "Windows" menu, but not visible). The window will be removed from the "Windows"
+     * menu when it's "dispose" method is called.
+     *
+     * @param window The window to be added to the list of open windows.
+     */
+	public void addWindow(Window window) {
+        if (openWindows.contains(window)) return;   //  Don't add a window twice.
+        
 		//  Add the window to the list of open windows.
 		openWindows.push(window);
 		
@@ -202,7 +205,7 @@ public class MDIApplication extends Application {
 			
             @Override
 			public void windowActivated(WindowEvent e) {
-				Frame aWindow = (Frame)e.getWindow();
+				Window aWindow = e.getWindow();
 				int idx = openWindows.indexOf(aWindow);
 				if (idx < 0)	return;
 				removeMenuItem(openWindows.size() - idx - 1);
@@ -215,15 +218,15 @@ public class MDIApplication extends Application {
 	}
 	
 	/**
-	*  Register an object to recieve notification that the application is going to quit soon.
-	**/
+	*  Register an object to receive notification that the application is going to quit soon.
+	*/
 	public void addQuitListener(QuitListener listener) {
 		quitList.add(listener);
 	}
 	
 	/**
 	*  Method to remove a quit listener from the list of quit listeners for this application.
-	**/
+	*/
 	public void removeQuitListener(QuitListener listener) {
 		quitList.remove(listener);
 	}
@@ -231,9 +234,9 @@ public class MDIApplication extends Application {
 	/**
 	*  Returns a reference to the top-most window in the list of all open windows registered with
 	*  this application.  If there are no open windows, null is returned.
-	**/
-	public Frame getTopWindow() {
-		Frame window = null;
+	*/
+	public Window getTopWindow() {
+		Window window = null;
 		if (!openWindows.empty())
 			window = openWindows.peek();
 		return window;
@@ -241,8 +244,8 @@ public class MDIApplication extends Application {
 	
 	/**
 	*  Get an unmodifiable list of all the currently open windows in the application.
-	**/
-	public List<Frame> allOpenWindows() {
+	*/
+	public List<Window> allOpenWindows() {
 		return Collections.unmodifiableList(openWindows);
 	}
 	
@@ -250,7 +253,7 @@ public class MDIApplication extends Application {
 	*  Get a new JMenu instance that can be used as a Windows menu using
 	*  the specified title (typically "Windows").  The menu that is returned
 	*  is maintained by this class and should not be modified by the user.
-	**/
+	*/
 	public JMenu newWindowsMenu(String title) {
 		JMenu menu = new JMenu(title);
 		
@@ -267,8 +270,8 @@ public class MDIApplication extends Application {
 	*  it's title.  This method will update the titles shown in the Windows menu.
 	*
 	*  @param  window  The window that has changed titles.
-	**/
-	public void windowTitleChanged(Frame window) {
+	*/
+	public void windowTitleChanged(Window window) {
 		//  Find the window in the list of open windows.
 		int idx = openWindows.indexOf(window);
 		if (idx < 0)	return;
@@ -278,7 +281,7 @@ public class MDIApplication extends Application {
 		
 		if (idx >= 0 && windowsMenus.size() > 0 ) {
 			//  Get the new title.
-			String title = window.getTitle();
+			String title = getWindowTitle(window);
 			
 			//  Loop over all the Windows Menus in existence.
 			for (SoftReference<JMenu> ref : windowsMenus ) {
@@ -292,14 +295,33 @@ public class MDIApplication extends Application {
 		}
 	}
 	
+    /**
+     * Return the title of the given window (assuming it is either a Frame or a Dialog).
+     * If it is actually a Window instance, this returns the title of the parent Frame.
+     *
+     * @param window The window to return the title for.
+     */
+    private static String getWindowTitle(Window window) {
+        String title;
+        if (window instanceof Frame)
+            title = ((Frame) window).getTitle();
+        else if (window instanceof Dialog)
+            title = ((Dialog) window).getTitle();
+        else {
+            Frame frame = AppUtilities.getFrameForComponent(window);
+            title = frame.getTitle();
+        }
+        return title;
+    }
+
 	/**
 	*  Method that adds a menu item to the specified menu for each
 	*  open window.
-	**/
+	*/
 	private void createNewMenuItems(JMenu menu) {
 		for (int i=openWindows.size()-1; i >= 0; --i) {
-			Frame window = openWindows.get(i);
-			JMenuItem item = new JMenuItem(window.getTitle());
+			Window window = openWindows.get(i);
+			JMenuItem item = new JMenuItem(getWindowTitle(window));
 			item.addActionListener(new MenuListener(window));
 			menu.add(item);
 		}
@@ -307,11 +329,11 @@ public class MDIApplication extends Application {
 	
 	/**
 	*  Method that adds a single new menu item to the top of ALL the Windows menus.
-	**/
-	private void addNewMenuItem(Frame window) {
+	*/
+	private void addNewMenuItem(Window window) {
 		if (windowsMenus.size() > 0) {
 		
-			String title = window.getTitle();
+			String title = getWindowTitle(window);
 			for (Iterator<SoftReference<JMenu>> i=windowsMenus.iterator(); i.hasNext();) {
 				JMenu menu = i.next().get();
 				
@@ -329,7 +351,7 @@ public class MDIApplication extends Application {
 	
 	/**
 	*  Method that removes a single menu item from ALL of the Windows menus.
-	**/
+	*/
 	private static void removeMenuItem(int idx) {
 		if (windowsMenus.size() > 0) {
 		
@@ -348,10 +370,10 @@ public class MDIApplication extends Application {
 	/**
 	*  Class that provides an action listener for Window menu items.
 	*  When this listener is called, it brings it's window to the front.
-	**/
+	*/
 	private class MenuListener implements ActionListener {
-		private final Frame theWindow;
-		MenuListener(Frame window) {
+		private final Window theWindow;
+		MenuListener(Window window) {
 			theWindow = window;
 		}
         @Override
@@ -364,7 +386,7 @@ public class MDIApplication extends Application {
 	*  Method used to create an about menu item for use in this application.
 	*
 	*  @return A reference to the newly created about menu item or null if an item was not created.
-	**/
+	*/
 	public AboutJMenuItem createAboutMenuItem() {	return null;	}
 
 	/**
@@ -376,16 +398,16 @@ public class MDIApplication extends Application {
 	*  @param  event  The event that caused this method to be called.  May be "null"
 	*                 if this method is called by MDIApplication or one of it's subclasses.
 	*  @return A reference to the newly created window frame or null if a window was not created.
-	**/
+	*/
 	public Frame handleNew( ActionEvent event) { return null; }
 	
 	/**
 	*  Handle the user choosing "Close" from the File menu.  This implementation
 	*  dispatches a "Window Closing" event on the top most window.
-	**/
+	*/
 	public void handleClose( ActionEvent event ) {
 		if (openWindows.size() > 0) {
-			Frame window = openWindows.peek();
+			Window window = openWindows.peek();
 			window.dispatchEvent( new WindowEvent( window, WindowEvent.WINDOW_CLOSING ) );
 		}
 	}
@@ -398,7 +420,7 @@ public class MDIApplication extends Application {
 	*  cause a hang when displaying dialogs after choosing quit.  This implementation
 	*  dispatches a separate "window closing" event to each window.  This gives each
 	*  window an opportunity to cancel the quit process.
-	**/
+	*/
 	public synchronized void handleQuit( ActionEvent event ) {
 		
 		if (quitFlag)   return;
