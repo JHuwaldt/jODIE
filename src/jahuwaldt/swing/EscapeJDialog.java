@@ -10,7 +10,7 @@
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 *
 *      --- Joseph A. Huwaldt
-**/
+*/
 package jahuwaldt.swing;
 
 import java.awt.*;
@@ -19,14 +19,14 @@ import javax.swing.*;
 
 
 /**
-*  A dialog that responds to the user pressing the escape
-*  or enter keys for default buttons (cancel and OK).
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Unknown    Date:  August 31, 2000
-*  @version   September 14, 2012
-**/
+ * A dialog that responds to the user pressing the escape or enter keys for default
+ * buttons (cancel and OK).
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Unknown Date: August 31, 2000
+ * @version January 29, 2014
+ */
 @SuppressWarnings("serial")
 public class EscapeJDialog extends JDialog implements ContainerListener, KeyListener {
 
@@ -53,7 +53,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	*  this Container:
 	*      1 - add this Dialog as a ContainerListener to the Container
 	*      2 - call this function recursively for every child of the Container.
-	***/
+	*/
 	private void addKeyAndContainerListenerRecursively(Component c) {
 		//	To be on the safe side, try to remove KeyListener first just in case
 		//	it has been added before.  If not, it won't do any harm.
@@ -88,7 +88,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	*  The following function is the same as the function above with
 	*  the exception that it does exactly the opposite - removes this
 	*  Dialog from the listener lists of Components.
-	**/
+	*/
 	private void removeKeyAndContainerListenerRecursively(Component c) {
 		c.removeKeyListener(this);
 
@@ -112,7 +112,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	/**
 	*  This function is called whenever a Component or a Container
 	*  is added to another Container belonging to this Dialog.
-	**/
+	*/
     @Override
 	public void componentAdded(ContainerEvent e) {
 		addKeyAndContainerListenerRecursively(e.getChild());
@@ -121,7 +121,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	/**
 	*  This function is called whenever a Component or a Container
 	*  is removed from another Container belonging to this Dialog.
-	**/
+	*/
     @Override
 	public void componentRemoved(ContainerEvent e) {
 		removeKeyAndContainerListenerRecursively(e.getChild());
@@ -133,7 +133,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	/**
 	*  This function is called whenever a Component belonging to
 	*  this Dialog (or the Dialog itself) gets the KEY_PRESSED event.
-	**/
+	*/
     @Override
 	public void keyPressed(KeyEvent e) {
 		int code = e.getKeyCode();
@@ -160,21 +160,22 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 
 	/************************************************************/
 
-	/**
-	*  Response to ENTER key pressed goes here.
-	*  The default implementation does nothing.
-	*  Redefine this function in subclasses to respond to ENTER
-	*  key differently.
-	**/
-	protected void performEnterAction(KeyEvent e) { }
+    /**
+     * Response to ENTER key pressed goes here. The default implementation selects the
+     * default button for the root pane of this dialog. Redefine this function in
+     * subclasses to respond to ENTER key differently.
+     */
+    protected void performEnterAction(KeyEvent e) {
+        JButton btn = this.getRootPane().getDefaultButton();
+        if (btn != null)
+            btn.doClick();
+    }
 
-	/**
-	*  Response to ESCAPE key pressed goes here.
-	*  The default implementation hides the dialog window (but
-	*  does not dispose it).
-	*  Redefine this function in subclasses to respond to ESCAPE
-	*  key differently.
-	**/
+    /**
+     * Response to ESCAPE key pressed goes here. The default implementation hides the
+     * dialog window (but does not dispose it). Redefine this function in subclasses to
+     * respond to ESCAPE key differently.
+     */
 	protected void performEscapeAction(KeyEvent e) {
 		setVisible(false);
 	}
