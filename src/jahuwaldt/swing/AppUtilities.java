@@ -998,7 +998,7 @@ public class AppUtilities {
 	*  @param parent    The owner of the dialog (<code>null</code> is fine).
 	*  @param message   The message for the dialog.  Something like "Choose a name for this file:".
 	*  @param directory The directory to prompt the user with by default (<code>null</code> is fine).
-	*  @param name      The name of the file to propmt the user with by default (<code>null</code> is fine).
+	*  @param name      The name of the file to prompt the user with by default (<code>null</code> is fine).
 	*  @param filter    The filename filter to use (<code>null</code> means no filter).
 	*  @param extension The filename extension.  This is appended to the filename provided by the user
 	*                   if the filename input doesn't already have it.  Passing <code>null</code>
