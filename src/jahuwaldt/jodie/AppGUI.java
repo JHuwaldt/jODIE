@@ -22,6 +22,7 @@ import jahuwaldt.js.tables.FTableReader;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.AppUtilities;
+import java.nio.charset.StandardCharsets;
 
 
 /**
@@ -30,7 +31,7 @@ import jahuwaldt.swing.AppUtilities;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version November 7, 2013
+*  @version March 9, 2014
 **/
 public class AppGUI extends MDIApplication {
 
@@ -193,7 +194,7 @@ public class AppGUI extends MDIApplication {
 		
 			URL url = loader.getResource( urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream() );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), StandardCharsets.UTF_8 );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {
