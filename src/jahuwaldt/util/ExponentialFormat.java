@@ -1,7 +1,7 @@
 /*
 *   ExponentialFormat - Class that formats and parses large and small numbers into/from exponential notation.
 *
-*   Copyright (C) 1998-2013 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2014 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -44,18 +44,15 @@ import java.util.Locale;
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
-*  @see      java.util.Format
+*  @see      java.text.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  November 2, 2013
+*  @version  April 14, 2014
 **/
 public class ExponentialFormat extends NumberFormat {
 
 	private static final long serialVersionUID = -3191890337772293106L;
 
-	//  The natural logarithm of 10.
-	private static final double LOG10 = Math.log(10);
-	
 	//  Some symbols we need.
 	private String minusSymbol;
 	private String decimalSymbol;
@@ -92,8 +89,8 @@ public class ExponentialFormat extends NumberFormat {
 		this.parser.setGroupingUsed( false );
 		this.minusSymbol = String.valueOf(symbols.getMinusSign());
 		this.decimalSymbol = String.valueOf(symbols.getDecimalSeparator());
-		this.minusDecimal = this.minusSymbol + this.decimalSymbol;
-		this.Eminus = "E" + this.minusSymbol;
+		this.minusDecimal = minusSymbol + this.decimalSymbol;
+		this.Eminus = "E" + minusSymbol;
 	}
 
 	
@@ -226,7 +223,7 @@ public class ExponentialFormat extends NumberFormat {
 				// may be seen in the source code for java.lang.FloatingDecimal
 
 			    //  Returns the largest int value that is smaller than log10(number).
-				int exponent = (int)Math.floor( log10( number ) );
+				int exponent = (int)Math.floor( Math.log10( number ) );
 
 				double normalized = number / Math.pow( 10, exponent );
 				for ( int i = 1; i < minIntegerDigits; i++ ) {
@@ -296,7 +293,7 @@ public class ExponentialFormat extends NumberFormat {
 		} else {
 			// positive number
 			// find integer, fraction, and exponent      
-			int exponent = (int) Math.floor( log10( number ) );
+			int exponent = (int) Math.floor( Math.log10( number ) );
 			exponent -= minIntegerDigits - 1;
 			String digits = Long.toString( number );
 			while ( digits.length() < minIntegerDigits + maxFractionDigits )
@@ -313,10 +310,10 @@ public class ExponentialFormat extends NumberFormat {
 				toAppendTo.append( "+" );
 			else {
 				exponent *= -1;
-				toAppendTo.append( symbols.getMinusSign() );
+				toAppendTo.append( minusSymbol );
 			}
 			
-			String exp = ""+(int)exponent;
+			String exp = String.valueOf(exponent);
 			int len = exp.length();
 			if (len < minExpDigits) {
 				for (int i=len; i < minExpDigits; ++i)
@@ -329,14 +326,6 @@ public class ExponentialFormat extends NumberFormat {
 	}
 
 
-    /**
-    *  Method that returns the base 10 logarithm of the given number.
-    **/
-    private static double log10(double value) {
-        return Math.log(value)/LOG10;
-    }
-
-    
 	/**
 	* Returns an instance of Number with a value matching the given string.
 	* The most economical subclass that can represent all the bits of the
@@ -458,9 +447,7 @@ public class ExponentialFormat extends NumberFormat {
 		other.symbols = other.parser.getDecimalFormatSymbols();
 		if ( !this.parser.equals( other.parser ) )  return false;
 		
-		if ( !this.symbols.equals( other.symbols ) )	return false;
-		
-		return true;
+		return this.symbols.equals( other.symbols );
 	}
 
 	/**

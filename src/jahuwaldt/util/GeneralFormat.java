@@ -40,7 +40,7 @@ import java.util.Locale;
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
-*  @see      java.util.Format
+*  @see      java.text.Format
 *  @see      java.text.NumberFormat
 *  @see      jahuwaldt.util.ExponentialFormat
 *  @author   Joseph A. Huwaldt    Date:  July 8, 2011
