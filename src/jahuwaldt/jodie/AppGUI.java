@@ -1,7 +1,12 @@
 package jahuwaldt.jodie;
 
-
-
+import com.centerkey.utils.BareBonesBrowserLaunch;
+import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.js.tables.FTReaderFactory;
+import jahuwaldt.js.tables.FTableReader;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.AppUtilities;
 import java.util.*;
 import javax.swing.*;
 import javax.swing.event.*;
@@ -9,30 +14,18 @@ import java.awt.*;
 import java.net.URL;
 import java.awt.event.*;
 import java.io.*;
-
-import com.centerkey.utils.BareBonesBrowserLaunch;
-
 import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
 
-import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.js.tables.FTReaderFactory;
-import jahuwaldt.js.tables.FTableReader;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.AppUtilities;
-import java.nio.charset.StandardCharsets;
-
-
 /**
-*  This class represents a multi-document interface GUI application.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version April 18, 2014
-**/
+ * This class represents a multi-document interface GUI application.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2011
+ * @version April 24, 2014
+ */
 public class AppGUI extends MDIApplication {
 
 	//	Reference to the main application object for this program.
@@ -41,7 +34,7 @@ public class AppGUI extends MDIApplication {
 
 	/**
 	*  Constructor for our application that displays the GUI.
-	**/
+	*/
 	public AppGUI(ResourceBundle resBundle, MainApp application) throws Exception {
 		
 		this.app = application;
@@ -92,7 +85,7 @@ public class AppGUI extends MDIApplication {
 	*
 	*  @param  event  The event that caused this method to be called.  May be "null"
 	*                 if this method is called by MDIApplication or one of it's subclasses.
-	**/
+	*/
     @Override
 	public Frame handleNew( ActionEvent event) {
 		MainWindow window = null;
@@ -114,8 +107,8 @@ public class AppGUI extends MDIApplication {
     
 	/**
 	*  Handles the user choosing "Open" from the File menu.
-	*  Allows the user to choose an image file to open.
-	**/
+	*  Allows the user to choose a file to open.
+	*/
 	public void handleOpen( ActionEvent event ) {
 		//  Create a new document window.
 		MainWindow window = (MainWindow)handleNew(null);
@@ -127,7 +120,7 @@ public class AppGUI extends MDIApplication {
 
 	/**
 	*  Create an about menu item for use in this application.
-	**/
+	*/
     @Override
 	public AboutJMenuItem createAboutMenuItem() {
 	
@@ -187,7 +180,7 @@ public class AppGUI extends MDIApplication {
 	
 	/**
 	*  Method that handles reading in the contents of the text region of the about box from a text file.
-	**/
+	*/
 	private String readAboutText(ClassLoader loader, String urlStr) {
 		String text;
 		try {
@@ -209,7 +202,8 @@ public class AppGUI extends MDIApplication {
 			//  Create a standard set of credits if we didn't find the text file.
 			text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";
 			text += "<a href=\"mailto:jhuwaldt@mac.com\">jhuwaldt@mac.com</a><br>";
-			text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
+			text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName");
+            text += " comes with ABSOLUTELY NO WARRANTY;";
 			text += "</body></html>";
 		}
 		
@@ -219,7 +213,7 @@ public class AppGUI extends MDIApplication {
 
 	/**
 	*  Initializes and displays the menus associated with this application.
-	**/
+	*/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
 		ResourceBundle resBundle = getResourceBundle();
 		
