@@ -1,28 +1,37 @@
 /*
-*  TablePlotWindow -- Window that plots selected n-dimensional tables.
-*
-*  Copyright (C) 2013, Joseph A. Huwaldt
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
+ *  TablePlotWindow -- Window that plots selected n-dimensional tables.
+ *
+ *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 package jahuwaldt.jodie;
 
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.js.tables.*;
+import jahuwaldt.swing.DecimalField;
+import jahuwaldt.util.GeneralFormat;
 import java.awt.GridLayout;
 import java.awt.BorderLayout;
 import java.awt.SystemColor;
+import java.awt.BasicStroke;
+import java.awt.Stroke;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
@@ -30,7 +39,7 @@ import java.text.NumberFormat;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.ResourceBundle;
-
+import javolution.util.FastTable;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -41,32 +50,18 @@ import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
 import org.jfree.chart.labels.StandardXYToolTipGenerator;
 import org.jfree.chart.plot.PlotOrientation;
-
-
-import javolution.util.FastTable;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.js.tables.*;
-import jahuwaldt.swing.DecimalField;
-import jahuwaldt.util.GeneralFormat;
-import java.awt.BasicStroke;
-import java.awt.Stroke;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-
-
 /**
-*  An application window for the application TableReader
-*  that displays a plot of a selected n-dimensional table.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  November 5, 2013
-*  @version   November 20, 2013
-**/
+ * An application window for the application TableReader that displays a plot of a
+ * selected n-dimensional table.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: November 5, 2013
+ * @version April 25, 2014
+ */
 public class TablePlotWindow extends AbstractPlotWindow {
     //  Numberical tolerance.
     private static final double EPS = 1e-15;
@@ -109,7 +104,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
     * @param interpTable    The interpolated table out of ODIE.  Must be the same dimensions, with the same
     *                       independent variables as origTable, but with a greater number of breakpoints
     *                       in each dimension.
-	**/
+	*/
 	public TablePlotWindow( String title, MainApp application, Float64Table origTable, Float64Table interpTable ) throws NoSuchMethodException {
 		super( title, origTable.getName().toString(), application );
 
@@ -119,7 +114,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		setSize(1020, 640);
 		
 		//  Position the window so that each new window can be seen.
-		AppUtilities.positionWindow( this, 1020, 640 );
+		AppUtilities.positionWindow( this, getWidth(), getHeight() );
 
 		//  Have the window dispose of itself when it closes.
 		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -270,7 +265,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	*  @returns A JMenu instance containing a list of all TableReader objects that can write to
 	*           files in various formats.  If there are no appropriate readers available,
 	*           null is returned.
-	**/
+	*/
 	protected JMenu buildExportMenu(String title) {
 		return null;
     }
@@ -279,7 +274,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	/**
 	*  Method that regenerates and redraws the plot in the window.  The old
 	*  plot is disposed of and a new plot and plot panel is created.
-	**/
+	*/
 	private void regeneratePlot() {
 		
 		try {
@@ -320,7 +315,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	* @param target     The object that receives the action events.  Must have the
 	*                      following methods defined:  "handlePrint(ActionEvent e)", and
 	*                      "handlePageSetup(ActionEvent e)".
-	**/
+	*/
 	private ChartPanel createPlotPanel(Float64Table origTbl, Float64Table interpTbl, NumberFormat nf, List<Integer64> index, Object target) throws NoSuchMethodException {
 	
 		//	Create the chart.
@@ -343,7 +338,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	* @param  index     Pre-allocated storage space for indices into the plot table.
 	* @param  dimOrder  List of integers that give the order that the dimensions are to be plotted.
     * @param undefined The value to use to represent an undefined number that shouldn't be plotted.
-	**/
+	*/
 	private static JFreeChart createChart(Float64Table origTbl, Float64Table interpTbl, NumberFormat nf,
             List<Integer64> index, int[] dimOrder, double undefined) {
 	
@@ -447,7 +442,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
 	/**
 	*  Creates a single run from a table at the specified dimension.
-	**/
+	*/
 	private static XYSeries createRun(Float64Table table, String runName, Float64Vector xArr, List<Integer64> index, int[] dimOrder, double undefined) {
 	
 		XYSeries run = new XYSeries(runName);
@@ -467,7 +462,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Creates a single run by interpolating the 2nd dimension breakpoint from a table at the specified dimension.
-	**/
+	*/
 	private static XYSeries createInterpRun(Float64Table origTbl, Float64Table interpTbl, String runName, List<Integer64> index, int[] dimOrder, double undefined) {
 	
         //  Pull out the original table breakpoints in each dimension (specified by "index").
@@ -499,7 +494,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Create a high dimension breakpoint panel.  These are for breakpoints shown as different plot panes.
-	**/
+	*/
 	private static JPanel createBPPanel(Float64Table table, NumberFormat nf, List<Integer64> index, int[] dimOrder) {
 		JPanel thePanel = null;
 		
@@ -523,7 +518,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Handles the user clicking on the full-left button.
-	**/
+	*/
 	private void doFullLeftButton() {
 		_leftButton.setEnabled(false);
 		_rightButton.setEnabled(true);
@@ -538,7 +533,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
 	/**
 	*  Handles the user clicking on the left button.
-	**/
+	*/
 	private void doLeftButton() {
 		_rightButton.setEnabled(true);
 		int dim = _origTbl.getDimensions() - 3;
@@ -566,7 +561,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Handles the user clicking on the right button.
-	**/
+	*/
 	private void doRightButton() {
 		_leftButton.setEnabled(true);
 		int dim = _origTbl.getDimensions() - 3;
@@ -593,7 +588,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Handles the user clicking on the full-right button.
-	**/
+	*/
 	private void doFullRightButton() {
 		_leftButton.setEnabled(true);
 		_rightButton.setEnabled(false);
@@ -609,7 +604,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
 	/**
 	*  Handles the user clicking on the X-Plot button.
-	**/
+	*/
 	private void doXPlotButton() {
 		
 		if (_origTbl.getDimensions() == 2) {
