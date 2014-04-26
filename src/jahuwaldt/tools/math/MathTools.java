@@ -32,8 +32,8 @@ import java.math.BigInteger;
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
-*  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version January 23, 2014
+*  @author  Joseph A. Huwaldt   Date:  September 29, 1997
+*  @version March 1, 2014
 **/
 public final class MathTools {
 
@@ -62,15 +62,7 @@ public final class MathTools {
      * Machine epsilon gives an upper bound on the relative error due to rounding in floating
      * point arithmetic.  Machine epsilon is the smallest number such that (1.0 + EPS != 1.0).
      */
-    public static final double EPS;
-    static {
-        //  Estimate MACHEPS
-        double machEps = 1.0;
-        do {
-            machEps /= 2.0;
-        } while ((1.0 + (machEps / 2.0)) != 1.0);
-        EPS = machEps;
-    }
+    public static final double EPS = epsilon(1.0);
     
     /**
      * Square-root of the machine epsilon for <code>double</code>.
@@ -82,15 +74,7 @@ public final class MathTools {
      * Machine epsilon gives an upper bound on the relative error due to rounding in floating
      * point arithmetic.  Machine epsilon is the smallest number such that (1F + EPSF != 1F).
      */
-    public static final float EPSF;
-    static {
-        //  Estimate MACHEPSF
-        float machEps = 1.0f;
-        do {
-            machEps /= 2.0f;
-        } while ((float)(1.0 + (machEps / 2.0)) != 1.0);
-        EPSF = machEps;
-    }
+    public static final float EPSF = epsilon(1F);
     
     /**
      * Square-root of the machine epsilon for <code>float</code>.
@@ -145,14 +129,15 @@ public final class MathTools {
 	*  @return  The cube root of the argument is returned.
 	**/
 	public static double cubeRoot( double x ) {
-		double value;
-		
-		if ( x < 0. )
-			value = -Math.exp( Math.log(-x) / 3. );
-		else
-			value = Math.exp( Math.log( x ) / 3. );
-			
-		return value;
+//		double value;
+//		
+//		if ( x < 0. )
+//			value = -Math.exp( Math.log(-x) / 3. );
+//		else
+//			value = Math.exp( Math.log( x ) / 3. );
+//			
+//		return value;
+        return Math.cbrt(x);    //  Added with Java 1.5.
 	}
 
 	/**
@@ -230,7 +215,8 @@ public final class MathTools {
 	*  @return  The base 10 logarithm of x.
 	**/
 	public static double log10( double x ) {
-		return Math.log(x)/LOG10;
+//		return Math.log(x)/LOG10;
+        return Math.log10(x);   //  Added with Java 1.5.
 	}
 
 	/**
@@ -273,7 +259,7 @@ public final class MathTools {
 		return value;
 	}
 
-	/**
+    /**
 	*  Rounds a floating point number up to the desired decimal place.
 	*  Example:  1346.4667 rounded up to the 2nd place = 1400.
 	*
@@ -631,7 +617,7 @@ public final class MathTools {
 	
 
 	//  Used by "lnGamma()".
-	private static double[] gamCoef = { 76.18009172947146, -86.50532032941677, 24.01409824083091,
+	private static final double[] gamCoef = { 76.18009172947146, -86.50532032941677, 24.01409824083091,
 										-1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5 };
 	/**
 	*  Returns the natural log "ln" of the Gamma Function defined by the integral:
@@ -671,7 +657,17 @@ public final class MathTools {
      * machine precision.
      */
     public static boolean isApproxEqual(double a, double b) {
-        return Math.abs(a - b) < EPS;
+        double eps2 = epsilon(a);
+		double eps = (eps2 > EPS ? eps2 : EPS);
+        return Math.abs(a - b) <= eps;
+    }
+    
+    /**
+     * Returns true if the two supplied numbers are approximately equal to within
+     * the specified tolerance.
+     */
+    public static boolean isApproxEqual(double a, double b, double tol) {
+        return Math.abs(a - b) <= tol;
     }
     
     /**
@@ -679,7 +675,17 @@ public final class MathTools {
      * machine precision.
      */
     public static boolean isApproxEqual(float a, float b) {
-        return Math.abs(a - b) < EPSF;
+        float eps2 = epsilon(a);
+        float eps = (eps2 > EPSF ? eps2 : EPSF);
+        return Math.abs(a - b) <= eps;
+    }
+    
+    /**
+     * Returns true if the two supplied numbers are approximately equal to within
+     * the specified tolerance.
+     */
+    public static boolean isApproxEqual(float a, float b, float tol) {
+        return Math.abs(a - b) <= tol;
     }
     
     /**
@@ -687,7 +693,15 @@ public final class MathTools {
      * machine precision.
      */
     public static boolean isApproxZero(double a) {
-        return Math.abs(a) < EPS;
+        return Math.abs(a) <= EPS;
+    }
+    
+    /**
+     * Returns true if the supplied number is approximately zero to within
+     * the specified tolerance.
+     */
+    public static boolean isApproxZero(double a, double tol) {
+        return Math.abs(a) <= tol;
     }
     
     /**
@@ -695,7 +709,15 @@ public final class MathTools {
      * machine precision.
      */
     public static boolean isApproxZero(float a) {
-        return Math.abs(a) < EPSF;
+        return Math.abs(a) <= EPSF;
+    }
+    
+    /**
+     * Returns true if the supplied number is approximately zero to within
+     * the specified tolerance.
+     */
+    public static boolean isApproxZero(float a, float tol) {
+        return Math.abs(a) <= tol;
     }
     
 	/**
