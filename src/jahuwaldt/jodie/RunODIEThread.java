@@ -1,23 +1,23 @@
 /*
-*  RunODIEThread -- A thread that runs the ODIE program and gather's it's output.
-*
-*  Copyright (C) 2013, Joseph A. Huwaldt
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
+ *  RunODIEThread -- A thread that runs the ODIE program and gather's it's output.
+ *
+ *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 package jahuwaldt.jodie;
 
 import jahuwaldt.io.FileUtils;
@@ -29,7 +29,6 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.ProgressBarHandler;
 import jahuwaldt.tools.math.MathTools;
-
 import java.awt.Component;
 import java.io.File;
 import java.io.FileInputStream;
@@ -38,27 +37,27 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.io.OutputStream;
+import java.text.MessageFormat;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.ResourceBundle;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
-
+import javax.swing.SwingUtilities;
 import javolution.text.Text;
 import javolution.util.FastTable;
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
-
 /**
-*  A thread used to run the ODIE program and plot up the results.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-*
-*  @author  Joseph A. Huwaldt   Date:  November 4, 2013
-*  @version November 18, 2013
-**/
+ * A thread used to run the ODIE program and plot up the results.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt    Date: November 4, 2013
+ * @version April 25, 2014
+ */
 public class RunODIEThread extends Thread {
     
 	//  Debug flag.
@@ -109,7 +108,7 @@ public class RunODIEThread extends Thread {
 	*  @param  enable      A list of buttons to enable while ODIE is running.  Pass <code>null<code>
     *                       if there are no buttons to enable.
 	*  @throws IOException if any of the inputs are invalid.
-	**/
+	*/
 	public RunODIEThread(Component parent, MainApp application, FTableList inpTables, List<JButton> disable, List<JButton> enable) throws IOException {
         this.parent = parent;
         this.app = application;
@@ -135,7 +134,7 @@ public class RunODIEThread extends Thread {
 	*  This method is called automatically by the Thread class
 	*  and should not be called by any other classes.  Call the
 	*  Thread method "start()", to start this thread running.
-	**/
+	*/
     @Override
 	public void run() {
 		ResourceBundle resBundle = app.getResourceBundle();
@@ -159,15 +158,22 @@ public class RunODIEThread extends Thread {
             
             if (DEBUG)
                 System.out.println("tableFile = " + tableFile.getAbsolutePath());
-            
-			//	Adjust the button states as required.
-			if(disableLst != null)
-                for (JButton btn : disableLst)
-                    btn.setEnabled(false);
-			if (enableLst != null)
-                for (JButton btn : enableLst)
-                    btn.setEnabled(true);
-			
+
+            //	Adjust the button states as required (on the Event Dispatch Thread only!).
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    if (disableLst != null)
+                        for (JButton btn : disableLst) {
+                            btn.setEnabled(false);
+                        }
+                    if (enableLst != null)
+                        for (JButton btn : enableLst) {
+                            btn.setEnabled(true);
+                        }
+                }
+            });
+
             //  Start up the ODIE process.
             odie = new ODIEInterface(odieExe, tmpDir);
             if (DEBUG) {
@@ -187,11 +193,12 @@ public class RunODIEThread extends Thread {
             
             
             //  Loop over all the tables to be analyzed.
-            float progress = 0.1F;
             float progRange = 0.9F/tables.size();
             for (Float64Table tbl : tables) {
                 if (progBar.isCanceled()) return;
-                progBar.setNote(resBundle.getString("progBarNoteDetBP").replace("<TABLE/>",tbl.getName()));
+                progBar.setNote(
+                        MessageFormat.format(resBundle.getString("progBarNoteDetBP"),
+                        tbl.getName()));
                 
                 //  Tell ODIE to work with this table.
                 String name = OTISTableReader.sanitizeTableName(tbl.getName()).toString();
@@ -261,7 +268,9 @@ public class RunODIEThread extends Thread {
                 
                 //  Tell ODIE the name of the plot file we want to use.
                 if (progBar.isCanceled()) return;
-                progBar.setNote(resBundle.getString("progBarNoteRunODIE").replace("<TABLE/>",tbl.getName()));
+                progBar.setNote(
+                        MessageFormat.format(resBundle.getString("progBarNoteRunODIE"),
+                        tbl.getName()));
                 odie.waitForKey("Name");
                 odie.cmd(PLOTFILE);
                 odie.waitForKey("?");
@@ -270,14 +279,14 @@ public class RunODIEThread extends Thread {
                 
                 //  Process the plot file.
                 Float64Table interpTbl = readPlotFile(tbl, tmpDir, indepNum);
+ 
+                //  Create a plot window for this table and it's interpolation (on the Event Dispatch Thread).
+                SwingUtilities.invokeLater(new PlotTableThread(tbl, interpTbl));
                 
-                //  Create a plot window for this table and it's interpolation.
-                String title = resBundle.getString("plotText").replace("<NAME/>",tbl.getName());
-                TablePlotWindow plot = new TablePlotWindow( title, app, tbl, interpTbl );
-                plot.setVisible(true);
                 if (progBar.isCanceled()) return;
                 progBar.incrementProgress(progRange*0.1F);
-                progBar.setNote(resBundle.getString("progBarNoteDone").replace("<TABLE/>",tbl.getName()));
+                progBar.setNote(MessageFormat.format(resBundle.getString("progBarNoteDone"),
+                        tbl.getName()));
                 
             }   //  Next tbl
             
@@ -290,17 +299,35 @@ public class RunODIEThread extends Thread {
 					Throwable cause = e.getCause();
 					if (cause != null)
 						msg = cause.getMessage();
-				}
-				JOptionPane.showMessageDialog( parent, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
-			}
+                }
+                final String msg2 = msg;
+                
+                //  Can only call showMessageDialog() on the Event Dispatch Thread.
+                SwingUtilities.invokeLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        JOptionPane.showMessageDialog(parent, msg2,
+                                app.getResourceBundle().getString("ioErrorTitle"),
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+            }
 		
-        } catch (Exception e) {
+        } catch (final Throwable e) {
 			e.printStackTrace();
 			
-			if (parent != null)
-				AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
+			if (parent != null) {
+                //  Can only call showException() on the Event Dispatch Thread.
+                SwingUtilities.invokeLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ResourceBundle resBundle = app.getResourceBundle();
+                        AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
 								resBundle.getString("unexpectedMsg"), e);
-			
+                    }
+                });
+            }
+            
         } finally {
             //  Make sure to kill the ODIE process before leaving.
             if (odie != null) {
@@ -317,17 +344,61 @@ public class RunODIEThread extends Thread {
                 FileUtils.deleteDirectory(tmpDir);
             }
 
-			//	Adjust the button states as required.
             progBar.setProgress(1);
-			if (disableLst != null)
-                for (JButton btn : disableLst)
-                    btn.setEnabled(true);
-			if (enableLst != null)
-                for (JButton btn : enableLst)
-                    btn.setEnabled(false);
+            
+            //	Adjust the button states as required (on the Event Dispatch Thread only!).
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    if (disableLst != null)
+                        for (JButton btn : disableLst) {
+                            btn.setEnabled(true);
+                        }
+                    if (enableLst != null)
+                        for (JButton btn : enableLst) {
+                            btn.setEnabled(false);
+                        }
+                }
+            });
         }
         
 		if (DEBUG)	System.out.println("Done");
+    }
+    
+    /**
+     * A runnable that creates a plot window on the Event Dispatch Thread
+     * when combined with SwingUtilities.invokeLater().
+     */
+    private class PlotTableThread implements Runnable {
+        private final Float64Table _tbl;
+        private final Float64Table _interpTbl;
+        
+        public PlotTableThread(Float64Table tbl, Float64Table interpTbl) {
+            _tbl = tbl;
+            _interpTbl = interpTbl;
+        }
+ 
+        @Override
+        public void run() {
+            try {
+                
+                //  Create a plot window for this table and it's interpolation.
+                String title = MessageFormat.format(
+                        app.getResourceBundle().getString("plotText"),
+                        _tbl.getName());
+                TablePlotWindow plot = new TablePlotWindow(title, app, _tbl, _interpTbl);
+                plot.setVisible(true);
+                
+            } catch (Exception e) {
+                e.printStackTrace();
+                if (parent != null) {
+                    ResourceBundle resBundle = app.getResourceBundle();
+                    AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
+                            resBundle.getString("unexpectedMsg"), e);
+                }
+            }
+
+        }
     }
     
     /**
@@ -389,13 +460,15 @@ public class RunODIEThread extends Thread {
                 // Read in the next line from the file.
                 String aLine = reader.readLine();
                 if (aLine == null)
-                    throw new IOException(resBundle.getString("eofErrMsg").
-                            replace("<LINENO/>",String.valueOf(reader.getLineNumber())));
+                    throw new IOException(
+                            MessageFormat.format(resBundle.getString("eofErrMsg"),
+                            reader.getLineNumber()));
                 if (aLine.trim().equals("")) {
                     aLine = reader.readLine();
                     if (aLine == null)
-                        throw new IOException(resBundle.getString("eofErrMsg").
-                            replace("<LINENO/>",String.valueOf(reader.getLineNumber())));
+                        throw new IOException(
+                                MessageFormat.format(resBundle.getString("eofErrMsg"),
+                                reader.getLineNumber()));
                 }
                 tokenizer.setText(aLine);
 
@@ -425,14 +498,14 @@ public class RunODIEThread extends Thread {
 
                     } catch (NoSuchElementException e) {
                         e.printStackTrace();
-                        throw new IOException(resBundle.getString("valueNotFoundMsg").
-                                replace("<NAME/>",indepNames.get(dim)).
-                                replace("<LINENO/>",String.valueOf(reader.getLineNumber())));
+                        throw new IOException(
+                                MessageFormat.format(resBundle.getString("valueNotFoundMsg"),
+                                indepNames.get(dim), reader.getLineNumber()));
                     } catch (NumberFormatException e) {
                         e.printStackTrace();
-                        throw new IOException(resBundle.getString("couldNotParseMsg").
-                                replace("<NAME/>",indepNames.get(dim)).
-                                replace("<LINENO/>",String.valueOf(reader.getLineNumber())));
+                        throw new IOException(
+                                MessageFormat.format(resBundle.getString("couldNotParseMsg"),
+                                indepNames.get(dim), reader.getLineNumber()));
                     }
                 }   //  Next dim
 
@@ -444,17 +517,17 @@ public class RunODIEThread extends Thread {
                     interpTbl.set(pos, value);
 
                 } catch (NoSuchElementException e) {
-                    throw new IOException(resBundle.getString("valueNotFoundMsg").
-                            replace("<NAME/>", tbl.getName()).
-                            replace("<LINENO/>", String.valueOf(reader.getLineNumber())));
+                    throw new IOException(
+                            MessageFormat.format(resBundle.getString("valueNotFoundMsg"),
+                            tbl.getName(), reader.getLineNumber()));
                 } catch (NumberFormatException e) {
-                    throw new IOException(resBundle.getString("couldNotParseMsg").
-                            replace("<NAME/>", tbl.getName()).
-                            replace("<LINENO/>", String.valueOf(reader.getLineNumber())));
+                    throw new IOException(
+                            MessageFormat.format(resBundle.getString("couldNotParseMsg"),
+                            tbl.getName(), reader.getLineNumber()));
                 } catch (Exception e) {
-                    throw new IOException(resBundle.getString("couldNotParseMsg").
-                            replace("<NAME/>", tbl.getName()).
-                            replace("<LINENO/>", String.valueOf(reader.getLineNumber())));
+                    throw new IOException(
+                            MessageFormat.format(resBundle.getString("couldNotParseMsg"),
+                            tbl.getName(), reader.getLineNumber()));
                 }
 
 
@@ -465,8 +538,7 @@ public class RunODIEThread extends Thread {
             if (fis != null) {
                 try {
                     fis.close();
-                } catch (IOException ignore) {
-                }
+                } catch (IOException ignore) { }
             }
             
             //  Clean up before leaving.

@@ -1,26 +1,31 @@
 /*
-*  MainWindow  -- The main application window for the jODIE program.
-*
-*  Copyright (C) 2013, Joseph A. Huwaldt
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
+ *  MainWindow  -- The main application window for the jODIE program.
+ *
+ *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 package jahuwaldt.jodie;
 
 import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.js.tables.*;
+import jahuwaldt.swing.QuitListener;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.datatransfer.DataFlavor;
@@ -31,33 +36,25 @@ import javax.swing.border.*;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
-
+import java.text.MessageFormat;
 import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
-
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.js.tables.*;
-import jahuwaldt.swing.QuitListener;
 import net.roydesign.app.PreferencesJMenuItem;
 
-
 /**
-* Main window for an application that can interact with the OTIS utility
-* ODIE (OTIS Data Interactive Examiner) to understand how OTIS
-* will interpolate data tables.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  November 4, 2013
-*  @version   November 4, 2013
-**/
+ * Main window for an application that can interact with the OTIS utility ODIE (OTIS Data
+ * Interactive Examiner) to understand how OTIS will interpolate data tables.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: November 4, 2013
+ * @version April 24, 2014
+ */
 public class MainWindow extends JFrame {
 
 	/**
 	*  Reference to the main application class for this program.
-	**/
+	*/
 	private MainApp app;
 	
 	//  A count of the number of windows that have been created.
@@ -71,12 +68,12 @@ public class MainWindow extends JFrame {
 	
 	/**
 	*  A reference to the file that was last read in or written out to.
-	**/
+	*/
 	private File fileRef;
 
 	/**
 	*  Database of all the tables that have been read in.
-	**/
+	*/
 	private FTableList allTables = null;
 	
     // A list of buttons to disable while ODIE is running.
@@ -86,7 +83,7 @@ public class MainWindow extends JFrame {
 	//-----------------------------------------------------------------------------------
     /**
     *  Constructs a new TableReader application window.
-    **/
+    */
 	public MainWindow(MainApp application) throws NoSuchMethodException {
 		super( application.getResourceBundle().getString("appName") + (windowCount>0?", " + String.valueOf(windowCount):"") );
 
@@ -128,7 +125,7 @@ public class MainWindow extends JFrame {
 	*
 	*  @param  title The title to be displayed in the frame's border.
 	*                A null value is treated as an empty string, "".
-	**/
+	*/
     @Override
 	public void setTitle(String title) {
 		super.setTitle(title);
@@ -139,7 +136,7 @@ public class MainWindow extends JFrame {
 	*  Layouts the contents of this main application window.
 	*
 	*  @param  theData  The time line data being plotted.
-	**/
+	*/
 	private void layoutDisplay() throws NoSuchMethodException {
 		ResourceBundle resBundle = app.getResourceBundle();
         
@@ -198,8 +195,10 @@ public class MainWindow extends JFrame {
 		Font font = appName.getFont().deriveFont(Font.BOLD);
 		font = font.deriveFont(font.getSize2D()*1.2F);
 		appName.setFont(font);
-		JLabel version = new JLabel( resBundle.getString("versionLabel").replace("<VERNUM/>",resBundle.getString("appVersion")) );
-        JLabel byLabel = new JLabel( resBundle.getString("authoredByLabel").replace("<NAME/>", resBundle.getString("appAuthor")));
+		JLabel version = new JLabel( MessageFormat.format(resBundle.getString("versionLabel"),
+                resBundle.getString("appVersion")) );
+        JLabel byLabel = new JLabel( MessageFormat.format(resBundle.getString("authoredByLabel"),
+                resBundle.getString("appAuthor")));
 		Box vbox = Box.createVerticalBox();
 		vbox.add( appName );
 		vbox.add( version );
@@ -214,13 +213,13 @@ public class MainWindow extends JFrame {
 		cp.add( listBox, BorderLayout.CENTER );
 
 		//  Add support for drag and drop to the run list.
-		new DropTarget(tableList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
+		DropTarget ignore = new DropTarget(tableList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
     }
     
 	/**
 	*  A class that listens for Drag & Drop events that contain files.  When a drop event is received,
 	*  this class reads in any files that were dropped.
-	**/
+	*/
 	private class FileDTListener extends DropTargetAdapter {
 		
 		/**
@@ -228,7 +227,7 @@ public class MainWindow extends JFrame {
 		*  over the operable part of the drop site for the <code>DropTarget</code>
 		*  registered with this listener.
 		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
-		**/
+		*/
         @Override
 		public void dragOver(DropTargetDragEvent ev)  {
 			dropTargetDrag(ev);
@@ -237,7 +236,7 @@ public class MainWindow extends JFrame {
 		/**
 		*  Called if the user has modified the current drop gesture.
 		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
-		**/
+		*/
         @Override
 		public void dropActionChanged(DropTargetDragEvent ev) {
 			dropTargetDrag(ev);
@@ -257,7 +256,7 @@ public class MainWindow extends JFrame {
 		* with this listener.
 		* This implementation will process the drop event, extract the file list
 		* and load each file in the list.
-		**/
+		*/
         @Override
 		public void drop(DropTargetDropEvent ev) {
 			
@@ -300,7 +299,7 @@ public class MainWindow extends JFrame {
 
 	/**
 	*  Initializes the menus associated with this window.
-	**/
+	*/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
 		ResourceBundle resBundle = app.getResourceBundle();
 		
@@ -426,7 +425,7 @@ public class MainWindow extends JFrame {
 	*  @returns A JMenu instance containing a list of all FTableReader objects that can write to
 	*           files in various formats.  If there are no appropriate readers available,
 	*           null is returned.
-	**/
+	*/
 	private JMenu buildSaveAsMenu(String title) {
 	
 		//  Get the list of data readers that are available.
@@ -463,7 +462,7 @@ public class MainWindow extends JFrame {
 
 	/**
 	*  Defines an action listener for our save as menu items.
-	**/
+	*/
 	private class SaveAsMenuListener implements ActionListener {
 		//  Keep a reference to the reader used by this menu.
 		private final FTableReader reader;
@@ -480,7 +479,7 @@ public class MainWindow extends JFrame {
 
 		/**
 		*  Handles saving the data using this menu item's FTableReader instance.
-		**/
+		*/
 		private void handleSaveAs() {
 
 			// Get a list of the items the user has selected.
@@ -507,10 +506,9 @@ public class MainWindow extends JFrame {
             
 			//	Ask the user to select a file for saving.
 			File chosenFile = AppUtilities.selectFile4Save(MainWindow.this,
-									resBundle.getString("fileSaveDialog1") + " " +
-									reader.toString() + " " + resBundle.getString("fileSaveDialog2"),
-									dir, fileName, filter, extension,
-									resBundle.getString("fileExists1"), resBundle.getString("fileExists2") );
+					MessageFormat.format(resBundle.getString("fileSaveDialogMsg"),reader.toString()),
+					dir, fileName, filter, extension,
+					resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
             
  			if (chosenFile != null) {
 				if (chosenFile.exists() && !chosenFile.canWrite()) {
@@ -538,7 +536,7 @@ public class MainWindow extends JFrame {
 		*  @param selection  A list of the indices of the selected tables to be saved.
 		*  @param writer     The FTableReader to use to write out the data.
 		*  @param theFile    Reference to the file path where the file should be written.
-		**/
+		*/
 		private void exportData(int[] selection, FTableReader writer, File theFile) {
 
 			// Create a new table database containing only the selected tables.
@@ -584,7 +582,7 @@ public class MainWindow extends JFrame {
 	*  @param  theFiles  The list of files to be loaded and displayed.  If null is passed, this
 	*                   method will simply create an empty window.
 	*  @return A reference to the new window that is created and displayed.
-	**/
+	*/
 	public static MainWindow newWindowFromDataFiles(MainApp app, List<File> theFiles)
 										throws NoSuchMethodException {
 		if (theFiles == null)	theFiles = new ArrayList();
@@ -623,7 +621,7 @@ public class MainWindow extends JFrame {
 	*  Add a new table database to the list of tables in this window.
 	*
 	*  @param newDB  A new list of data tables.
-	**/
+	*/
 	public void addNewTables(FTableList newDB) {
 		if (newDB != null) {
 			if (allTables == null) {
@@ -679,7 +677,7 @@ public class MainWindow extends JFrame {
 	*  @param skipUnknown If <code>true</code>, then files with unknown types will be silently ignored.
 	*                     If <code>false</code>, then files with unknown types are reported to the user.
     *  @param resBundle The resource bundle for this application.
-	**/
+	*/
 	private static FTableList readData(Frame parent, File theFile, boolean skipUnkown, ResourceBundle resBundle) {
 		if (theFile == null)	return null;
         
@@ -687,14 +685,15 @@ public class MainWindow extends JFrame {
 		InputStream is = null;
 		try  {
             if (!theFile.exists())
-                throw new IOException(resBundle.getString("fileDoesntExistErr")
-                            .replace("<FILE/>", theFile.getName()));
+                throw new IOException(MessageFormat.format(resBundle.getString("fileDoesntExistErr"),
+                        theFile.getName()));
 				
 			//  Get a reader for the selected file.
 			FTableReader reader = FTReaderFactory.getReader(theFile);
 			if (reader == null) {
 				if (skipUnkown)	return null;
-				throw new IOException(resBundle.getString("readerNotFound").replace("<FILE/>",theFile.getName()));
+				throw new IOException(MessageFormat.format(resBundle.getString("readerNotFound"),
+                        theFile.getName()));
 			}
 			
 			// The user has selected one of the formats we support.
@@ -702,7 +701,8 @@ public class MainWindow extends JFrame {
 			tables = reader.read(is);
 
 		} catch( FileNotFoundException e ) {
-			JOptionPane.showMessageDialog( parent, resBundle.getString("fileNotFoundMsg").replace("<FILE/>",theFile.getName()),
+			JOptionPane.showMessageDialog( parent,
+                    MessageFormat.format(resBundle.getString("fileNotFoundMsg"),theFile.getName()),
                     resBundle.getString("fileNotFoundTitle"), JOptionPane.ERROR_MESSAGE );
 		} catch( IOException e ) {
 			e.printStackTrace();
@@ -722,7 +722,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handles the user choosing "New..." from the File menu.
 	*  Creates a new application window instance.
-	**/
+	*/
 	public void handleNew( ActionEvent event) {
 		app.getGUIApplication().handleNew(event);
 	}
@@ -730,7 +730,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user choosing "Close" from the File menu.  This implementation
 	*  dispatches a "Window Closing" event to this window.
-	**/
+	*/
 	public void handleClose( ActionEvent event ) {
 		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
 	}
@@ -739,7 +739,7 @@ public class MainWindow extends JFrame {
 	*  Handle the user clicking on the "Add" button.
 	*  Reads in a table file selected by the user and adds
 	*  those tables to the ones already in memory (if any).
-	**/
+	*/
 	public void handleAdd( ActionEvent event ) {
 		handleOpen( event );
 	}
@@ -747,7 +747,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user clicking on the "Remove" button.  Removes
 	*  the selected tables from the list of currently open tables.
-	**/
+	*/
 	public void handleRemove( ActionEvent event ) {
 
         //	If only 1 table is loaded, select it automatically.
@@ -808,7 +808,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user clicking on the "Plot" button.  Opens a
 	*  plot window and displays the currently selected table's data.
-	**/
+	*/
 	public void handlePlot( ActionEvent event ) {
         ResourceBundle resBundle = app.getResourceBundle();
 		try {
@@ -844,7 +844,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user clicking on the "View" button.  Opens a
 	*  view window and displays the currently selected table's data.
-	**/
+	*/
 	public void handleView( ActionEvent event ) {
 		try {
 			//	If only 1 table is loaded, select it automatically.
@@ -876,7 +876,7 @@ public class MainWindow extends JFrame {
 	*  Method called by the quit listener when the application has been asked to quit.
 	*  Returns true if the quit should be canceled, or false if continuing with
 	*  quitting the application is fine.
-	**/
+	*/
 	private boolean handleQuit() {
 		return false;
 	}
@@ -885,7 +885,7 @@ public class MainWindow extends JFrame {
 	*  Handle the user choosing "Open" from the File menu.
 	*  Reads in a table file selected by the user and replaces any
 	*  existing tables with the ones from that file.
-	**/
+	*/
 	public void handleOpen( ActionEvent event ) {
         String dir = app.getPreferences().getLastPath();
         if (fileRef != null)
@@ -895,7 +895,7 @@ public class MainWindow extends JFrame {
 	
 	/**
 	*  Present the user with an open file dialog in the specified directory.
-	**/
+	*/
 	public void openFileDialog( String dir ) {
         ResourceBundle resBundle = app.getResourceBundle();
 		try {
