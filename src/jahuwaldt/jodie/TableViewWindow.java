@@ -401,11 +401,11 @@ public class TableViewWindow extends JFrame {
 		++row;
 		menuStrings[row][0] = resBundle.getString("copyItemText");
 		menuStrings[row][1] = resBundle.getString("copyItemKey");
-		menuStrings[row][2] = null;
+		menuStrings[row][2] = "handleCopy";
 		++row;
 		menuStrings[row][0] = resBundle.getString("pasteItemText");
 		menuStrings[row][1] = resBundle.getString("pasteItemKey");
-		menuStrings[row][2] = null;
+		menuStrings[row][2] = "handlePaste";
 		
 		menu = AppUtilities.buildMenu( this, resBundle.getString("editMenuText"), menuStrings );
 		menuBar.add( menu );
