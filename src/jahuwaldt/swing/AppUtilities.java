@@ -1,16 +1,16 @@
 /**
-*   Please feel free to use any fragment of the code in this file that you need
-*   in your own work. As far as I am concerned, it's in the public domain. No
-*   permission is necessary or required. Credit is always appreciated if you
-*   use a large chunk or base a significant product on one of my examples,
-*   but that's not required either.
-*
-*   This code is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-*
-*      --- Joseph A. Huwaldt
-**/
+ * Please feel free to use any fragment of the code in this file that you need
+ * in your own work. As far as I am concerned, it's in the public domain. No
+ * permission is necessary or required. Credit is always appreciated if you use
+ * a large chunk or base a significant product on one of my examples, but that's
+ * not required either.
+ * 
+ * This code is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+ * A PARTICULAR PURPOSE.
+ * 
+ * --- Joseph A. Huwaldt
+ */
 package jahuwaldt.swing;
 
 import java.lang.reflect.*;
@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
+import java.text.MessageFormat;
 import javax.swing.*;
 
 import java.util.List;
@@ -32,14 +33,14 @@ import java.util.Calendar;
 
 
 /**
-*  A set of generic utilities that I have found useful and that are used by
-*  most of my Java applications.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  November 3, 2012
-**/
+ * A set of generic utilities that I have found useful and that are used by most
+ * of my Java applications.
+ * 
+ * <p> * Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: February 16, 2000
+ * @version April 16, 2014
+ */
 public class AppUtilities {
 
 	// Used to neatly locate new windows on the display.
@@ -51,7 +52,7 @@ public class AppUtilities {
 	
 	
 	/**
-	*  Prevent anyone from instantiating this utiltity class.
+	*  Prevent anyone from instantiating this utility class.
 	**/
 	private AppUtilities() {}
 	
@@ -107,8 +108,8 @@ public class AppUtilities {
         String trace = tracer.toString();
         JPanel view = new JPanel(new BorderLayout());
         if (message != null)
-            view.add("North", new JLabel(message));
-        view.add("Center", new JScrollPane(new JTextArea(trace, 10, 40)));
+            view.add(new JLabel(message), BorderLayout.NORTH);
+        view.add(new JScrollPane(new JTextArea(trace, 10, 40)), BorderLayout.CENTER);
         JOptionPane.showMessageDialog(parent, view, title, 0);
     }
 
@@ -238,9 +239,9 @@ public class AppUtilities {
 	*  Fills in the GridBagConstraints record for a given component
 	*  with input items.
 	*
-	*  @param  gx  Grid (cell) index for this compenent in the x direction
+	*  @param  gx  Grid (cell) index for this component in the x direction
 	*                 (1 == 2nd column).
-	*  @param  gy  Grid (cell) index for this compenent in the y direction
+	*  @param  gy  Grid (cell) index for this component in the y direction
 	*                 (3 == 4th row).
 	*  @param  gw  The number of cells this component spans in width.
 	*  @param  gh  The number of cells this component spans in height.
@@ -328,7 +329,7 @@ public class AppUtilities {
 	
 	
 	/**
-     * Returns the specified component's toplevel <code>Frame</code>.
+     * Returns the specified component's top-level <code>Frame</code>.
      * 
      * @param parentComponent the <code>Component</code> to check for a 
      *		<code>Frame</code>
@@ -353,9 +354,9 @@ public class AppUtilities {
 	*  @param  url      A URL to the image to be loaded as a cursor.
 	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
-	*  @param  name     The name to assign to this cursor for Java Accessability.
+	*  @param  name     The name to assign to this cursor for Java Accessibility.
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
-	*  @return The custom cursor generated from the specified image.  If any error occures
+	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
 	**/
 	public static Cursor getImageCursor(URL url, int hsx, int hsy, String name, ImageObserver observer) {
@@ -372,9 +373,9 @@ public class AppUtilities {
 	*  @param  path     The path to the image to be loaded as a cursor.
 	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
-	*  @param  name     The name to assign to this cursor for Java Accessability.
+	*  @param  name     The name to assign to this cursor for Java Accessibility.
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
-	*  @return The custom cursor generated from the specified image.  If any error occures
+	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
 	**/
 	public static Cursor getImageCursor(String path, int hsx, int hsy, String name, ImageObserver observer) {
@@ -390,9 +391,9 @@ public class AppUtilities {
 	*  @param  img      The image to be loaded as a cursor.
 	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
-	*  @param  name     The name to assign to this cursor for Java Accessability.
+	*  @param  name     The name to assign to this cursor for Java Accessibility.
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
-	*  @return The custom cursor generated from the specified image.  If any error occures
+	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
 	**/
 	public static Cursor makeImageCursor(Image img, int hsx, int hsy, String name, ImageObserver observer) {
@@ -466,7 +467,7 @@ public class AppUtilities {
 	 *  @param  name      Name of the menu to create.
 	 *  @param  menuDesc  List of String arrays that describes each of the menu items
 	 *          that will be built into this menu.  For each String array, item 0 is the menu item
-	 *          text string.  If this is <code>null</code>, a menu seperator will be placed in
+	 *          text string.  If this is <code>null</code>, a menu separator will be placed in
 	 *          the menu at this location.  Item 1 is the accelerator key for the menu.
 	 *          Item 2 is the name of the method in "parent" that will handle the user
 	 *          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
@@ -838,8 +839,8 @@ public class AppUtilities {
 	*
 	*  @param  target     The object which contains the specified method.
 	*  @param  methodStr  The name of the method to be called in the target object.
-	*                     This method must be contained in target, must be publically
-	*                     accessable and must accept an ActionEvent object as the
+	*                     This method must be contained in target, must be publicly
+	*                     accessible and must accept an ActionEvent object as the
 	*                     only parameter.
 	*  @return An ActionListener that will call the specified method in the specified
 	*          target object and pass to it an ActionEvent object.
@@ -960,12 +961,13 @@ public class AppUtilities {
 		FileDialog fd = new FileDialog( frame, message, mode );
         fd.addNotify();
 		
-		if ( directory != null ) {
+		if ( directory != null && (isWindows() || isMacOS()) && !directory.equals("") ) {
 			// Prompt the user with the existing directory path.
             File dirFile = new File(directory);
             if (!dirFile.isDirectory())
                 directory = dirFile.getParent();
-			fd.setDirectory( directory );
+            if (new File(directory).exists())
+                fd.setDirectory( directory );
         }
         
 		if ( name != null)
@@ -989,6 +991,71 @@ public class AppUtilities {
 		return null;
 	}
 	
+    /**
+     * Method that brings up a file chooser dialog and allows the user to select a directory.
+     *
+     * @param parent The owner of the dialog (<code>null</code> is fine).
+     * @param mode Either FileDialog.LOAD or FileDialog.SAVE.
+     * @param message The message for the dialog. Something like "Choose a name for this directory:".
+     * @param directory The directory to prompt the user with by default (<code>null</code> is fine).
+     * @param filter The filename filter to use (<code>null</code> means no filter).
+     * @return The file selected by the user, or <code>null</code> if no file was selected.
+     */
+    public static File selectDirectory(Component parent, int mode, String message,
+            String directory, FilenameFilter filter) {
+
+        Frame frame;
+        if (parent == null)
+            frame = new Frame();
+        else
+            frame = getFrameForComponent(parent);
+
+        if (message == null)
+            message = "";
+
+        File theFile = null;
+        if (isMacOS()) {
+            //	Use the native file chooser (the Java Swing one is inadequate for MacOS users).
+
+            // Bring up a directory chooser.
+            System.setProperty("apple.awt.fileDialogForDirectories", "true");
+            FileDialog fd = new FileDialog(frame, message, mode);
+            fd.addNotify();
+
+            if (directory != null && !directory.equals(""))
+                // Prompt the user with the existing directory path.
+                fd.setDirectory(directory);
+
+            if (filter != null)
+                fd.setFilenameFilter(filter);
+
+            fd.setVisible(true);
+            String fileName = fd.getFile();
+
+            if (fileName != null)
+                //	The user has chosen a directory.
+                theFile = new File(fd.getDirectory(), fileName);
+
+            System.setProperty("apple.awt.fileDialogForDirectories", "false");
+
+        } else {
+            //	Use the Java Swing file chooser.
+            JFileChooser fc = new JFileChooser(directory);
+            fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            int returnVal;
+            if (mode == FileDialog.LOAD)
+                returnVal = fc.showOpenDialog(parent);
+            else
+                returnVal = fc.showSaveDialog(parent);
+
+            if (returnVal == JFileChooser.APPROVE_OPTION)
+                //	The user has chosen a directory.
+                theFile = fc.getSelectedFile();
+        }
+
+        return theFile;
+    }
+
 	/**
 	*  Method that displays a "Save As..." dialog asking the user to select or input a file name to
 	*  save a file to and returns a reference to the chosen file.  This version of selectFile automatically
@@ -1003,20 +1070,20 @@ public class AppUtilities {
 	*  @param extension The filename extension.  This is appended to the filename provided by the user
 	*                   if the filename input doesn't already have it.  Passing <code>null</code>
 	*                   means that no extension will be forced onto the filename.
-	*  @param existsErrMsg1  The 1st part of the "file exists" error message.  Pass something like,
-	*						 "A file with the name \".
-	*  @param existsErrMsg2  The 2nd part of the "file exists" error message.  Pass something like,
-	*						 ""\" already exists.  Do you want to replace it?"
+	*  @param existsErrFmtMsg  A MessageFormat compatible "file exists" error message that will have the file name
+    *                   substituted into it.  Pass something like, "A file with the named \"{0}\" already exists.
+    *                   Do you want to replace it?"
+    *  @param dlgTitle  The title of the warning dialog that is shown if the selected file already exists.
 	*  @return The file chosen by the user for saving out a file.  Returns <code>null</code> if the a valid file was not
 	*          chosen.
 	**/
 	public static File selectFile4Save(Component parent, String message, String directory, String name,
-					FilenameFilter filter, String extension, String existsErrMsg1, String existsErrMsg2) {
+					FilenameFilter filter, String extension, String existsErrFmtMsg, String dlgTitle) {
 
 		//	Have the user choose a file.
 		File chosenFile = selectFile(parent, FileDialog.SAVE, message, directory, name, filter);
 		
-		chosenFile = addExtensionToFile(parent, chosenFile, extension, existsErrMsg1, existsErrMsg2);
+		chosenFile = addExtensionToFile(parent, chosenFile, extension, existsErrFmtMsg, dlgTitle);
 
 		return chosenFile;
 	}
@@ -1035,12 +1102,13 @@ public class AppUtilities {
 	*  @param parent    The owner of the dialog (<code>null</code> is fine).
 	*  @param theFile  The file to enforce an extension for.  If <code>null</code>, then this dialog does nothing.
 	*  @param extension The extension to ensure the file has.  If <code>null</code>, then this method does nothing.
-	*  @param existsErrMsg1  The 1st part of the "file exists" error message.  Pass something like,
-	*						 "A file with the name \".
-	*  @param existsErrMsg2  The 2nd part of the "file exists" error message.  Pass something like,
-	*						 ""\" already exists.  Do you want to replace it?"
+	*  @param existsErrFmtMsg  A MessageFormat compatible "file exists" error message that will have the file name
+    *                   substituted into it.  Pass something like, "A file with the named \"{0}\" already exists.
+    *                   Do you want to replace it?"
+    *  @param dlgTitle  The title of the warning dialog that is shown if the selected file already exists.
 	**/
-	public static File addExtensionToFile(Component parent, File theFile, String extension, String existsErrMsg1, String existsErrMsg2) {
+	public static File addExtensionToFile(Component parent, File theFile, String extension,
+            String existsErrFmtMsg, String dlgTitle) {
 		
 		if (theFile != null && extension != null) {
 			if (!extension.startsWith("."))
@@ -1055,12 +1123,10 @@ public class AppUtilities {
 				//	doesn't already exist.
 				if (theFile.exists()) {
 					// Build up a message to show the user.
-					StringBuilder buffer = new StringBuilder( existsErrMsg1 );
-					buffer.append( theFile.getName() );
-					buffer.append( existsErrMsg2 );
+					String msg = MessageFormat.format(existsErrFmtMsg, fileName);
 					
 					//	Ask the user if they want to replace the existing file.
-					int result = JOptionPane.showConfirmDialog( parent, buffer.toString(), "Warning",
+					int result = JOptionPane.showConfirmDialog( parent, msg, dlgTitle,
 											JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
 					if ( result != JOptionPane.YES_OPTION )
 						// The user does not want to overwrite the existing file.
