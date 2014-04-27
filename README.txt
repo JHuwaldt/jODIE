@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.0
-Date:  November 27, 2013
+Version:  1.0.1
+Date:  April 27, 2014
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,13 +14,19 @@ http://otis.grc.nasa.gov
 
 
 Revision History:
+Version 1.0.1	27-APR-2014
+* Fixed a threading issue that could cause the program to randomly freeze up on some systems (especially Windows).
+* Fixed a problem where a Java 7 class was being used in an otherwise Java 6 program.
+* Updated to the latest version of JFreeChart (1.0.17).
+* The program now requires Java 1.6 (Java 6) or later.
+
 Version 1.0.0	27-NOV-2013
 * Initial release of the ODIE program based on TableReader version 1.13.0.
 
 
 Legal notice:
 jODIE -- The OTIS ODIE utility wrapper program.
-Copyright (C) 2013  Joseph A. Huwaldt <jhuwaldt@me.com>
+Copyright (C) 2013-2014  Joseph A. Huwaldt <jhuwaldt@me.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
