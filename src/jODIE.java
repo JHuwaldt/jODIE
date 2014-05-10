@@ -30,6 +30,8 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import java.io.File;
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -39,7 +41,7 @@ import javax.swing.JOptionPane;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: November, 4, 2013
- * @version April 24, 2014
+ * @version May 1, 2014
  */
 public class jODIE implements MainApp {
 
@@ -63,14 +65,14 @@ public class jODIE implements MainApp {
     /**
      * Entry point for this application. This is where it starts up from.
      */
-    public static void main(String[] args) {
+    public static void main(final String[] args) {
 
         // Schedule a job for the event-dispatching thread:
         // creating and showing this application's GUI.
         javax.swing.SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                createAndShowGUI();
+                createAndShowGUI(args);
             }
         });
 
@@ -80,11 +82,15 @@ public class jODIE implements MainApp {
      * Create the GUI and show it. For thread safety, this method should be invoked from
      * the event-dispatching thread.
      */
-    private static void createAndShowGUI() {
+    private static void createAndShowGUI(String[] args) {
 
         try {
-            // Create an instance of our application to get things rolling.
-            jODIE mainapp = new jODIE();
+            // Create an instance of our application.
+            if (args.length > 0) {
+                new jODIE(args);
+            } else {
+                new jODIE();
+            }
 
 
         } catch (NoSuchMethodException e) {
@@ -125,6 +131,52 @@ public class jODIE implements MainApp {
     }
 
     /**
+     * Construct a new jODIE application and load in the files provided on the command line.
+     */
+    public jODIE(String[] args) throws NoSuchMethodException, Exception {
+
+        guiApp = new AppGUI(RESBUNDLE, this);
+
+        //	Load in the user preferences.
+        prefs = new AppPreferences(this);
+
+        // Check the configuration.
+        boolean setPrefs = checkPathPreference(AppPreferences.ODIEPATH, "ODIE");
+
+        //	Deal with the command line arguments.
+
+        //	Return a list of arguments without the options.
+        List<String> argsNoOptions = argumentsWithoutOptions(args);
+
+        if (argumentStartsWith(args, "-h") || argumentStartsWith(args, "--help"))
+            printHelpAndDie();
+
+        if (argumentStartsWith(args, "-v")) {
+            System.out.print("jODIE version ");
+            System.out.println(RESBUNDLE.getString("appVersion"));
+            System.out.println();
+        }
+
+        //	Create an instance of the application window using the supplied data file.
+        if (argsNoOptions.size() > 0) {
+            List<File> files = new ArrayList<File>();
+            for (String filename : argsNoOptions) {
+                File file = new File(filename);
+                if (file.exists() && file.canRead())
+                    files.add(file);
+            }
+            MainWindow.newWindowFromDataFiles(this, files);
+
+        } else
+            System.exit(0);
+
+
+        //	Display the preferences dialog if necessary.
+        if (setPrefs)
+            prefs.showPreferenceDialog();
+    }
+
+    /**
      * Checks to see if the specified path exists in the preferences.
      *
      * @param prefKey The key to the preference path to look for.
@@ -146,6 +198,71 @@ public class jODIE implements MainApp {
         return false;
     }
 
+    /**
+     * Returns true if any of the arguments starts with the specified string (ignoring
+     * case).
+     */
+    private boolean argumentStartsWith(String[] args, String value) {
+        value = value.toLowerCase();
+        int length = args.length;
+        for (int i = 0; i < length; ++i) {
+            if (args[i].toLowerCase().startsWith(value))
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Takes the input list of arguments and strips out any arguments that are options
+     * (i.e.: start with "-").
+     */
+    private List<String> argumentsWithoutOptions(String[] args) {
+        List<String> list = new ArrayList<String>();
+        int length = args.length;
+        for (int i = 0; i < length; ++i) {
+            if (!args[i].startsWith("-"))
+                list.add(args[i]);
+
+            //	Skip the next argument if this one starts with "--".
+            if (args[i].startsWith("--"))
+                ++i;
+        }
+        return list;
+    }
+
+    /**
+     * Return the index to the argument that starts with the specified value (ignoring
+     * case).
+     *
+     * @param args The list of all the arguments.
+     * @param value The value we are looking for.
+     * @return the index to the argument that starts with the specified value ignoring
+     *      case or -1 if none could be found.
+     */
+    private int argumentIndex(String[] args, String value) {
+        value = value.toLowerCase();
+        int length = args.length;
+        for (int i = 0; i < length; ++i) {
+            if (args[i].toLowerCase().startsWith(value))
+                return i;
+        }
+        return -1;
+    }
+
+    /**
+     * Method that prints a help message to standard out and then exits the program.
+     */
+    private static void printHelpAndDie() {
+        System.out.println();
+        System.out.println("jODIE -- A GUI interface for ODIE");
+        System.out.println("Usage:");
+        System.out.println("    java -jar jODIE.jar filename1 filename2 etc");
+        System.out.println("    where:");
+        System.out.println("        filename* = A series of table files to be loaded.");
+        System.out.println();
+        System.exit(0);
+    }
+    
     //-----------------------------------------------------------------------------------
     /**
      * Returns the resource bundle stored with this application. If no resource bundle has
