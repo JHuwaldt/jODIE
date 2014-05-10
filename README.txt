@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.1
-Date:  April 27, 2014
+Version:  1.0.2
+Date:  May 10, 2014
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,6 +14,9 @@ http://otis.grc.nasa.gov
 
 
 Revision History:
+Version 1.0.2	10-MAY-2014
+* Added the ability to load in tables passed to the program via arguments on the command line interface: java - jar jODIE.jar file1.itd file2.itd file3.dat.
+
 Version 1.0.1	27-APR-2014
 * Fixed a threading issue that could cause the program to randomly freeze up on some systems (especially Windows).
 * Fixed a problem where a Java 7 class was being used in an otherwise Java 6 program.
