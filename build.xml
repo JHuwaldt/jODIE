@@ -1,18 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="jODIE" default="install" basedir=".">
+    <property name="dispName" value="jODIE"/> <!-- Application nisplay name-->
 	<property name="src" location="src"/> <!-- java source folder -->
 	<property name="bin" location="bin"/> <!-- intermediate build products -->
-	<property name="jars" location="dist"/> <!-- jar files -->
+	<property name="jars" location="jars"/> <!-- jar files -->
 	<property name="lib" location="lib"/> <!-- local libraries linked against -->
 	<property name="dist" location="dist"/> <!-- build product location -->
-	<property name="resources" location="resources"/> <!-- location of general java resources -->
+	<property name="resources" location="Resources"/> <!-- location of general java resources -->
 	<property name="resources_macosx" location="resources_macosx"/> <!-- location of Mac OS X specific resources -->
 	<property name="compile.debug" value="true"/>
-	<property name="apple.appstub" location="/System/Library/Frameworks/JavaVM.framework/Resources/MacOS/JavaApplicationStub"/>
-	<property name="application.macos" location="${dist}/${ant.project.name}.app/Contents/MacOS"/>
-	<property name="application.macos.stub" location="${application.macos}/${ant.project.name}"/>
 	<property name="application.resources" location="${dist}/${ant.project.name}.app/Contents/Resources"/>
-	<property name="application.resources.java" location="${dist}/${ant.project.name}.app/Contents/Resources/Java"/>
 	<property name="launch4j.dir" location="../MyJavalib/launch4j" />
 
 	<!-- lib directory should contain any pre-built jar files needed to build the project
@@ -63,41 +60,53 @@
 	
 	<target name="package" depends="jar" description="Make a double-clickable Mac OS X application">
 		<mkdir dir="${dist}"/>
-		<mkdir dir="${application.resources.java}"/>
-		<mkdir dir="${application.macos}"/>
-		<!-- copy jars -->
-		<copy toDir="${application.resources.java}">
+		
+        <!-- Import the AppBundlerTask from the specified directory -->
+        <taskdef name="bundleapp"
+             classname="com.oracle.appbundler.AppBundlerTask"   
+             classpath="appbundler/appbundler-1.0.jar" />
+
+	    <!-- Create the MacOS Application Bundle -->
+        <bundleapp outputdirectory="dist"
+            name="${ant.project.name}"
+            displayname="${dispName}"
+            identifier="jahuwaldt.${ant.project.name}"
+            shortversion="1.0.2"
+            icon="${resources_macosx}/${ant.project.name}.icns"
+            copyright="Copyright © 2013-2014, Joseph A. Huwaldt"
+            mainclassname="${ant.project.name}">
+            
+            <!-- The bundleapp task doesn't support classpathref so all 
+                the run classpath entries must be stated here too.
+            -->
+            <classpath file="${jars}/${ant.project.name}.jar" />
+            
+            <!-- OSX specific options, optional -->
+            <option value="-Dapple.laf.useScreenMenuBar=true"/>
+            <option value="-Dcom.apple.macos.use-file-dialog-packages=true"/>
+            <option value="-Dapple.awt.application.name=${dispName}"/>
+            <option value="-Dmrj.version=1060.1.7.0_43-447"/>
+            
+            <!-- Other Options -->
+            <option value="-Xmx128m"/>
+            
+        </bundleapp>
+        
+		<!-- copy any localizations -->
+		<copy todir="${application.resources}">
+			<fileset dir="${resources_macosx}/localizations"/>   
+		</copy>
+		
+	</target>
+
+	<!-- Install target, for building the actual product -->
+	<target name="install" description="Create application" depends="package">
+		<!-- Copy jar file to the application directory -->
+		<copy toDir="${dist}">
 			<fileset dir="${jars}">
 				<include name="*.jar"/>
 			</fileset>			
 		</copy>
-		<!-- copy application stub -->
-		<copy file="${apple.appstub}" toFile="${application.macos}/${ant.project.name}"/>
-		<!-- fix stub permissions -->
-		<exec executable="/bin/chmod">
-			<arg line="755 '${application.macos.stub}'"/>
-		</exec>		
-		<!-- copy and configure Info.plist -->
-		<copy file="${resources_macosx}/Info.plist" toFile="${dist}/${ant.project.name}.app/Contents/Info.plist">
-			<filterset>
-				<filter token="PROJECTNAMEASIDENTIFIER" value="${ant.project.name}"/>
-			</filterset>
-		</copy>
-		<!-- copy the icon -->
-		<copy file="${resources_macosx}/${ant.project.name}.icns" toDir="${application.resources}"/>
-	</target>
-
-	<target name="exe" depends="jar" description="Make a double-clickable Windows application">
-		<taskdef name="launch4j" classname="net.sf.launch4j.ant.Launch4jTask" classpath="${launch4j.dir}/launch4j.jar
-		    :${launch4j.dir}/lib/xstream.jar" />
-		<launch4j configFile="./l4j/jODIEApp.xml"
-			jar="${jars}/${ant.project.name}.jar"
-			outfile="${dist}/${ant.project.name}.exe"
-		/>
-	</target>
-	
-	<!-- Install target, for building the actual product -->
-	<target name="install" description="Create application" depends="package">
 	</target>
 
     <target name="run" depends="install" description="Run the double-clickable application">
@@ -109,8 +118,7 @@
     
     <target name="clean" description="Remove build and dist directories">
 		<delete dir="${bin}"/>
-		<delete includeemptydirs="true">
-			<fileset dir="${jars}" includes="**/*" />
-		</delete>
+		<delete dir="${jars}"/>
+		<delete dir="${dist}"/>
 	</target>
 </project>
