@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.2
-Date:  May 10, 2014
+Version:  1.0.3
+Date:  September 6, 2014
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,6 +14,9 @@ http://otis.grc.nasa.gov
 
 
 Revision History:
+Version 1.0.3	6-SEP-2014
+* Modified to change the default OTIS table file extension from "dat" to "itd".  Also fixed a problem when running ODIE would fail for certain numbers.
+
 Version 1.0.2	10-MAY-2014
 * Added the ability to load in tables passed to the program via arguments on the command line interface: java - jar jODIE.jar file1.itd file2.itd file3.dat.
 
