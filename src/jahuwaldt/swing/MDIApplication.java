@@ -30,7 +30,6 @@ import java.util.ResourceBundle;
 import java.io.FilenameFilter;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
-
 import net.roydesign.app.Application;
 import net.roydesign.app.AboutJMenuItem;
 
@@ -46,7 +45,7 @@ import net.roydesign.app.AboutJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: April 25, 2004
- * @version January 29, 2014
+ * @version May 15, 2014
  */
 public class MDIApplication extends Application {
 
@@ -76,6 +75,11 @@ public class MDIApplication extends Application {
 	*/
 	private FilenameFilter fnFilter = null;
 	
+    /**
+     * Flag indicating if the application should quit when the last window is closed.
+     */
+    private boolean quitOnClose = !AppUtilities.isMacOS();
+    
 	
 	//-------------------------------------------------------------------------
 	/**
@@ -170,6 +174,26 @@ public class MDIApplication extends Application {
 	}
 	
     /**
+     * Sets a flag indicating if the application should quit when the last window
+     * is closed (true) or stay open (false; allowing the user to select "New" from
+     * the file menu for instance).  The default value is true except on MacOS X where
+     * the default value if false.
+     */
+    public void setQuitOnClose(boolean flag) {
+        quitOnClose = flag;
+    }
+    
+    /**
+     * Returns a flag indicating if the application should quit when the last window
+     * is closed (true) or stay open (false; allowing the user to select "New" from
+     * the file menu for instance).  The default value is true except on MacOS X where
+     * the default value if false.
+     */
+    public boolean getQuitOnClose() {
+        return quitOnClose;
+    }
+    
+    /**
      * Register the supplied window with the list of windows managed by this MDI
      * Application. Technically, the window should be made visible before calling this
      * method to avoid an inconsistent user interface state (a window listed in the
@@ -199,7 +223,7 @@ public class MDIApplication extends Application {
 				}
 				
 				//  On non-Mac systems, quit if there are no open windows.
-				if (!AppUtilities.isMacOS() && openWindows.size() == 0)
+				if (quitOnClose && openWindows.size() == 0)
 					handleQuit(null);
 			}
 			
