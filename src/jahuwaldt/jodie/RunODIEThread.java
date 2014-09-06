@@ -56,7 +56,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt    Date: November 4, 2013
- * @version April 25, 2014
+ * @version September 5, 2014
  */
 public class RunODIEThread extends Thread {
     
@@ -76,7 +76,7 @@ public class RunODIEThread extends Thread {
     private static final int KENR = 10;
 	
 	//	The parent component for this thread.
-	private Component parent;
+	private final Component parent;
 	
 	//	The application this thread is associated with.
 	private final MainApp app;
@@ -103,9 +103,9 @@ public class RunODIEThread extends Thread {
 	*  @param  parent      The parent component for this thread's dialogs.
 	*  @param  application Reference to the main application class.
 	*  @param  inpTables   A list of tables to be processed by ODIE.
-	*  @param  disable     A list of buttons to disable while ODIE is running.  Pass <code>null<code>
+	*  @param  disable     A list of buttons to disable while ODIE is running.  Pass <code>null</code>
     *                       if there are no buttons to disable.
-	*  @param  enable      A list of buttons to enable while ODIE is running.  Pass <code>null<code>
+	*  @param  enable      A list of buttons to enable while ODIE is running.  Pass <code>null</code>
     *                       if there are no buttons to enable.
 	*  @throws IOException if any of the inputs are invalid.
 	*/
@@ -244,17 +244,17 @@ public class RunODIEThread extends Thread {
                     int nNewBP = 0;
                     for (int bpIdx = 0; bpIdx < nOrigBP-1; ++bpIdx) {
                         double thisBP = tbl.getBreakpointValue(dim,bpIdx);
-                        buffer.append(String.format("%10.7g", thisBP));
+                        buffer.append(formatNumberG10p7(thisBP));
                         ++nNewBP;
                         double nextBP = tbl.getBreakpointValue(dim,bpIdx+1);
                         double dx = (nextBP - thisBP)/nEnr;
                         for (int i=1; i < nEnr; ++i) {
                             double newBP = thisBP + dx*i;
-                            buffer.append(String.format("%10.7g", newBP));
+                            buffer.append(formatNumberG10p7(newBP));
                             ++nNewBP;
                        }
                     }
-                    buffer.append(String.format("%10.7g", tbl.getBreakpointValue(dim,nOrigBP-1)));
+                    buffer.append(formatNumberG10p7(tbl.getBreakpointValue(dim,nOrigBP-1)));
                     ++nNewBP;
                     odie.cmd(buffer.toString());
                     
@@ -366,6 +366,18 @@ public class RunODIEThread extends Thread {
     }
     
     /**
+     * Method that formats a double in FORTRAN G10.7 format.
+     * @param value The number to be formatted.
+     * @return A string representation of the number in G10.7 format.
+     */
+    private static String formatNumberG10p7(double value) {
+        String numStr = String.format("%10.7g", value);
+        if (numStr.length() > 10)
+            numStr = numStr.substring(0,10);
+        return numStr;
+    }
+
+    /**
      * A runnable that creates a plot window on the Event Dispatch Thread
      * when combined with SwingUtilities.invokeLater().
      */
@@ -389,7 +401,7 @@ public class RunODIEThread extends Thread {
                 TablePlotWindow plot = new TablePlotWindow(title, app, _tbl, _interpTbl);
                 plot.setVisible(true);
                 
-            } catch (Exception e) {
+            } catch (NoSuchMethodException e) {
                 e.printStackTrace();
                 if (parent != null) {
                     ResourceBundle resBundle = app.getResourceBundle();

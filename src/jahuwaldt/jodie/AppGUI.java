@@ -4,18 +4,26 @@ import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.FTReaderFactory;
 import jahuwaldt.js.tables.FTableReader;
+import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.AppUtilities;
-import java.util.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import java.awt.*;
+import java.awt.Frame;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringWriter;
 import java.net.URL;
-import java.awt.event.*;
-import java.io.*;
-import net.roydesign.app.QuitJMenuItem;
+import java.util.ResourceBundle;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.UIManager;
+import javax.swing.event.HyperlinkEvent;
+import javax.swing.event.HyperlinkListener;
 import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
 
 /**
@@ -24,7 +32,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 26, 2014
+ * @version September 4, 2014
  */
 public class AppGUI extends MDIApplication {
 
@@ -32,9 +40,13 @@ public class AppGUI extends MDIApplication {
 	private final MainApp app;
 	
 
-	/**
-	*  Constructor for our application that displays the GUI.
-	*/
+    /**
+     * Constructor for our application that displays the GUI.
+     *
+     * @param resBundle The application's default resource bundle.
+     * @param application   A reference to the main application instance.
+     * @throws java.lang.Exception
+     */
 	public AppGUI(ResourceBundle resBundle, MainApp application) throws Exception {
 		
 		this.app = application;
@@ -63,7 +75,7 @@ public class AppGUI extends MDIApplication {
 				
 			//  Add any other extensions that might be encountered that we should be able to read.
 			fnFilter.addExtension( "FDHS" );
-			fnFilter.addExtension( "itd" );
+			fnFilter.addExtension( "dat" );
 			fnFilter.addExtension( "inp" );
 		}
 		this.setFilenameFilter(fnFilter);
@@ -80,12 +92,13 @@ public class AppGUI extends MDIApplication {
 	
 	//-----------------------------------------------------------------------------------
 	/**
-	*  Handle the user requesting a new document window.
-	*  Creates a new instance of this application's main document window.
-	*
-	*  @param  event  The event that caused this method to be called.  May be "null"
-	*                 if this method is called by MDIApplication or one of it's subclasses.
-	*/
+     * Handle the user requesting a new document window. Creates a new instance of this
+     * application's main document window.
+     *
+     * @param event The event that caused this method to be called. May be "null" if this
+     *      method is called by MDIApplication or one of it's subclasses.
+     * @return An instance of a new application document window.
+     */
     @Override
 	public Frame handleNew( ActionEvent event) {
 		MainWindow window = null;
@@ -105,10 +118,11 @@ public class AppGUI extends MDIApplication {
 		return window;
 	}
     
-	/**
-	*  Handles the user choosing "Open" from the File menu.
-	*  Allows the user to choose a file to open.
-	*/
+    /**
+     * Handles the user choosing "Open" from the File menu. Allows the user to choose a
+     * file to open.
+     * @param event
+     */
 	public void handleOpen( ActionEvent event ) {
 		//  Create a new document window.
 		MainWindow window = (MainWindow)handleNew(null);
@@ -118,9 +132,10 @@ public class AppGUI extends MDIApplication {
 	}
 	
 
-	/**
-	*  Create an about menu item for use in this application.
-	*/
+    /**
+     * Create an about menu item for use in this application.
+     * @return an about menu item for this application.
+     */
     @Override
 	public AboutJMenuItem createAboutMenuItem() {
 	
@@ -169,9 +184,10 @@ public class AppGUI extends MDIApplication {
 		return about;
 	}
 	
-	/**
-	*  Method that handles reading in the contents of the text region of the about box from a text file.
-	*/
+    /**
+     * Method that handles reading in the contents of the text region of the about box
+     * from a text file.
+     */
 	private String readAboutText(String urlStr) {
 		String text;
 		try {
@@ -202,9 +218,9 @@ public class AppGUI extends MDIApplication {
 	}
 	
 
-	/**
-	*  Initializes and displays the menus associated with this application.
-	*/
+    /**
+     * Initializes and displays the menus associated with this application.
+     */
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
 		ResourceBundle resBundle = getResourceBundle();
 		
