@@ -1,16 +1,15 @@
 /**
-*   Please feel free to use any fragment of the code in this file that you need
-*   in your own work. As far as I am concerned, it's in the public domain. No
-*   permission is necessary or required. Credit is always appreciated if you
-*   use a large chunk or base a significant product on one of my examples,
-*   but that's not required either.
-*
-*   This code is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-*
-*      --- Joseph A. Huwaldt
-**/
+ * Please feel free to use any fragment of the code in this file that you need in your own
+ * work. As far as I am concerned, it's in the public domain. No permission is necessary
+ * or required. Credit is always appreciated if you use a large chunk or base a
+ * significant product on one of my examples, but that's not required either.
+ * 
+ * This code is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ * PURPOSE.
+ * 
+ * --- Joseph A. Huwaldt
+ */
 package jahuwaldt.io;
 
 import java.util.*;
@@ -18,16 +17,15 @@ import java.io.*;
 
 
 /**
-* This Thread, when started, consumes the specified input stream.
-* This can be useful to prevent a thread that is filling a buffered
-* stream from blocking when the buffer fills.
-* see: http://www.javaworld.com/javaworld/jw-12-2000/jw-1229-traps.html
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author    Michael C. Daconta, JavaWorld.com, 12/29/00
-*  @version   January 30, 2014
-**/
+ * This Thread, when started, consumes the specified input stream. This can be useful to
+ * prevent a thread that is filling a buffered stream from blocking when the buffer fills.
+ * see: http://www.javaworld.com/javaworld/jw-12-2000/jw-1229-traps.html
+ * 
+ * <p> Modified by: Joseph A. Huwaldt   </p>
+ * 
+ * @author Michael C. Daconta, JavaWorld.com, 12/29/00
+ * @version September 29, 2014
+ */
 public class StreamGobbler extends Thread {
     private InputStream is;
     private String type;
@@ -71,10 +69,13 @@ public class StreamGobbler extends Thread {
 		}
     }
 	
-	/**
-	 *  Close the input stream (and output stream if it exists) passed into this
-	 *  class in the constructor.
-	 **/
+    /**
+     * Close the input stream (and output stream if it exists) passed into this class in
+     * the constructor.
+     *
+     * @throws java.io.IOException if a problem occurs closing either the input or
+     * optional output streams.
+     */
 	public void close() throws IOException {
 		is.close();
 		if (os != null)
@@ -84,10 +85,11 @@ public class StreamGobbler extends Thread {
 	/**
 	 * Return a list of the lines read in from the input stream.
      * The output list is not cleared by calling this method.
+     * @return 
 	 **/
 	public List<String> getLines() {
         synchronized (lines) {
-            List<String> output = new ArrayList();
+            List<String> output = new ArrayList<String>();
             output.addAll(lines);
             return output;
         }
@@ -97,10 +99,11 @@ public class StreamGobbler extends Thread {
 	 * Return a list of the lines read in from the input stream
      * and clear the list of output so that only new output
      * is returned on future calls to this method.
+     * @return 
 	 **/
 	public List<String> getLinesAndClear() {
         synchronized (lines) {
-            List<String> output = new ArrayList();
+            List<String> output = new ArrayList<String>();
             output.addAll(lines);
             lines.clear();
             return output;
@@ -110,6 +113,7 @@ public class StreamGobbler extends Thread {
     /**
      * Return the number of lines of output that are currently
      * buffered.
+     * @return 
      */
     public int getNumberOfLines() {
         return lines.size();
@@ -117,6 +121,7 @@ public class StreamGobbler extends Thread {
     
 	/**
 	 *  Return the type of the stream gobbler.
+     * @return 
 	 **/
 	public String getType() {
 		return type;

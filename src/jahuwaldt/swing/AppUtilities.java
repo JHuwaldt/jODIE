@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
+import java.net.URISyntaxException;
 import java.text.MessageFormat;
 import javax.swing.*;
 
@@ -39,7 +40,7 @@ import java.util.Calendar;
  * <p> * Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: February 16, 2000
- * @version April 16, 2014
+ * @version October 3, 2014
  */
 public class AppUtilities {
 
@@ -47,45 +48,56 @@ public class AppUtilities {
 	private static int nthWindow = 0;
 
 	//	OS flags.
-	private static final boolean kIsMacOS = System.getProperty("mrj.version") != null;
+	private static final boolean kIsMacOS = System.getProperty("mrj.version") != null ||
+            System.getProperty("os.name").startsWith("Mac OS");
 	private static final boolean kIsWindows = System.getProperty("os.name").startsWith("Windows");
 	
 	
-	/**
-	*  Prevent anyone from instantiating this utility class.
-	**/
-	private AppUtilities() {}
-	
+    /**
+     * Prevent anyone from instantiating this utility class.
+     */
+    private AppUtilities() { }
 
-	/**
-	*  Returns true if this program is running in a MacOS 8/9 environment,
-	*  false is returned otherwise.
-	**/
+    /**
+     * Returns true if this program is running in a MacOS 8/9 environment, false is
+     * returned otherwise.
+     *
+     * @return true if this program is running in a MacOS 8/9 environment, false is
+     * returned otherwise.
+     */
 	public static boolean isMacOSClassic() {
 		return kIsMacOS && System.getProperty("os.name").equalsIgnoreCase("Mac OS");
 		
 	}
 
-	/**
-	*  Returns true if this program is running in a MacOS X environment,
-	*  false is returned otherwise.
-	**/
+    /**
+     * Returns true if this program is running in a MacOS X environment, false is returned
+     * otherwise.
+     *
+     * @return true if this program is running in a MacOS X environment, false is returned
+     * otherwise.
+     */
 	public static boolean isMacOSX() {
 		return kIsMacOS && System.getProperty("os.name").equalsIgnoreCase("Mac OS X");
 	}
 
-	/**
-	*  Returns true if this program is running in any MacOS (8/9/X) environment,
-	*  false is returned otherwise.
-	**/
+    /**
+     * Returns true if this program is running in any MacOS (8/9/X) environment, false is
+     * returned otherwise.
+     *
+     * @return true if this program is running in any MacOS (8/9/X) environment, false is
+     * returned otherwise.
+     */
 	public static boolean isMacOS() {
 		return kIsMacOS;
 	}
 
-	/**
-	*  Returns true if this program is running in a MS Windows environment,
-	*  false is returned otherwise.
-	**/
+    /**
+     * Returns true if this program is running in a MS Windows environment, false is
+     * returned otherwise.
+     *
+     * @return
+     */
 	public static boolean isWindows() {
 		return kIsWindows;
 	}
@@ -114,49 +126,54 @@ public class AppUtilities {
     }
 
 
-	/**
-	*  Center the "inside" component inside of the bounding rectangle of
-	*  the "outside" component.
-	*
-	*  @return  A point representing the upper left corner location
-	*            required to center the inside component in the
-	*            outside one.
-	**/
-	public static Point centerIt( Component outside, Component inside ) {
-		if (outside == null || !outside.isVisible() || !outside.isDisplayable())	return centerIt(inside);
-		Dimension outerSize = outside.getSize();
-		Dimension innerSize = inside.getSize();
-		Point outerLoc = outside.getLocationOnScreen();
-		Point innerLoc = new Point();
-		innerLoc.x = (outerSize.width - innerSize.width) / 2 + outerLoc.x;
-		innerLoc.y = (outerSize.height - innerSize.height) / 2 + outerLoc.y;
-		return innerLoc;
-	}
+    /**
+     * Center the "inside" component inside of the bounding rectangle of the "outside"
+     * component.
+     *
+     * @param outside The component that the "inside" component should be center on.
+     * @param inside The component that is to be center on the "outside" component.
+     * @return A point representing the upper left corner location required to center the
+     *      inside component in the outside one.
+     */
+    public static Point centerIt(Component outside, Component inside) {
+        if (outside == null || !outside.isVisible() || !outside.isDisplayable())
+            return centerIt(inside);
+        Dimension outerSize = outside.getSize();
+        Dimension innerSize = inside.getSize();
+        Point outerLoc = outside.getLocationOnScreen();
+        Point innerLoc = new Point();
+        innerLoc.x = (outerSize.width - innerSize.width) / 2 + outerLoc.x;
+        innerLoc.y = (outerSize.height - innerSize.height) / 2 + outerLoc.y;
+        return innerLoc;
+    }
 
-	/**
-	*  Center the specified component on the screen.
-	*
-	*  @return  A point representing the upper left corner location
-	*            required to center the specified component on the
-	*            screen.
-	**/
-	public static Point centerIt( Component inComponent ) {
+    /**
+     * Center the specified component on the screen.
+     *
+     * @param comp The component to be centered on the display screen.
+     * @return A point representing the upper left corner location required to center the
+     *      specified component on the screen.
+     */
+	public static Point centerIt( Component comp ) {
 		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-		Dimension componentSize = inComponent.getSize();
+		Dimension componentSize = comp.getSize();
 		Point componentLoc = new Point( 0, 0 );
 		componentLoc.x = (screenSize.width - componentSize.width) / 2;
 		componentLoc.y = screenSize.height / 2 - componentSize.height / 2;
 		return componentLoc;
 	}
 
-	/**
-	*  Returns a point that can be used to locate a component in
-	*  the "dialog" position (1/3 of the way from the top to the
-	*  bottom of the screen).
-	**/
-	public static Point dialogPosition( Component inComponent ) {
+    /**
+     * Returns a point that can be used to locate a component in the "dialog" position
+     * (1/3 of the way from the top to the bottom of the screen).
+     *
+     * @param comp The component to be located in a "dialog" position.
+     * @return A point representing the upper left corner location required to locate a
+     *      component in the "dialog" position on the screen.
+     */
+	public static Point dialogPosition( Component comp ) {
 		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-		Dimension componentSize = inComponent.getSize();
+		Dimension componentSize = comp.getSize();
 		Point componentLoc = new Point( 0, 0 );
 		componentLoc.x = (screenSize.width - componentSize.width) / 2;
 		componentLoc.y = screenSize.height / 3 - componentSize.height / 2;
@@ -166,15 +183,15 @@ public class AppUtilities {
 		return componentLoc;
 	}
 
-	/**
-	*  Positions the specified window neatly on the screen such
-	*  that document windows are staggered one after the other.
-	*  Care is also taken to make sure the window will fit on the screen.
-	*
-	*  @param  inWindow  The window to be positioned.
-	*  @param  width     The width of the window.
-	*  @param  height    The height of the window.
-	**/
+    /**
+     * Positions the specified window neatly on the screen such that document windows are
+     * staggered one after the other. The window is set to the input width and height.
+     * Care is also taken to make sure the window will fit on the screen.
+     *
+     * @param inWindow The window to be positioned neatly on the screen.
+     * @param width the width to set the window to.
+     * @param height the height to set the window to.
+     */
 	public static void positionWindow( Window inWindow, int width, int height ) {
 		final int margin = 30;
 		
@@ -201,12 +218,15 @@ public class AppUtilities {
 		nthWindow = (nthWindow < 5) ? nthWindow + 1 : 0;
 	}
 
-	/**
-	*  Positions the specified window neatly on the screen such
-	*  that document windows are staggered one after the other.
-	*  This version assumes that windows are a fixed size and can
-	*  not be shrunk.
-	**/
+    /**
+     * Positions the specified window neatly on the screen such that document windows are
+     * staggered one after the other. The size of the window is also set to the input
+     * values. This version assumes that windows are a fixed size and can not be shrunk.
+     *
+     * @param inWindow The window to be placed neatly on the screen.
+     * @param width the width to set the window to.
+     * @param height the height to set the window to.
+     */
 	public static void positionWindowFixedSize( Window inWindow, int width, int height ) {
 		final int margin = 30;
 		
@@ -235,19 +255,17 @@ public class AppUtilities {
 		nthWindow = (nthWindow < 5) ? nthWindow + 1 : 0;
 	}
 
-	/**
-	*  Fills in the GridBagConstraints record for a given component
-	*  with input items.
-	*
-	*  @param  gx  Grid (cell) index for this component in the x direction
-	*                 (1 == 2nd column).
-	*  @param  gy  Grid (cell) index for this component in the y direction
-	*                 (3 == 4th row).
-	*  @param  gw  The number of cells this component spans in width.
-	*  @param  gh  The number of cells this component spans in height.
-	*  @param  wx  Proportional width of this grid cell compared to others.
-	*  @param  wy  Proportional height of this grid cell compared to others.
-	**/
+    /**
+     * Fills in the GridBagConstraints record for a given component with input items.
+     *
+     * @param gbc The GridBagConstraints record to be filled in.
+     * @param gx Grid (cell) index for this component in the x direction (1 == 2nd column).
+     * @param gy Grid (cell) index for this component in the y direction (3 == 4th row).
+     * @param gw The number of cells this component spans in width.
+     * @param gh The number of cells this component spans in height.
+     * @param wx Proportional width of this grid cell compared to others.
+     * @param wy Proportional height of this grid cell compared to others.
+     */
 	public static void buildConstraints(GridBagConstraints gbc, int gx, int gy,
 								int gw, int gh, int wx, int wy) {
 		gbc.gridx = gx;
@@ -261,15 +279,16 @@ public class AppUtilities {
 		
 	}
 	
-	/**
-	*  Try and determine the directory to where the program was installed and
-	*  return that as a URL.  Has essentially the same function as
-	*  Applet.getDocumentBase(), but works on local file systems
-	*  in applications.
-	**/
+    /**
+     * Try and determine the directory to where the program is installed and return that
+     * as a URL. Has essentially the same function as Applet.getDocumentBase(), but works
+     * on local file systems in applications.
+     *
+     * @return A URL pointing to the directory where the program is installed.
+     */
     public static URL getDocumentBase() {
 	
-		//	Object is to try and figure out where the program was installed.
+		//	Object is to try and figure out where the program is installed.
 		
 		//	First see if the program was installed using ZeroG's Install Anywhere installer.
 		String dir = System.getProperty( "lax.root.install.dir" );
@@ -283,7 +302,11 @@ public class AppUtilities {
 					file = file.getParentFile();
 					return file.toURI().toURL();
 				}
-			} catch (Exception e) { /* Just move on. */ }
+			} catch (MalformedURLException e) {
+                /* Just move on. */
+            } catch (URISyntaxException e) {
+                /* Just move on. */
+            }
 			
 			//	Fall back on "user.dir" if all else fails.
 			//	However, on some systems this will return the directory where the program is executed,
@@ -306,12 +329,12 @@ public class AppUtilities {
 	}
     
 
-	/**
-	*  Return the root component of the given component.
-	*
-	*  @param source  The Component or MenuComponent to find the root
-	*                 Component for.
-	**/
+    /**
+     * Return the root component of the given component.
+     *
+     * @param source The Component or MenuComponent to find the root Component for.
+     * @return the root component of the given component.
+     */
 	public static Component getRootComponent(Object source) {
 		Component root = null;
 		
@@ -320,8 +343,7 @@ public class AppUtilities {
 		
 		else if (source instanceof MenuComponent) {
 			MenuContainer mParent = ((MenuComponent)source).getParent();
-			if (mParent instanceof Component)
-				root = SwingUtilities.getRoot((Component)mParent);
+			return getRootComponent(mParent);
 		}
 		
 		return root;
@@ -336,7 +358,7 @@ public class AppUtilities {
      * @return the <code>Frame</code> that
      *		contains the component, or <code>null</code> if the component is <code>null</code>,
      *		or does not have a valid <code>Frame</code> parent
-	 **/
+	 */
 	 public static Frame getFrameForComponent(Component parentComponent) {
 		if (parentComponent == null)
 			return null;
@@ -358,7 +380,7 @@ public class AppUtilities {
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
 	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
-	**/
+	*/
 	public static Cursor getImageCursor(URL url, int hsx, int hsy, String name, ImageObserver observer) {
 		Toolkit tk = Toolkit.getDefaultToolkit();
 		Image img = tk.getImage(url);
@@ -377,7 +399,7 @@ public class AppUtilities {
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
 	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
-	**/
+	*/
 	public static Cursor getImageCursor(String path, int hsx, int hsy, String name, ImageObserver observer) {
 		Toolkit tk = Toolkit.getDefaultToolkit();
 		Image img = tk.getImage(path);
@@ -395,7 +417,7 @@ public class AppUtilities {
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
 	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
-	**/
+	*/
 	public static Cursor makeImageCursor(Image img, int hsx, int hsy, String name, ImageObserver observer) {
 		Cursor cursor = null;
 		
@@ -432,9 +454,14 @@ public class AppUtilities {
 		return cursor;
 	}
 	
-	/**
-	*  Sets the Swing look and feel to hide that hideous default Java LAF.
-	**/
+    /**
+     * Sets the Swing look and feel to hide that hideous default Java LAF.
+     *
+     * @throws javax.swing.UnsupportedLookAndFeelException
+     * @throws java.lang.IllegalAccessException
+     * @throws java.lang.ClassNotFoundException
+     * @throws java.lang.InstantiationException
+     */
 	public static void setSystemLAF() throws UnsupportedLookAndFeelException,
 							IllegalAccessException, ClassNotFoundException, InstantiationException {
 	
@@ -445,58 +472,58 @@ public class AppUtilities {
 	}
 	
 	
-	/**
-	*  Returns true if the current look and feel is the same as the system look and feel.
-	*  Otherwise, returns false.
-	**/
+    /**
+     * Returns true if the current look and feel is the same as the system look and feel.
+     * Otherwise, returns false.
+     *
+     * @return true if the current look and feel is the system look and feel.
+     */
 	public static boolean isSystemLAF() {
 		return UIManager.getSystemLookAndFeelClassName().equals(UIManager.getLookAndFeel().getClass().getName());
 	}
 	
 	
-	/**
-	 *  <p>  Build up a JMenu from a description stored in a String
-	 *       array.  The description contains the text of each menu
-	 *       item, accelerator key, and the name of the method in the specified frame
-	 *       that handles the user choosing that menu item.
-	 *  </p>
-	 *  <p>  This is accomplished by the miracle of reflection.  </p>
-	 *
-	 *  @param  parent    This is the object that must contain the methods used to handle
-	 *                    action events for this menu's items.
-	 *  @param  name      Name of the menu to create.
-	 *  @param  menuDesc  List of String arrays that describes each of the menu items
-	 *          that will be built into this menu.  For each String array, item 0 is the menu item
-	 *          text string.  If this is <code>null</code>, a menu separator will be placed in
-	 *          the menu at this location.  Item 1 is the accelerator key for the menu.
-	 *          Item 2 is the name of the method in "parent" that will handle the user
-	 *          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
-	 *  @return A menu built up from the menu description supplied.
-	 **/
+    /**
+     * Build up a JMenu from a description stored in a String array. The description
+     * contains the text of each menu item, accelerator key, and the name of the method in
+     * the specified frame that handles the user choosing that menu item.
+     *
+     * @param parent This is the object that must contain the methods used to handle
+     *      action events for this menu's items.
+     * @param name Name of the menu to create.
+     * @param menuDesc List of String arrays that describes each of the menu items that
+     *  will be built into this menu. For each String array, item 0 is the menu item text
+     *  string. If this is <code>null</code>, a menu separator will be placed in the menu
+     *  at this location. Item 1 is the accelerator key for the menu. Item 2 is the name of
+     *  the method in "parent" that will handle the user choosing this menu item. If this
+     *  is <code>null</code>, the menu item will be shown as disabled. Items 3 is optional
+     *  and is the tool-tip text to show for the menu item if not <code>null</code>.
+     * @return A menu built up from the menu description supplied.
+     * @throws java.lang.NoSuchMethodException
+     */
 	public static JMenu buildMenu( Object parent, String name, List<String[]> menuDesc )
 					throws NoSuchMethodException {
 		return buildMenu(parent, name, menuDesc.toArray(new String[menuDesc.size()][]));
 	}
 	
-	/**
-	*  <p>  Build up a JMenu from a description stored in a String
-	*       array.  The description contains the text of each menu
-	*       item, accelerator key, and the name of the method in the specified frame
-	*       that handles the user choosing that menu item.
-	*  </p>
-	*  <p>  This is accomplished by the miracle of reflection.  </p>
-	*
-	*  @param  parent    This is the object that must contain the methods used to handle
-	*                    action events for this menu's items.
-	*  @param  name      Name of the menu to create.
-	*  @param  menuDesc  String array that describes each of the menu items
-	*          that will be built into this menu.  Item 0 is the menu item
-	*          text string.  If this is <code>null</code>, a menu separator will be placed in
-	*          the menu at this location.  Item 1 is the accelerator key for the menu.
-	*          Item 2 is the name of the method in "parent" that will handle the user
-	*          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
-	*  @return A menu built up from the menu description supplied.
-	**/
+    /**
+     * Build up a JMenu from a description stored in a String array. The description
+     * contains the text of each menu item, accelerator key, and the name of the method in
+     * the specified frame that handles the user choosing that menu item.
+     *
+     * @param parent This is the object that must contain the methods used to handle
+     *      action events for this menu's items.
+     * @param name Name of the menu to create.
+     * @param menuDesc String array that describes each of the menu items that will be
+     *  built into this menu. For each String array, item 0 is the menu item text string. If this is
+     *  <code>null</code>, a menu separator will be placed in the menu at this location.
+     *  Item 1 is the accelerator key for the menu. Item 2 is the name of the method in
+     *  "parent" that will handle the user choosing this menu item. If this is
+     *  <code>null</code>, the menu item will be shown as disabled.  Items 3 is optional
+     *  and is the tool-tip text to show for the menu item if not <code>null</code>.
+     * @return A menu built up from the menu description supplied.
+     * @throws java.lang.NoSuchMethodException
+     */
 	public static JMenu buildMenu( Object parent, String name, String[][] menuDesc )
 						throws NoSuchMethodException {
 		if ( menuDesc == null || parent == null ) {
@@ -548,6 +575,12 @@ public class AppUtilities {
 					menuItem.setEnabled( false );
 				}
 
+                if (menuDesc[i].length > 3) {
+                    String tooltip = menuDesc[i][3];
+                    if (tooltip != null)
+                        menuItem.setToolTipText(tooltip);
+                }
+                
 				// Add this new menu item to the specified menu.
 				aMenu.add( menuItem );
 			}
@@ -556,31 +589,29 @@ public class AppUtilities {
 		return aMenu;
 	}
 
-	/**
-	*  <p>  Build up a ButtonGroup containing toggle buttons from a description
-	*       stored in a String array.  The description contains, for each button,
-	*       the text to appear in the button (<code>null</code> if no text), the name of
-	*       the method in the parent object that will be called when a button is
-	*       clicked on (if <code>null</code> is passed, the button is disabled), and the tool tip
-	*       text to display for the button; (<code>null</code> for no tool tip).
-	*  </p>
-	*  <p>  This is accomplished by the miracle of reflection.  </p>
-	*
-	*  @param  parent    The parent object that will contain handle the user clicking
-	*                    on one of the buttons in this group.  This object is also
-	*                    used to observe the reading in of the button icon images.
-	*  @param  defs      String array that describes each of the text string that will
-	*          be displayed in the button.  Item 0 is the text to be displayed in each
-	*          button.  If this is <code>null</code> no text is displayed.
-	*          Item 1 is the name of the method in "parent" that will handle the user
-	*          clicking on this button item. If this is <code>null</code>, the menu button will be
-	*          shown as disabled.  Item 2 is the tool tip to be shown above this button
-	*          item.  If <code>null</code> is passed no tool tip is shown.
-	*  @param  imgURLs   An array of URLs for the images to be displayed in the buttons.
-	*                    If <code>null</code> is passed in, then there will be no button images.
-	*                    If any element is <code>null</code>, that button will have no image.
-	*  @return A button group built up from the button description supplied.
-	**/
+    /**
+     * Build up a ButtonGroup containing toggle buttons from a description stored in a
+     * String array. The description contains, for each button, the text to appear in the
+     * button (<code>null</code> if no text), the name of the method in the parent object
+     * that will be called when a button is clicked on (if <code>null</code> is passed,
+     * the button is disabled), and the tool tip text to display for the button;
+     * (<code>null</code> for no tool tip).
+     *
+     * @param parent The parent object that will contain handle the user clicking on one
+     *  of the buttons in this group. This object is also used to observe the reading in of
+     *  the button icon images.
+     * @param defs String array that describes each of the text string that will be
+     *  displayed in the button. Item 0 is the text to be displayed in each button. If this
+     *  is <code>null</code> no text is displayed. Item 1 is the name of the method in
+     *  "parent" that will handle the user clicking on this button item. If this is
+     *  <code>null</code>, the menu button will be shown as disabled. Item 2 is the tool
+     *  tip to be shown above this button item. If <code>null</code> is passed no tool tip
+     *  is shown.
+     * @param imgURLs An array of URLs for the images to be displayed in the buttons. If
+     *  <code>null</code> is passed in, then there will be no button images. If any element
+     *  is <code>null</code>, that button will have no image.
+     * @return A button group built up from the button description supplied.
+     */
 	public static ButtonGroup buildButtonGroup( ImageObserver parent, String[][] defs, URL[] imgURLs ) {
 		
 		ImageIcon[] icons = null;
@@ -599,31 +630,29 @@ public class AppUtilities {
 		return buildButtonGroup(parent, defs, icons);
 	}
 	
-	/**
-	*  <p>  Build up a ButtonGroup containing toggle buttons from a description
-	*       stored in a String array.  The description contains, for each button,
-	*       the text to appear in the button (<code>null</code> if no text), the name of
-	*       the method in the parent object that will be called when a button is
-	*       clicked on (if <code>null</code> is passed, the button is disabled), and the tool tip
-	*       text to display for the button (<code>null</code> for no tool tip).
-	*  </p>
-	*  <p>  This is accomplished by the miracle of reflection.  </p>
-	*
-	*  @param  parent    The parent object that will contain handle the user clicking
-	*                    on one of the buttons in this group.  This object is also
-	*                    used to observe the reading in of the button icon images.
-	*  @param  defs      String array that describes each of the text string that will
-	*          be displayed in the button.  Item 0 is the text to be displayed in each
-	*          button.  If this is <code>null</code> no text is displayed.
-	*          Item 1 is the name of the method in "parent" that will handle the user
-	*          clicking on this button item. If this is <code>null</code>, the menu button will be
-	*          shown as disabled.  Item 2 is the tool tip to be shown above this button
-	*          item.  If <code>null</code> is passed no tool tip is shown.
-	*  @param  imgPaths  An array of image file paths for the images to be displayed in the buttons.
-	*                    If <code>null</code> is passed in, then there will be no button images.
-	*                    If any element is <code>null</code>, that button will have no image.
-	*  @return A button group built up from the button description supplied.
-	**/
+    /**
+     * Build up a ButtonGroup containing toggle buttons from a description stored in a
+     * String array. The description contains, for each button, the text to appear in the
+     * button (<code>null</code> if no text), the name of the method in the parent object
+     * that will be called when a button is clicked on (if <code>null</code> is passed,
+     * the button is disabled), and the tool tip text to display for the button
+     * (<code>null</code> for no tool tip).
+     *
+     * @param parent The parent object that will contain handle the user clicking on one
+     *  of the buttons in this group. This object is also used to observe the reading in of
+     *  the button icon images.
+     * @param defs String array that describes each of the text string that will be
+     *  displayed in the button. Item 0 is the text to be displayed in each button. If this
+     *  is <code>null</code> no text is displayed. Item 1 is the name of the method in
+     *  "parent" that will handle the user clicking on this button item. If this is
+     *  <code>null</code>, the menu button will be shown as disabled. Item 2 is the tool
+     *  tip to be shown above this button item. If <code>null</code> is passed no tool tip
+     *  is shown.
+     * @param imgPaths An array of image file paths for the images to be displayed in the
+     *  buttons. If <code>null</code> is passed in, then there will be no button images. If
+     *  any element is <code>null</code>, that button will have no image.
+     * @return A button group built up from the button description supplied.
+     */
 	public static ButtonGroup buildButtonGroup( ImageObserver parent, String[][] defs, String[] imgPaths ) {
 		
 		ImageIcon[] icons = null;
@@ -642,33 +671,30 @@ public class AppUtilities {
 		return buildButtonGroup(parent, defs, icons);
 	}
 	
-	/**
-	*  <p>  Build up a ButtonGroup containing toggle buttons from a description
-	*       stored in a String array.  The description contains, for each button,
-	*       the text to appear in the button (<code>null</code> if no text), the path to an
-	*       image file to display in the button (<code>null</code> for no image), the name of
-	*       the method in the parent object that will be called when a button is
-	*       clicked on (if <code>null</code> is passed, the button is disabled), and the tool tip
-	*       text to display for the button (<code>null</code> for no tool tip).
-	*  </p>
-	*  <p>  This is accomplished by the miracle of reflection.  </p>
-	*
-	*  @param  parent    The parent object that will contain handle the user clicking
-	*                    on one of the buttons in this group.  This object is also
-	*                    used to observe the reading in of the button icon images.
-	*  @param  defs      String array that describes each of the text string that will
-	*          be displayed in the button.  Item 0 is the text to be displayed in each
-	*          button.  If this is <code>null</code> no text is displayed.
-	*          Item 1 is the name of the method in "parent" that will handle the user
-	*          clicking on this button item. If this is <code>null</code>, the menu button will be
-	*          shown as disabled.  Item 2 is the tool tip to be shown above this button
-	*          item.  If <code>null</code> is passed no tool tip is shown.
-	*  @param  icons     An array of icon images to be displayed in the buttons.  If this
-	*                    array is <code>null</code>, there will be no images displayed in the buttons.
-	*                    If one of the elements of the array is <code>null</code>, that button will have
-	*                    no image.
-	*  @return A button group built up from the button description supplied.
-	**/
+    /**
+     * Build up a ButtonGroup containing toggle buttons from a description stored in a
+     * String array. The description contains, for each button, the text to appear in the
+     * button (<code>null</code> if no text), the path to an image file to display in the
+     * button (<code>null</code> for no image), the name of the method in the parent
+     * object that will be called when a button is clicked on (if <code>null</code> is
+     * passed, the button is disabled), and the tool tip text to display for the button
+     * (<code>null</code> for no tool tip).
+     *
+     * @param parent The parent object that will contain handle the user clicking on one
+     *  of the buttons in this group. This object is also used to observe the reading in of
+     *  the button icon images.
+     * @param defs String array that describes each of the text string that will be
+     *  displayed in the button. Item 0 is the text to be displayed in each button. If this
+     *  is <code>null</code> no text is displayed. Item 1 is the name of the method in
+     *  "parent" that will handle the user clicking on this button item. If this is
+     *  <code>null</code>, the menu button will be shown as disabled. Item 2 is the tool
+     *  tip to be shown above this button item. If <code>null</code> is passed no tool tip
+     *  is shown.
+     * @param icons An array of icon images to be displayed in the buttons. If this array
+     *  is <code>null</code>, there will be no images displayed in the buttons. If one of
+     *  the elements of the array is <code>null</code>, that button will have no image.
+     * @return A button group built up from the button description supplied.
+     */
 	public static ButtonGroup buildButtonGroup( ImageObserver parent, String[][] defs, ImageIcon[] icons ) {
 	
 		if (icons != null && defs.length != icons.length)
@@ -742,30 +768,28 @@ public class AppUtilities {
 		return bGroup;
 	}
 
-	/**
-	*  <p>  Build up a List of buttons from a description stored in a String
-	*       array.  The description contains, for each button, the text to appear in
-	*       the button (<code>null</code> if no text), the path to an image file to display
-	*       in the button (<code>null</code> for no image), the name of the method in
-	*       the parent object that will be called when a button is clicked
-	*       on (if <code>null</code> is passed, the button is disabled), and the tool tip
-	*       text to display for the button (<code>null</code> for no tool tip).
-	*  </p>
-	*  <p>  This is accomplished by the miracle of reflection.  </p>
-	*
-	*  @param  parent    The parent object that will contain handle the user clicking
-	*                    on one of the buttons in this group.  This object is also
-	*                    used to observe the reading in of the button icon images.
-	*  @param  defs      String array that describes each of the text string that will
-	*          be displayed in the button.  If this is <code>null</code> no text is displayed.
-	*          Item 1 is the file path to the image to display in this button.
-	*          If <code>null</code> is passed, no image icon is displayed.  Item 2 is the name of the
-	*          method in "parent" that will handle the user clicking on this button item.
-	*          If this is <code>null</code>, the menu button will be shown as disabled.  Item 3
-	*          is the tool tip to be shown above this button item.  If <code>null</code> is passed
-	*          no tool tip is shown.
-	*  @return A List containing all the buttons built up from the description supplied.
-	**/
+    /**
+     * Build up a List of buttons from a description stored in a String array. The
+     * description contains, for each button, the text to appear in the button
+     * (<code>null</code> if no text), the path to an image file to display in the button
+     * (<code>null</code> for no image), the name of the method in the parent object that
+     * will be called when a button is clicked on (if <code>null</code> is passed, the
+     * button is disabled), and the tool tip text to display for the button
+     * (<code>null</code> for no tool tip).
+     *
+     * @param parent The parent object that will contain handle the user clicking on one
+     *  of the buttons in this group. This object is also used to observe the reading in of
+     *  the button icon images.
+     * @param defs String array that describes each of the text string that will be
+     *  displayed in the button. If this is <code>null</code> no text is displayed. Item 1
+     *  is the file path to the image to display in this button. If <code>null</code> is
+     *  passed, no image icon is displayed. Item 2 is the name of the method in "parent"
+     *  that will handle the user clicking on this button item. If this is
+     *  <code>null</code>, the menu button will be shown as disabled. Item 3 is the tool
+     *  tip to be shown above this button item. If <code>null</code> is passed no tool tip
+     *  is shown.
+     * @return A List containing all the buttons built up from the description supplied.
+     */
 	public static List<JButton> buildButtonList( ImageObserver parent, String[][] defs ) {
 		// Create a group for these buttons so that they toggle.
 		ArrayList<JButton> bList = new ArrayList<JButton>();
@@ -846,7 +870,7 @@ public class AppUtilities {
 	*          target object and pass to it an ActionEvent object.
 	*  @throws NoSuchMethodException if the target object does not contain the specified
 	*          method.
-	**/
+	*/
 	public static ActionListener getActionListenerForMethod( Object target, String methodStr)
 										throws NoSuchMethodException {
 		Method m = target.getClass().getMethod( methodStr, new Class[] { ActionEvent.class } );
@@ -855,10 +879,13 @@ public class AppUtilities {
 	}
 
 
-	/**
-	*  Method that exits the program (with a warning message) if the current data is after
-	*  the specified date.
-	**/
+    /**
+     * Method that exits the program (with a warning message) if the current data is after
+     * the specified date.
+     *
+     * @param date The data and time when the program should expire.
+     * @param message The warning message to show if the program has expired.
+     */
 	public static void checkDateAndDie(Calendar date, String message) {
 		if (Calendar.getInstance().after(date)) {
 		    JOptionPane.showMessageDialog( null, message, "Expired", JOptionPane.ERROR_MESSAGE );
@@ -880,7 +907,7 @@ public class AppUtilities {
 	*  @param initialSelectionValue The value used to initialize the input field.
 	*  @return The index into the input array of the value the user has selected or -1 if the user
 	*          canceled.
-	**/
+	*/
 	public static int userSelectionFromArray(Component parent, Object msg, String title, int messageType,
 							Object[] selectionValues, Object initialSelectionValue) {
 		
@@ -911,18 +938,18 @@ public class AppUtilities {
 	*  @param upperBound   The largest (most positive) value to allow the user to enter (use Integer.MAX_VALUE to
 	*                      allow any positive integer).
 	*  @return The integer value the user has entered or <code>null</code> if the user has canceled.
-	**/
+	*/
 	public static Integer userEnteredInteger(Component parent, String msg, String title, int messageType,
 							int initialValue, int lowerBound, int upperBound) {
 		Integer value = null;
 		String output;
 		do {
 			output = (String)JOptionPane.showInputDialog(parent, msg, title, messageType, null,
-											null, new Integer(initialValue));
+											null, initialValue);
 			if (output != null) {
 				try {
 					value = Integer.valueOf(output);
-					if (value.intValue() < lowerBound || value.intValue() > upperBound)
+					if (value < lowerBound || value > upperBound)
 						throw new NumberFormatException();
 					break;
 				} catch (NumberFormatException e) {
@@ -944,7 +971,7 @@ public class AppUtilities {
 	*  @param name      The name of the file to prompt the user with by default (<code>null</code> is fine).
 	*  @param filter    The filename filter to use (<code>null</code> means no filter).
 	*  @return The file selected by the user, or <code>null</code> if no file was selected.
-	**/
+	*/
 	public static File selectFile(Component parent, int mode, String message, 
 						String directory, String name, FilenameFilter filter) {
 		
@@ -1076,7 +1103,7 @@ public class AppUtilities {
     *  @param dlgTitle  The title of the warning dialog that is shown if the selected file already exists.
 	*  @return The file chosen by the user for saving out a file.  Returns <code>null</code> if the a valid file was not
 	*          chosen.
-	**/
+	*/
 	public static File selectFile4Save(Component parent, String message, String directory, String name,
 					FilenameFilter filter, String extension, String existsErrFmtMsg, String dlgTitle) {
 
@@ -1089,24 +1116,29 @@ public class AppUtilities {
 	}
 	
 	/**
-	*  Return a version of the provided file reference that has the specified extension on it.
-	*  This is intended to be used as part of processing a user input file name.
-	*  <pre>
-	*  If the input file already has the extension, it is simply returned.
-	*  If the input file doesn't have the extension, it is added to the end.
-	*  If the modified file reference is an existing file, the user is asked if they want to overwrite it.
-	*  If the user chooses to overrite the existing file, then the file reference is returned.
-	*  If the user choses not to overwrite it, then <code>null</code> is returned.
-	*  </pre>
-	*
-	*  @param parent    The owner of the dialog (<code>null</code> is fine).
-	*  @param theFile  The file to enforce an extension for.  If <code>null</code>, then this dialog does nothing.
-	*  @param extension The extension to ensure the file has.  If <code>null</code>, then this method does nothing.
-	*  @param existsErrFmtMsg  A MessageFormat compatible "file exists" error message that will have the file name
-    *                   substituted into it.  Pass something like, "A file with the named \"{0}\" already exists.
-    *                   Do you want to replace it?"
-    *  @param dlgTitle  The title of the warning dialog that is shown if the selected file already exists.
-	**/
+	* Return a version of the provided file reference that has the specified extension on
+     * it. This is intended to be used as part of processing a user input file name.
+     * <pre>
+     *  If the input file already has the extension, it is simply returned.
+     *  If the input file doesn't have the extension, it is added to the end.
+     *  If the modified file reference is an existing file, the user is asked if they want to overwrite it.
+     *  If the user chooses to overrite the existing file, then the file reference is returned.
+     *  If the user choses not to overwrite it, then <code>null</code> is returned.
+     * </pre>
+     *
+     * @param parent The owner of the dialog (<code>null</code> is fine).
+     * @param theFile The file to enforce an extension for. If <code>null</code>, then
+     *      this dialog does nothing.
+     * @param extension The extension to ensure the file has. If <code>null</code>, then
+     *      this method does nothing.
+     * @param existsErrFmtMsg A MessageFormat compatible "file exists" error message that
+     *      will have the file name substituted into it. Pass something like, "A file with the
+     *      named \"{0}\" already exists. Do you want to replace it?"
+     * @param dlgTitle The title of the warning dialog that is shown if the selected file
+     *      already exists.
+     * @return a version of the provided file reference that has the specified extension
+     *      on it.
+     */
 	public static File addExtensionToFile(Component parent, File theFile, String extension,
             String existsErrFmtMsg, String dlgTitle) {
 		
