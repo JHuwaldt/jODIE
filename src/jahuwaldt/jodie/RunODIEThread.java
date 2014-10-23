@@ -313,7 +313,7 @@ public class RunODIEThread extends Thread {
                 });
             }
 		
-        } catch (final Throwable e) {
+        } catch (final ArithmeticException e) {
 			e.printStackTrace();
 			
 			if (parent != null) {
@@ -328,6 +328,20 @@ public class RunODIEThread extends Thread {
                 });
             }
             
+        } catch (final InterruptedException e) {
+            e.printStackTrace();
+            
+            if (parent != null) {
+                //  Can only call showException() on the Event Dispatch Thread.
+                SwingUtilities.invokeLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ResourceBundle resBundle = app.getResourceBundle();
+                        AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
+                                resBundle.getString("unexpectedMsg"), e);
+                    }
+                });
+            }
         } finally {
             //  Make sure to kill the ODIE process before leaving.
             if (odie != null) {
