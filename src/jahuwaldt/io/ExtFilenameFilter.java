@@ -30,7 +30,7 @@ import java.util.StringTokenizer;
  * <p> Modified by: Joseph A. Huwaldt   </p>
  *
  * @author Joseph A. Huwaldt Date: June 18, 2004
- * @version October 23, 2014
+ * @version October 29, 2014
  */
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
@@ -166,15 +166,16 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      *
      * @param fileName The file name to test.
      * @return <code>true</code> if the file name ends with any of the allowed
-     * extensions, <code>false</code> if it does not.
+     * extensions, <code>false</code> if it does not.  If there are no extensions
+     * defined, this will always return true (all files will match).
      */
     private boolean extensionMatch(String fileName) {
         if (filters.isEmpty())  return true;
         
-        for (String ext : filters) {
-            if (fileName.endsWith(ext))
-                return true;
-        }
+        String extension = getExtension(fileName);
+        if (extension != null && filters.get(extension) != null)
+            return true;
+        
         return false;
     }
 
