@@ -15,6 +15,8 @@ package jahuwaldt.io;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FilenameFilter;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.StringTokenizer;
@@ -30,11 +32,11 @@ import java.util.StringTokenizer;
  * <p> Modified by: Joseph A. Huwaldt   </p>
  *
  * @author Joseph A. Huwaldt Date: June 18, 2004
- * @version October 29, 2014
+ * @version November 3, 2014
  */
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
-	private  HashMap<String,ExtFilenameFilter> filters = null;
+	private  List<String> filters = null;
 
 	private  HashMap<String,ExtFilenameFilter> nameFilters = null;
 
@@ -107,7 +109,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * @see #addExtension
      */
 	public ExtFilenameFilter( String[] filters, String description ) {
-		this.filters = new HashMap<String,ExtFilenameFilter>( filters.length );
+		this.filters = new ArrayList<String>();
 		for ( String filter : filters ) {
 			// add filters one by one
 			addExtension( filter );
@@ -172,9 +174,10 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
     private boolean extensionMatch(String fileName) {
         if (filters.isEmpty())  return true;
         
-        String extension = getExtension(fileName);
-        if (extension != null && filters.get(extension) != null)
-            return true;
+        for (String ext : filters) {
+            if (fileName.endsWith(ext))
+                return true;
+        }
         
         return false;
     }
@@ -190,7 +193,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      */
 	public static String getExtension( String name ) {
 		if ( name != null ) {
-			int i = name.lastIndexOf( '.' );
+			int i = name.indexOf( '.' );
 			if ( i > 0 && i < name.length() - 1 )
 				return name.substring( i + 1 ).toLowerCase();
 		}
@@ -229,16 +232,14 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * @param extension The file name extension to be added to this filter.
      */
 	public final void addExtension( String extension ) {
-		if ( filters == null )
-			filters = new HashMap<String,ExtFilenameFilter>( 5 );
 
 		if ( extension != null && ! extension.equals( "" ) ) {
-			//  Trim any leading "." characters from the supplied extension.
-			int i = extension.lastIndexOf( '.' );
-			if (i >= 0 && i < extension.length())
-				extension = extension.substring(i+1);
+            //  Make sure that the extension starts with a ".".
+            if (!extension.startsWith("."))
+                extension = "." + extension;
+            
 			//  Store the extension in our database of extensions.
-			filters.put( extension.toLowerCase(), this );
+			filters.add( extension.toLowerCase() );
 		}
 
 		fullDescription = null;
@@ -301,11 +302,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 				fullDescription += " (";
 
 				// build the description from the extension list
-				Iterator<String> extensions = filters.keySet().iterator();
+				Iterator<String> extensions = filters.iterator();
 				if ( extensions != null ) {
-					fullDescription += "." + extensions.next();
+					fullDescription += extensions.next().substring(1);
 					while ( extensions.hasNext() )
-						fullDescription += ", " + extensions.next();
+						fullDescription += ", " + extensions.next().substring(1);
 				}
 				fullDescription += ")";
 
