@@ -27,9 +27,51 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt	Date: November 27, 2009
- * @version October 3, 2014
+ * @version December 11, 2014
  */
 public class FileUtils {
+
+    /**
+     * A list of characters that are illegal on some of the file systems supported by this
+     * program. The characters in this list include:
+     * \n,\r,\t,\0,\f,',?,*,<,>,|,",:,~,@,!,#,[,],=,+,;, and ','.
+     */
+    private static final char[] ILLEGAL_CHARACTERS
+            = {'\n', '\r', '\t', '\0', '\f', '`', '?', '*', '<', '>', '|', '\"', ':', '~', '@', '!', '#',
+                '[', ']', '=', '+', ';', ','};
+
+    /**
+     * Replace any potentially illegal characters from a file name with '_'.
+     *
+     * @param name The file name to be cleaned of potentially illegal characters.
+     * @return The input file name with potentially illegal characters replaced with "_".
+     */
+    public static String cleanFileName(String name) {
+        if (name == null || name.length() == 0)
+            return name;
+        for (char c : ILLEGAL_CHARACTERS) {
+            name = name.replace(c, '_');
+        }
+        return name;
+    }
+
+    /**
+     * Returns true if the supplied file name contains characters that are illegal on some
+     * file systems.
+     *
+     * @param name The file name to be checked for potentially illegal characters.
+     * @return true if the file name contains potentially illegal characters, false if it
+     * is safe.
+     */
+    public static boolean hasIllegalChars(String name) {
+        if (name == null || name.length() == 0)
+            return false;
+        for (char c : ILLEGAL_CHARACTERS) {
+            if (name.indexOf(c) >= 0)
+                return true;
+        }
+        return false;
+    }
 
     /**
      * Return the file name of the specified file without the extension.
