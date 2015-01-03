@@ -27,7 +27,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt	Date: November 27, 2009
- * @version December 11, 2014
+ * @version December 21, 2014
  */
 public class FileUtils {
 
@@ -498,6 +498,37 @@ public class FileUtils {
     }
 
     /**
+     * Copy a file to the specified destination directory while GZIP compressing
+     * the file.  The original file is not modified. The file in the output
+     * directory will have the same name as the source file, but with ".gz" appended.
+     *
+     * @param src The source file to be compressed.
+     * @param destDir The directory to copy the compressed file into.
+     * @throws java.io.IOException if there is any problem reading from or writing to the
+     * files.
+     */
+    public static void copyAndGzip(File src, File destDir) throws IOException {
+        
+        File dst = new File(destDir, src.getName() + ".gz");
+
+        InputStream in = null;
+        OutputStream out = null;
+        try {
+
+            in = new FileInputStream(src);
+            out = new FileOutputStream(dst);
+            gzip(in, out);
+
+        } finally {
+            if (in != null)
+                in.close();
+            if (out != null)
+                out.close();
+        }
+        
+    }
+    
+    /**
      * Un-GZIP the compressed src file writing the uncompressed data to the destination
      * file. The source & destination files may be identical.
      *
@@ -538,6 +569,43 @@ public class FileUtils {
         }
     }
 
+    /**
+     * Copy a file to the specified destination directory while decompressing the GZIP
+     * file.  The source file is not modified.  A new file is created in the destination
+     * directory that has the same name as the source file, but without the ".gz" extension
+     * (if there is one).
+     *
+     * @param src The source file GZIP file.
+     * @param destDir The directory to copy the uncompressed file into.
+     * @throws java.io.IOException if there is any problem reading from or writing to
+     * the files.
+     */
+    public static void copyAndUngzip(File src, File destDir) throws IOException {
+
+        String name = src.getName();
+        File dst;
+        if (name.endsWith(".gz")) {
+            int len = name.length();
+            dst = new File(destDir, src.getName().substring(0, len-3));
+        } else
+            dst = new File(destDir, name);
+        
+        InputStream in = null;
+        OutputStream out = null;
+        try {
+
+            in = new FileInputStream(src);
+            out = new FileOutputStream(dst);
+            ungzip(in, out);
+
+        } finally {
+            if (in != null)
+                in.close();
+            if (out != null)
+                out.close();
+        }
+    }
+    
     /**
      * GZIP compress the input stream and write it to the output stream.
      *
