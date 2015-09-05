@@ -26,8 +26,8 @@ import java.util.zip.GZIPOutputStream;
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
- * @author Joseph A. Huwaldt	Date: November 27, 2009
- * @version December 21, 2014
+ * @author Joseph A. Huwaldt,	Date: November 27, 2009
+ * @version September 4, 2015
  */
 public class FileUtils {
 
@@ -381,7 +381,8 @@ public class FileUtils {
     }
 
     /**
-     * Write the entire contents of a ByteBuffer to the specified file.
+     * Write the contents of a ByteBuffer, from the beginning up to the current position, 
+     * to the specified file.
      *
      * @param buffer The buffer to be written to the file.
      * @param file The file to write the buffer to (it's existing contents will be overwritten).
@@ -389,18 +390,16 @@ public class FileUtils {
      * file.
      */
     public static void byteBuffer2File(ByteBuffer buffer, File file) throws IOException {
-        byte[] mybytearray;
-        if (buffer.hasArray())
-            mybytearray = buffer.array();
-        else {
-            mybytearray = new byte[buffer.capacity()];
-            buffer.position(0);
-            buffer.get(mybytearray);
-        }
+        int pos = buffer.position();
+        buffer.flip();
+        byte[] mybytearray = new byte[buffer.limit()];
+        buffer.get(mybytearray);
 
         FileOutputStream fos = new FileOutputStream(file);
         fos.write(mybytearray);
         fos.close();
+        
+        buffer.position(pos);
     }
 
     /**
