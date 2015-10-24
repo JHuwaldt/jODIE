@@ -40,7 +40,7 @@ import java.util.Calendar;
  * <p> * Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: February 16, 2000
- * @version October 3, 2014
+ * @version October 23, 2015
  */
 public class AppUtilities {
 
@@ -96,7 +96,7 @@ public class AppUtilities {
      * Returns true if this program is running in a MS Windows environment, false is
      * returned otherwise.
      *
-     * @return
+     * @return true if this program is running in a MS Windows environment.
      */
 	public static boolean isWindows() {
 		return kIsWindows;
