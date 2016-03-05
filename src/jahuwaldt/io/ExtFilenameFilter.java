@@ -32,7 +32,7 @@ import java.util.StringTokenizer;
  * <p> Modified by: Joseph A. Huwaldt   </p>
  *
  * @author Joseph A. Huwaldt Date: June 18, 2004
- * @version November 3, 2014
+ * @version February 19, 2016
  */
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
@@ -93,7 +93,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * to be included in this filter.
      * @see #addExtension
      */
-	public ExtFilenameFilter( String[] filters ) {
+	public ExtFilenameFilter( String... filters ) {
 		this( filters, null );
 	}
 
@@ -109,13 +109,13 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * @see #addExtension
      */
 	public ExtFilenameFilter( String[] filters, String description ) {
-		this.filters = new ArrayList<String>();
+		this.filters = new ArrayList<>();
 		for ( String filter : filters ) {
 			// add filters one by one
 			addExtension( filter );
 		}
 		setDescription( description );
-		nameFilters = new HashMap<String,ExtFilenameFilter>(4);
+		nameFilters = new HashMap<>(4);
 	}
 
     /**

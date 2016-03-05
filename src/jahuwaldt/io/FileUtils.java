@@ -27,10 +27,11 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt,	Date: November 27, 2009
- * @version September 4, 2015
+ * @version February 18, 2016
  */
 public class FileUtils {
-
+    //  This class now requires Java 1.7 or later!
+    
     /**
      * A list of characters that are illegal on some of the file systems supported by this
      * program. The characters in this list include:
@@ -174,6 +175,35 @@ public class FileUtils {
     }
 
     /**
+     * Recursively copy the contents of an entire directory tree from source to destination.
+     * This also works if a single file is passed as the source and destination.
+     * 
+     * @param source The source directory or file to copy.
+     * @param destination The destination directory or file.
+     * @throws java.io.IOException If there is any problem copying the directories or files.
+     */
+    public static void copyDirectory(File source, File destination) throws IOException {
+        if (source.isDirectory()) {
+            if (!destination.exists()) {
+                boolean success = destination.mkdirs();
+                if (!success)
+                    throw new IOException("Could not create directory " + destination);
+            }
+
+            String files[] = source.list();
+
+            for (String file : files) {
+                File srcFile = new File(source, file);
+                File destFile = new File(destination, file);
+
+                copyDirectory(srcFile, destFile);
+            }
+        } else {
+            copy(source, destination);
+        }
+    }
+    
+    /**
      * Attempt to rename a file from the source File location to the destination File
      * location. If the standard atomic rename fails, this method falls back on copying
      * the file which is dangerous as it is not atomic. The fall back will not work if the
@@ -254,11 +284,9 @@ public class FileUtils {
      * @throws java.io.IOException if there is any problem reading from the stream.
      */
     public static List<String> readlines(InputStream instream) throws IOException {
-        List<String> output = new ArrayList<String>();
+        List<String> output = new ArrayList();
 
-        BufferedReader reader = null;
-        try {
-            reader = new BufferedReader(new InputStreamReader(instream));
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(instream))) {
             String aLine;
             do {
                 aLine = reader.readLine();
@@ -267,9 +295,6 @@ public class FileUtils {
 
             } while (aLine != null);
 
-        } finally {
-            if (reader != null)
-                reader.close();
         }
 
         return output;
@@ -284,11 +309,8 @@ public class FileUtils {
      * @throws IOException if there is any problem writing to the output file.
      */
     public static void writelines(File outFile, List<String> lines) throws IOException {
-        FileOutputStream outstream = new FileOutputStream(outFile);
-        try {
+        try (FileOutputStream outstream = new FileOutputStream(outFile)) {
             writelines(outstream, lines);
-        } finally {
-            outstream.close();
         }
     }
 
@@ -301,9 +323,7 @@ public class FileUtils {
      * @throws IOException if there is any problem writing to the output stream.
      */
     public static void writelines(OutputStream outstream, List<String> lines) throws IOException {
-        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outstream));
-
-        try {
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outstream))) {
 
             //	Write out the lines to the output file.
             int size = lines.size();
@@ -312,8 +332,6 @@ public class FileUtils {
                 writer.newLine();
             }
 
-        } finally {
-            writer.close();
         }
 
     }
@@ -333,9 +351,9 @@ public class FileUtils {
 
         int fileSize = (int) file.length();
         byte[] buffer = new byte[fileSize];
-        FileInputStream fis = new FileInputStream(file);
-        fis.read(buffer, 0, fileSize);
-        fis.close();
+        try (FileInputStream fis = new FileInputStream(file)) {
+            fis.read(buffer, 0, fileSize);
+        }
 
         return buffer;
     }
@@ -350,9 +368,9 @@ public class FileUtils {
      */
     public static void buffer2File(byte[] buffer, File file) throws IOException {
 
-        FileOutputStream fos = new FileOutputStream(file);
-        fos.write(buffer);
-        fos.close();
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(buffer);
+        }
 
     }
 
@@ -371,9 +389,9 @@ public class FileUtils {
 
         int fileSize = (int) file.length();
         byte[] mybytearray = new byte[fileSize];
-        FileInputStream fis = new FileInputStream(file);
-        fis.read(mybytearray, 0, fileSize);
-        fis.close();
+        try (FileInputStream fis = new FileInputStream(file)) {
+            fis.read(mybytearray, 0, fileSize);
+        }
 
         ByteBuffer buffer = ByteBuffer.wrap(mybytearray);
 
@@ -395,9 +413,9 @@ public class FileUtils {
         byte[] mybytearray = new byte[buffer.limit()];
         buffer.get(mybytearray);
 
-        FileOutputStream fos = new FileOutputStream(file);
-        fos.write(mybytearray);
-        fos.close();
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(mybytearray);
+        }
         
         buffer.position(pos);
     }
@@ -643,15 +661,8 @@ public class FileUtils {
      * @throws java.io.IOException if there is a problem reading from the specified file.
      */
     public static boolean isGZIPCompressed(File file) throws IOException {
-        BufferedInputStream is = null;
-        try {
-
-            is = new BufferedInputStream(new FileInputStream(file), 4);
+        try (BufferedInputStream is = new BufferedInputStream(new FileInputStream(file), 4)) {
             return isGZIPCompressed(is);
-
-        } finally {
-            if (is != null)
-                is.close();
         }
     }
 
