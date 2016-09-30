@@ -19,8 +19,10 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+import static java.util.Objects.requireNonNull;
 import java.util.StringTokenizer;
-
 
 /**
  * A convenience implementation of FilenameFilter and FileFilter that filters out all
@@ -29,342 +31,345 @@ import java.util.StringTokenizer;
  * Extensions are of the type ".foo", which is typically found on Windows and Unix boxes,
  * but not on the Macintosh prior to OS X. Case is ignored.
  *
- * <p> Modified by: Joseph A. Huwaldt   </p>
+ * <p> Modified by: Joseph A. Huwaldt </p>
  *
- * @author Joseph A. Huwaldt Date: June 18, 2004
- * @version February 19, 2016
+ * @author Joseph A. Huwaldt, Date: June 18, 2004
+ * @version September 16, 2016
  */
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
+    //  This class now requires Java 1.7 or later!
 
-	private  List<String> filters = null;
+    private List<String> filters = null;
 
-	private  HashMap<String,ExtFilenameFilter> nameFilters = null;
+    private HashMap<String, ExtFilenameFilter> nameFilters = null;
 
-	private  String description = null;
+    private String description = null;
 
-	private  String fullDescription = null;
+    private String fullDescription = null;
 
-	private  boolean useExtensionsInDescription = true;
+    private boolean useExtensionsInDescription = true;
 
-	/**
-	* Creates a filename filter. If no filters are added, then all
-	* files are accepted.
-	*
-	* @see #addExtension
-	**/
-	public ExtFilenameFilter() {
-		this( (String)null, (String)null );
-	}
+    /**
+     * Creates a filename filter. If no filters are added, then all files are accepted.
+     *
+     * @see #addExtension(java.lang.String)
+     */
+    public ExtFilenameFilter() {
+        this((String)null, (String)null);
+    }
 
     /**
      * Creates a filename filter that accepts files with the given extension. Example: new
      * ExtFilenameFilter("jpg");
      *
-     * @param extension the file name extension to use for this filter.
-     * @see #addExtension
+     * @param extension The file name extension to use for this filter. Null extensions
+     *                  are ignored.
+     * @see #addExtension(java.lang.String)
      */
-	public ExtFilenameFilter( String extension ) {
-		this( extension, null );
-	}
+    public ExtFilenameFilter(String extension) {
+        this(extension, null);
+    }
 
     /**
-     * Creates a file filter that accepts the given file type. Example: new
-     * ExtFilenameFilter("jpg", "JPEG Image Images");
+     * Creates a file filter that accepts the given file type. Example:
+     * <code>new ExtFilenameFilter("jpg", "JPEG Image Images");</code>
+     * <p>
+     * Note that the "." before the extension is not needed, but it is fine if it is
+     * there.</p>
      *
-     * Note that the "." before the extension is not needed, but it is fine if
-     * it is there.
-     *
-     * @param extension The file name extension to use for this filter.
-     * @param description A description of the file type of this filter.
-     * @see #addExtension
+     * @param extension   The file name extension to use for this filter. Null extensions
+     *                    are ignored.
+     * @param description A description of the file type of this filter. Null is fine.
+     * @see #addExtension(java.lang.String)
      */
-	public ExtFilenameFilter( String extension, String description ) {
-		this( new String[]{ extension }, description );
-	}
+    public ExtFilenameFilter(String extension, String description) {
+        this(new String[]{extension}, description);
+    }
 
     /**
-     * Creates a file filter from the given string array. Example: new
-     * ExtFilenameFilter(String {"gif", "jpg"});
-     *
-     * Note that the "." before the extension is not needed, but it is fine if
-     * it is there.
+     * Creates a file filter from the given string array. Example:
+     * <code>new ExtFilenameFilter(String {"gif", "jpg"});</code>
+     * <p>
+     * Note that the "." before the extension is not needed, but it is fine if it is
+     * there.</p>
      *
      * @param filters An array of String objects where each entry is a file name extension
-     * to be included in this filter.
-     * @see #addExtension
+     *                to be included in this filter. May not be null.
+     * @see #addExtension(java.lang.String)
      */
-	public ExtFilenameFilter( String... filters ) {
-		this( filters, null );
-	}
+    public ExtFilenameFilter(String... filters) {
+        this(requireNonNull(filters), null);
+    }
 
     /**
-     * Creates a file filter from the given string array and description. Example: new
-     * ExtFilenameFilter(String {"gif", "jpg"}, "Gif and JPG Images");
+     * Creates a file filter from the given string array and description. Example:
+     * <code>new ExtFilenameFilter(String {"gif", "jpg"}, "Gif and JPG Images");</code>
+     * <p>
+     * Note that the "." before the extension is not needed, but it is fine if it is
+     * there.</p>
      *
-     * Note that the "." before the extension is not needed and will be ignored.
-     *
-     * @param filters An array of String objects where each entry is a file name extension
-     * to be included in this filter.
-     * @param description The description of the extensions in this filter set.
-     * @see #addExtension
+     * @param filters     An array of String objects where each entry is a file name
+     *                    extension to be included in this filter. Any null members of the
+     *                    array are ignored. The array itself may not be null.
+     * @param description The description of the extensions in this filter set. Null is
+     *                    fine.
+     * @see #addExtension(java.lang.String)
      */
-	public ExtFilenameFilter( String[] filters, String description ) {
-		this.filters = new ArrayList<>();
-		for ( String filter : filters ) {
-			// add filters one by one
-			addExtension( filter );
-		}
-		setDescription( description );
-		nameFilters = new HashMap<>(4);
-	}
+    public ExtFilenameFilter(String[] filters, String description) {
+        requireNonNull(filters);
+        this.filters = new ArrayList<>();
+        for (String filter : filters) {
+            // add filters one by one
+            if (nonNull(filter))
+                addExtension(filter);
+        }
+        setDescription(description);
+        nameFilters = new HashMap<>(4);
+    }
 
     /**
-     * Return true if this file should be shown in the directory pane, false if it
-     * shouldn't.
+     * Return true if this file should be shown , false if it should not.
      *
      * @param f The file that is to be tested for compatibility with this filter.
-     * @see #getExtension
-     * @see FileFilter#accept
      */
     @Override
-	public boolean accept( File f ) {
-		if ( f != null ) {
-			if ( f.isDirectory() )
-				return true;
+    public boolean accept(File f) {
+        if (nonNull(f)) {
+            if (f.isDirectory())
+                return true;
 
-			String name = f.getName().toLowerCase();
-			if (nameFilters.get(name) != null)
-				return true;
+            String name = f.getName().toLowerCase();
+            if (nonNull(nameFilters.get(name)))
+                return true;
 
-			return extensionMatch(name);
-		}
-		return false;
-	}
+            return extensionMatch(name);
+        }
+        return false;
+    }
 
-	/**
-	* Return true if this file should be included in a file list,
-	* false if it shouldn't.
-	*
-	* @param dir   The directory in which the file was found.
-	* @param name  The name of the file.
-	*
-	* @see #getExtension
-	* @see FileFilter#accept
-	**/
+    /**
+     * Return true if this file should be included in a file list, false if it shouldn't.
+     *
+     * @param dir  The directory in which the file was found.
+     * @param name The name of the file.
+     */
     @Override
-	public boolean accept( File dir, String name ) {
-		if (dir != null && name != null) {
+    public boolean accept(File dir, String name) {
+        if (nonNull(dir) && nonNull(name)) {
 
-			if (nameFilters.get(name) != null)
-				return true;
+            if (nonNull(nameFilters.get(name)))
+                return true;
 
-			return extensionMatch(name);
-		}
-		return false;
-	}
+            return extensionMatch(name);
+        }
+        return false;
+    }
 
     /**
      * Tests to see if the specified name ends with any of the allow extensions.
      *
      * @param fileName The file name to test.
-     * @return <code>true</code> if the file name ends with any of the allowed
-     * extensions, <code>false</code> if it does not.  If there are no extensions
-     * defined, this will always return true (all files will match).
+     * @return <code>true</code> if the file name ends with any of the allowed extensions,
+     *         <code>false</code> if it does not. If there are no extensions defined, this
+     *         will always return true (all files will match).
      */
     private boolean extensionMatch(String fileName) {
-        if (filters.isEmpty())  return true;
-        
+        if (filters.isEmpty())
+            return true;
+
         for (String ext : filters) {
-            if (fileName.endsWith(ext))
+            if (getExtension(fileName).equals(ext))
                 return true;
         }
-        
+
         return false;
     }
 
     /**
      * Return the extension portion of the file's name. The extension will always be
-     * returned in lower case.
+     * returned in lower case and without the ".".
      *
-     * @param name The file name for which the extension is to be returned.
-     * @return The extension portion of the supplied file name.
-     * @see #getExtension
-     * @see FilenameFilter#accept
+     * @param name The file name for which the extension is to be returned. May not be
+     *             null.
+     * @return The extension portion of the file's name without the "." or "" if there is
+     *         no extension.
+     * @see #getExtension(java.io.File)
      */
-	public static String getExtension( String name ) {
-		if ( name != null ) {
-			int i = name.indexOf( '.' );
-			if ( i > 0 && i < name.length() - 1 )
-				return name.substring( i + 1 ).toLowerCase();
-		}
-		return null;
-	}
+    public static String getExtension(String name) {
+        int i = name.lastIndexOf('.');
+        if (i > 0 && i < name.length() - 1)
+            return name.substring(i + 1).toLowerCase().trim();
+        return "";
+    }
 
     /**
      * Return the extension portion of the file's name. The extension will always be
-     * returned in lower case.
+     * returned in lower case and without the ".".
      *
-     * @param f The file object for which the extension is to be returned.
-     * @return The extension portion of the supplied file name.
-     * @see #getExtension
-     * @see FileFilter#accept
+     * @param f The file object for which the extension is to be returned. May not be
+     *          null.
+     * @return The extension portion of the file's name without the "." or "" if there is
+     *         no extension.
+     * @see #getExtension(java.lang.String)
      */
-	public static String getExtension( File f ) {
-		if ( f != null ) {
-			String filename = f.getName();
-			return getExtension(filename);
-		}
-		return null;
-	}
+    public static String getExtension(File f) {
+        requireNonNull(f, "f == null");
+        return getExtension(f.getName());
+    }
 
     /**
      * Adds a file name "dot" extension to filter against.
-     *
+     * <p>
      * For example: the following code will create a filter that filters out all files
      * except those that end in ".jpg" and ".tif":
-     *
+     * <pre>
      * ExtFilenameFilter filter = new ExtFilenameFilter(); filter.addExtension("jpg");
      * filter.addExtension("tif");
+     * </pre></p>
+     * <p>
+     * Note that the "." before the extension is not needed, but it is fine if it is
+     * there.
+     * </p>
      *
-     * Note that the "." before the extension is not needed, but it is fine if
-     * it is there.
-     *
-     * @param extension The file name extension to be added to this filter.
+     * @param extension The file name extension to be added to this filter. May not be
+     *                  null.
      */
-	public final void addExtension( String extension ) {
+    public final void addExtension(String extension) {
+        requireNonNull(extension, "extension == null");
 
-		if ( extension != null && ! extension.equals( "" ) ) {
-            //  Make sure that the extension starts with a ".".
-            if (!extension.startsWith("."))
-                extension = "." + extension;
-            
-			//  Store the extension in our database of extensions.
-			filters.add( extension.toLowerCase() );
-		}
+        if (!extension.equals("")) {
+            //  Make sure that the extension never starts with a ".".
+            while (extension.startsWith("."))
+                extension = extension.substring(1);
 
-		fullDescription = null;
-	}
+            //  Store the extension in our database of extensions.
+            filters.add(extension.toLowerCase());
+        }
+
+        fullDescription = null;
+    }
 
     /**
      * Adds a full filename to filter against.
-     *
+     * <p>
      * For example: the following code will create a filter that filters out all files
      * except those that end in ".jpg" and ".tif" or have the name "foo.bar":
-     *
-     * <code>
+     * <pre>
      * ExtFilenameFilter filter = new ExtFilenameFilter();
      * filter.addExtension("jpg");
      * filter.addExtension("tif");
      * filter.addFileName("foo.bar");
-     * </code>
+     * </pre></p>
      *
-     * @param fileName A full file name to add to this filter for filtering against.
+     * @param fileName A full file name to add to this filter for filtering against. May
+     *                 not be null.
      */
-	public void addFilename( String fileName ) {
-		if ( fileName != null && ! fileName.equals( "" ) ) {
-			nameFilters.put( fileName.toLowerCase(), this );
-		}
-	}
+    public void addFilename(String fileName) {
+        requireNonNull(fileName, "fileName == null");
+        if (!fileName.equals("")) {
+            nameFilters.put(fileName.toLowerCase(), this);
+        }
+    }
 
     /**
      * Adds a list of extensions parsed from a comma, space or tab delimited list.
-     *
+     * <p>
      * For example, the following will create a filter that filters out all files except
      * those that end in ".jpg" and ".png":
-     * <code>
-	 *    ExtFilenameFilter filter = new ExtFilenameFilter();
-     *    filter.addExtensions("jpg,png");
-     * </code>
+     * <pre>
+     *    ExtFilenameFilter filter = new ExtFilenameFilter();
+     *    filter.addExtensions("jpg,png,gif");
+     * </pre></p>
      *
-     * @param extensionList A delimited list of extensions to add to the filter.
+     * @param extensionList A delimited list of extensions to add to the filter. May not
+     *                      be null.
      */
-	public void addExtensions(String extensionList) {
-		StringTokenizer tokenizer = new StringTokenizer(extensionList, ", \t");
-		while (tokenizer.hasMoreTokens()) {
-			addExtension(tokenizer.nextToken());
-		}
-	}
+    public void addExtensions(String extensionList) {
+        requireNonNull(extensionList, "extensionList == null");
+        StringTokenizer tokenizer = new StringTokenizer(extensionList, ", \t");
+        while (tokenizer.hasMoreTokens()) {
+            addExtension(tokenizer.nextToken());
+        }
+    }
 
     /**
      * Returns the human readable description of this filter. For example: "JPEG and GIF
      * Image Files (*.jpg, *.gif)"
      *
-     * @return the description of this filter.
-     * @see #setDescription
-     * @see #setExtensionListInDescription
-     * @see #isExtensionListInDescription
+     * @return The description of this filter.
+     * @see #setDescription(java.lang.String)
+     * @see #setExtensionListInDescription(boolean)
+     * @see #isExtensionListInDescription()
      */
-	public String getDescription() {
-		if ( fullDescription == null ) {
-			if ( description == null || isExtensionListInDescription() ) {
-				if ( description != null )
-					fullDescription = description;
-				fullDescription += " (";
+    public String getDescription() {
+        if (isNull(fullDescription)) {
+            if (isNull(description) || isExtensionListInDescription()) {
+                if (nonNull(description))
+                    fullDescription = description;
+                fullDescription += " (";
 
-				// build the description from the extension list
-				Iterator<String> extensions = filters.iterator();
-				if ( extensions != null ) {
-					fullDescription += extensions.next().substring(1);
-					while ( extensions.hasNext() )
-						fullDescription += ", " + extensions.next().substring(1);
-				}
-				fullDescription += ")";
+                // build the description from the extension list
+                Iterator<String> extensions = filters.iterator();
+                if (nonNull(extensions)) {
+                    fullDescription += extensions.next().substring(1);
+                    while (extensions.hasNext())
+                        fullDescription += ", " + extensions.next().substring(1);
+                }
+                fullDescription += ")";
 
-			} else {
-				fullDescription = description;
-			}
-		}
-		return fullDescription;
-	}
+            } else {
+                fullDescription = description;
+            }
+        }
+        return fullDescription;
+    }
 
     /**
      * Sets the human readable description of this filter. For example:
      * filter.setDescription("GIF and JPEG Images");
      *
-     * @param description the description to be used for this filter.
-     * @see #setDescription
-     * @see #setExtensionListInDescription
-     * @see #isExtensionListInDescription
+     * @param description The description to be used for this filter. Null is fine.
+     * @see #setDescription(java.lang.String)
+     * @see #setExtensionListInDescription(boolean)
+     * @see #isExtensionListInDescription()
      */
-	public final void setDescription( String description ) {
-		this.description = description;
-		fullDescription = null;
-	}
+    public final void setDescription(String description) {
+        this.description = description;
+        fullDescription = null;
+    }
 
     /**
      * Determines whether the extension list (.jpg,.gif, etc) should show up in the human
      * readable description.
-     *
+     * <p>
      * Only relevant if a description was provided in the constructor or using
-     * setDescription();
+     * <code>setDescription()</code></p>
      *
-     * @param useExtInDescription set to true to use the extension list in the description
-     * of this filter.
-     * @see #getDescription
-     * @see #setDescription
-     * @see #isExtensionListInDescription
+     * @param useExtInDescription Set to true to use the extension list in the description
+     *                            of this filter.
+     * @see #getDescription()
+     * @see #setDescription(java.lang.String)
+     * @see #isExtensionListInDescription()
      */
-	public void setExtensionListInDescription( boolean useExtInDescription ) {
-		useExtensionsInDescription = useExtInDescription;
-		fullDescription = null;
-	}
+    public void setExtensionListInDescription(boolean useExtInDescription) {
+        useExtensionsInDescription = useExtInDescription;
+        fullDescription = null;
+    }
 
     /**
      * Returns whether the extension list (.jpg,.gif, etc) should show up in the human
      * readable description.
-     *
+     * </p>
      * Only relevant if a description was provided in the constructor or using
-     * setDescription();
+     * <code>setDescription()</code></p>
      *
      * @return true if the extension list is a part of the human readable description.
-     * @see #getDescription
-     * @see #setDescription
-     * @see #setExtensionListInDescription
+     * @see #getDescription()
+     * @see #setDescription(java.lang.String)
+     * @see #setExtensionListInDescription(boolean)
      */
-	public boolean isExtensionListInDescription() {
-		return useExtensionsInDescription;
-	}
+    public boolean isExtensionListInDescription() {
+        return useExtensionsInDescription;
+    }
 
 }
-
-

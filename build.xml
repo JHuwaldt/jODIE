@@ -33,7 +33,7 @@
     <target name="compile" depends="init" description="Compile code">
         <mkdir dir="${bin}"/>
         <javac deprecation="on" srcdir="${src}" destdir="${bin}" encoding="UTF-8"
-               source="1.8" target="1.8"
+               source="1.7" target="1.7"
                includeAntRuntime="no"
                classpathref="lib.path" debug="${compile.debug}">
         </javac>
