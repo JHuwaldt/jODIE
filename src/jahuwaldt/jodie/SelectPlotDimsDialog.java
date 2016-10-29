@@ -1,7 +1,7 @@
 /*
 *  SelectPlotDimsDialog  -- Dialog allowing user to select a subset of a list of plot dimension variables.
 *
-*  Copyright (C) 2008-2014, Joseph A. Huwaldt
+*  Copyright (C) 2008-2016, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -20,31 +20,19 @@
 */
 package jahuwaldt.jodie;
 
-import jahuwaldt.swing.EscapeJDialog;
 import jahuwaldt.js.tables.Float64Table;
-import java.awt.Frame;
-import java.awt.Container;
-import java.awt.Component;
+import jahuwaldt.swing.EscapeJDialog;
 import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.WindowEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseAdapter;
-import javax.swing.JTable;
-import javax.swing.JLabel;
-import javax.swing.JButton;
-import javax.swing.JScrollPane;
-import javax.swing.Box;
-import javax.swing.BorderFactory;
-import javax.swing.ListSelectionModel;
-import java.util.List;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Frame;
+import java.awt.event.*;
 import java.util.ArrayList;
-import javax.swing.table.TableColumn;
-import javax.swing.table.TableCellRenderer;
+import java.util.List;
+import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
 
 
 /**
@@ -54,7 +42,7 @@ import javax.swing.table.AbstractTableModel;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 4, 2008
-*  @version   April 25, 2014
+*  @version   October 29, 2016
 */
 public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListener {
 
@@ -81,7 +69,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	*  The JTable displaying the elements that the user has selected.  This
 	*  table is only used if multiple selections are possible.
 	*/
-	private JTable selectedTable;
+	private final JTable selectedTable;
 
 	//	A list of the dimensions (represented by Integers) that were selected by the user.
 	private List<Integer> selectedDims;
@@ -138,12 +126,15 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
             public String getColumnName(int col) {
                 return SelectPlotDimsDialog.this.getAvailColumnName(col);
             }
+            @Override
             public int getRowCount() {
                 return availRowData.size();
             }
+            @Override
             public int getColumnCount() {
                 return 1;
             }
+            @Override
             public Object getValueAt(int row, int col) {
                 return availRowData.get(row);
             }
@@ -196,12 +187,15 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
             public String getColumnName(int col) {
                 return SelectPlotDimsDialog.this.getSelColumnName(col);
             }
+            @Override
             public int getRowCount() {
                 return selRowData.size();
             }
+            @Override
             public int getColumnCount() {
                 return 1;
             }
+            @Override
             public Object getValueAt(int row, int col) {
                 return selRowData.get(row);
             }
@@ -249,6 +243,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
         JButton cancelBtn = new JButton("Cancel");
 		cancelBtn.addActionListener( new ActionListener() {
+            @Override
 		    public void actionPerformed(ActionEvent e) {
                 performEscapeAction(null);
 		    }
@@ -261,6 +256,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		String okMessage = "Done";
         JButton okayBtn = new JButton(okMessage);
 		okayBtn.addActionListener( new ActionListener() {
+            @Override
 		    public void actionPerformed(ActionEvent e) {
 		        SelectPlotDimsDialog.this.actionPerformed(null);
 		    }
@@ -270,14 +266,6 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
 		box.add(Box.createHorizontalStrut(20));
 		cp.add(box, BorderLayout.SOUTH);
-
-		// Define a window listener that handles closing the window.
-		this.addWindowListener( new WindowAdapter() {
-            @Override
-			public  void windowClosing( WindowEvent e ) {
-				handleWindowClosing( e );
-			}
-		} );
 
     }
 
@@ -305,6 +293,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		JButton button = new JButton("--->");
 		button.setAlignmentX(JButton.CENTER_ALIGNMENT);
 		button.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				doAdd();
 			}
@@ -316,6 +305,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		button = new JButton("<---");
 		button.setAlignmentX(JButton.CENTER_ALIGNMENT);
 		button.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				doRemove();
 			}
@@ -327,6 +317,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		button = new JButton("Add All");
 		button.setAlignmentX(JButton.CENTER_ALIGNMENT);
 		button.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				doAddAll();
 			}
@@ -338,6 +329,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		button = new JButton("Remove All");
 		button.setAlignmentX(JButton.CENTER_ALIGNMENT);
 		button.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				doRemoveAll();
 			}
@@ -470,6 +462,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     /**
     *  This method is called when the user clicks on the "OK Button".
     */
+    @Override
 	public void actionPerformed( ActionEvent evt ) {
 
 		//	Get a list of all the selected rows in the table.
@@ -477,7 +470,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		int numSelected = selected.length;
 
 		//	Add selected cases to the selected data set.
-		selectedDims = new ArrayList<Integer>();
+		selectedDims = new ArrayList<>();
 		for (int i=0; i < numSelected; ++i)
 			selectedDims.add(selected[i]);
 
@@ -494,14 +487,6 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	protected void performEnterAction(KeyEvent e) {
 	    actionPerformed(null);
 	}
-
-    /**
-    *  Handles the user clicking on the "close" box.
-    */
-    public synchronized void handleWindowClosing( WindowEvent e ) {
-        performEscapeAction(null);
-    }
-	
 
 	/**
 	*  Method that returns the name to place above the available dimensions column.

@@ -5,19 +5,8 @@ import jahuwaldt.io.StreamGobbler;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.EscapeJDialog;
 import jahuwaldt.swing.MainApp;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Container;
-import java.awt.Cursor;
-import java.awt.FileDialog;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.*;
+import java.awt.event.*;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.File;
@@ -28,15 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.prefs.Preferences;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import javax.swing.KeyStroke;
-import javax.swing.SwingConstants;
+import javax.swing.*;
 
 /**
  * This class serves as a collection of preferences for this program.
@@ -44,7 +25,7 @@ import javax.swing.SwingConstants;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: November 4, 2013
- * @version April 24, 2014
+ * @version October 29, 2016
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -231,15 +212,6 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
             //	Add the ODIE executable path.
             _odiePath = createFileInput(ODIEPATH, odiePath_default, resBundle.getString("odieExecLabel"), 30,
                     resBundle.getString("odieExecToolTipText"), panel);
-
-            // Define a window listener that handles closing the window.
-            this.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosing(WindowEvent e) {
-                    //  Hide the window.
-                    PrefsDialog.this.performEscapeAction(null);
-                }
-            });
 
             //  Have the text boxes listen for changes to their preferences.
             //initPreferencesListener();
