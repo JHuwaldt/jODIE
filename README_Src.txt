@@ -5,7 +5,7 @@ Most of the source code for jODIE is protected either by the General Public Lice
 
 The jODIE source code is mostly pure Java, but it does require a custom version (modification) to the standard odie.f source code that is distributed with OTIS.  jODIE uses a number of open source libraries all of which are included in the source distribution.
 
-jODIE depends on a customized version of the ODIE utility to function properly.  The source code for the customized version of ODIE can be found in the FORTRAN folder in the source distribution.  You must replace the standard ODIE that comes with OTIS with this modification and recompile the OTIS package in order to use jODIE.
+jODIE depends on a customized version of the ODIE utility to function properly.  The OTIS code, developed by NASA, is in the public domain. The source code for the customized version of ODIE can be found in the FORTRAN folder in the source distribution.  You must replace the standard ODIE that comes with OTIS with this modification and recompile the OTIS package in order to use jODIE.
 
 jODIE itself is set up to use the Apache ant build system (http://ant.apache.org/).  To build jODIE from the DOS or Unix command line, cd into the jODIE project directory, edit the "build.xml" file for your platform's needs (possibly to remove the MacOS X specific and/or Windows specific builds if you are not interested in that), and execute the "ant" command.  This will compile the program, place a double-clickable JAR file in the "dist" directory, create a MacOS X application bundle in the "dist" directory.
 
