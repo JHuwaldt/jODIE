@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.3
-Date:  September 6, 2014
+Version:  1.0.4
+Date:  March 13, 2017
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,6 +14,12 @@ http://otis.grc.nasa.gov
 
 
 Revision History:
+Version 1.0.4	13-MAR-2017
+* Modified OTIS table reader to ignore anything after the 30th column in most of the table header lines.  Some users were putting comments out there.
+* Modified CSV table reader to not write out blank lines in the header but instead to write out a single comma.  Recent versions of Excel simply skip the blank lines messing up the format completely.
+* Improved an error message output from POST 2 table reader to better explain what really happened.
+* Fixed a long-standing bug with the Windows menu getting out of synch with the open windows.
+
 Version 1.0.3	6-SEP-2014
 * Modified to change the default OTIS table file extension from "dat" to "itd".  Also fixed a problem when running ODIE would fail for certain numbers.
 
@@ -32,7 +38,7 @@ Version 1.0.0	27-NOV-2013
 
 Legal notice:
 jODIE -- The OTIS ODIE utility wrapper program.
-Copyright (C) 2013-2014  Joseph A. Huwaldt <jhuwaldt@me.com>
+Copyright (C) 2013-2017, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -53,4 +59,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jhuwaldt@mac.com
