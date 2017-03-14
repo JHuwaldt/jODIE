@@ -3,6 +3,10 @@
 
 # The MacOSX distribution can only be created on a MacOS X platform
 # but this can be commented out for running this on other platforms.
+#
+# The Source distribution can only be created on the original developer's
+# system since the SVN repository is not public.  Comment that section out
+# to run this script on your system.
 
 # Build the windows distribution.
 DEST_FILE_PFX="jODIE_Windows"
