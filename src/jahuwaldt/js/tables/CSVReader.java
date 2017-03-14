@@ -1,7 +1,7 @@
 /*
  *   CSVReader -- A class that can read and write specially organized CSV table file.
  *
- *   Copyright (C) 2000-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2000-2017, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -45,7 +45,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
 * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version August 30, 2016
+ * @version February 12, 2017
  */
 public class CSVReader implements FTableReader {
 
@@ -541,6 +541,7 @@ public class CSVReader implements FTableReader {
             tables.toText().print(output);
             output.write("\"");
             output.newLine();
+            output.write(",");
             output.newLine();
             output.write("\"Date:, ");
             Date theDate = new Date();
@@ -549,6 +550,7 @@ public class CSVReader implements FTableReader {
             output.write(DateFormat.getTimeInstance().format(theDate));
             output.write("\"");
             output.newLine();
+            output.write(",");
             output.newLine();
 
         } else {
@@ -567,8 +569,10 @@ public class CSVReader implements FTableReader {
 
                 output.newLine();
             }
-            for (int i = 4 - numNotes; i > 0; --i)
+            for (int i = 4 - numNotes; i > 0; --i) {
+                output.write(",");
                 output.newLine();
+            }
         }
     }
 
