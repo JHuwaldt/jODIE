@@ -1,7 +1,7 @@
 /*
  *  RunODIEThread -- A thread that runs the ODIE program and gather's it's output.
  *
- *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -26,6 +26,7 @@ import jahuwaldt.js.tables.Float64Table;
 import jahuwaldt.js.tables.OTISTableReader;
 import jahuwaldt.js.util.TextTokenizer;
 import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.ProgressBarHandler;
 import jahuwaldt.tools.math.MathTools;
@@ -55,8 +56,8 @@ import org.jscience.mathematics.vector.Float64Vector;
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
- * @author Joseph A. Huwaldt    Date: November 4, 2013
- * @version September 5, 2014
+ * @author Joseph A. Huwaldt,    Date: November 4, 2013
+ * @version March 13, 2017
  */
 public class RunODIEThread extends Thread {
     
@@ -78,9 +79,6 @@ public class RunODIEThread extends Thread {
 	//	The parent component for this thread.
 	private final Component parent;
 	
-	//	The application this thread is associated with.
-	private final MainApp app;
-    
 	//	A list of buttons to be disabled while POST is running.
 	private final List<JButton> disableLst;
 	
@@ -101,7 +99,6 @@ public class RunODIEThread extends Thread {
 	*  Construct an thread that can run the POST3D program.
 	*
 	*  @param  parent      The parent component for this thread's dialogs.
-	*  @param  application Reference to the main application class.
 	*  @param  inpTables   A list of tables to be processed by ODIE.
 	*  @param  disable     A list of buttons to disable while ODIE is running.  Pass <code>null</code>
     *                       if there are no buttons to disable.
@@ -109,22 +106,22 @@ public class RunODIEThread extends Thread {
     *                       if there are no buttons to enable.
 	*  @throws IOException if any of the inputs are invalid.
 	*/
-	public RunODIEThread(Component parent, MainApp application, FTableList inpTables, List<JButton> disable, List<JButton> enable) throws IOException {
+	public RunODIEThread(Component parent, FTableList inpTables, List<JButton> disable, List<JButton> enable) throws IOException {
         this.parent = parent;
-        this.app = application;
         this.tables = inpTables;
 		this.disableLst = disable;
 		this.enableLst = enable;
-        ResourceBundle resBundle = app.getResourceBundle();
+        MDIApplication guiApp = MDIApplication.getInstance();
+        ResourceBundle resBundle = guiApp.getResourceBundle();
         
-		String odiePath = application.getPreferences().get(AppPreferences.ODIEPATH);
+		String odiePath = guiApp.getPreferences().get(AppPreferences.ODIEPATH);
 		if (odiePath == null) {
-			application.getPreferences().showPreferenceDialog();
+			guiApp.getPreferences().showPreferenceDialog();
 			throw new IOException(resBundle.getString("undefinedODIEPath"));
 		}
 		this.odieExe = new File(odiePath);
 		if (!odieExe.exists()) {
-			application.getPreferences().showPreferenceDialog();
+			guiApp.getPreferences().showPreferenceDialog();
 			throw new IOException(resBundle.getString("invalidODIEPath"));
 		}
 		
@@ -137,7 +134,7 @@ public class RunODIEThread extends Thread {
 	*/
     @Override
 	public void run() {
-		ResourceBundle resBundle = app.getResourceBundle();
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		
 		if (DEBUG)	System.out.println("Running...");
 		
@@ -307,7 +304,7 @@ public class RunODIEThread extends Thread {
                     @Override
                     public void run() {
                         JOptionPane.showMessageDialog(parent, msg2,
-                                app.getResourceBundle().getString("ioErrorTitle"),
+                                MDIApplication.getInstance().getResourceBundle().getString("ioErrorTitle"),
                                 JOptionPane.ERROR_MESSAGE);
                     }
                 });
@@ -321,7 +318,7 @@ public class RunODIEThread extends Thread {
                 SwingUtilities.invokeLater(new Runnable() {
                     @Override
                     public void run() {
-                        ResourceBundle resBundle = app.getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                         AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
 								resBundle.getString("unexpectedMsg"), e);
                     }
@@ -336,7 +333,7 @@ public class RunODIEThread extends Thread {
                 SwingUtilities.invokeLater(new Runnable() {
                     @Override
                     public void run() {
-                        ResourceBundle resBundle = app.getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                         AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
                                 resBundle.getString("unexpectedMsg"), e);
                     }
@@ -410,15 +407,15 @@ public class RunODIEThread extends Thread {
                 
                 //  Create a plot window for this table and it's interpolation.
                 String title = MessageFormat.format(
-                        app.getResourceBundle().getString("plotText"),
+                        MDIApplication.getInstance().getResourceBundle().getString("plotText"),
                         _tbl.getName());
-                TablePlotWindow plot = new TablePlotWindow(title, app, _tbl, _interpTbl);
+                TablePlotWindow plot = new TablePlotWindow(title, _tbl, _interpTbl);
                 plot.setVisible(true);
                 
             } catch (NoSuchMethodException e) {
                 e.printStackTrace();
                 if (parent != null) {
-                    ResourceBundle resBundle = app.getResourceBundle();
+                    ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                     AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
                             resBundle.getString("unexpectedMsg"), e);
                 }
@@ -437,7 +434,7 @@ public class RunODIEThread extends Thread {
      * @throws IOException 
      */
     private Float64Table readPlotFile(Float64Table tbl, File dir, List<Integer> indepNum) throws IOException {
-        ResourceBundle resBundle = app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         
 		// Set up the tokenizer options.
 		TextTokenizer tokenizer = TextTokenizer.newInstance();
@@ -474,9 +471,7 @@ public class RunODIEThread extends Thread {
         
         //  Get an input stream reader to the plot file.
         File plotFile = new File(dir, PLOTFILE);
-        FileInputStream fis = null;
-        try {
-            fis = new FileInputStream(plotFile);
+        try (FileInputStream fis = new FileInputStream(plotFile)) {
             LineNumberReader reader = new LineNumberReader(new InputStreamReader(fis));
 
             //  Skip the header line.
@@ -556,17 +551,9 @@ public class RunODIEThread extends Thread {
                             tbl.getName(), reader.getLineNumber()));
                 }
 
-
             }   //  Next i
 
         } finally {
-            // Close the input stream.
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException ignore) { }
-            }
-            
             //  Clean up before leaving.
             FastTable.recycle(breakpoints);
             FastTable.recycle(pos);

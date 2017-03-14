@@ -1,7 +1,7 @@
 /*
 *  SelectPlotDimsDialog  -- Dialog allowing user to select a subset of a list of plot dimension variables.
 *
-*  Copyright (C) 2008-2016, Joseph A. Huwaldt
+*  Copyright (C) 2008-2017, Joseph A. Huwaldt. All rights reserved.
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -41,16 +41,16 @@ import javax.swing.table.TableColumn;
 *
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
-*  @author    Joseph A. Huwaldt    Date:  February 4, 2008
-*  @version   October 29, 2016
+*  @author    Joseph A. Huwaldt,    Date:  February 4, 2008
+*  @version   March 13, 2017
 */
 public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListener {
 
 	//	The column name at the top of the available dimensions column.
-	private static final String availColName = "Available Dimensions";
+	private static final String AVAIL_COLNAME = "Available Dimensions";
 
 	//	The column name at the top of the selected dimensions column.
-	private static final String selColName = "Selected Dimensions ";
+	private static final String SEL_COLNAME = "Selected Dimensions ";
 	
 	//	A list of strings that show up as the rows in the available dimensions table.
 	private ArrayList<String> availRowData = new ArrayList();
@@ -90,6 +90,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     *  @param  data    A multi-dimensioned table.
 	*  @param  dimOrder The order of the dimensions in the available table.
     */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public SelectPlotDimsDialog(Frame parent, String title, String message, Float64Table data, int[] dimOrder) {
         super(parent, title, true);
 
@@ -492,14 +493,14 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	*  Method that returns the name to place above the available dimensions column.
 	*/
 	protected String getAvailColumnName(int col) {
-		return availColName;
+		return AVAIL_COLNAME;
 	}
 
 	/**
 	*  Method that returns the name to place above the selected dimensions column.
 	*/
 	protected String getSelColumnName(int col) {
-		return selColName;
+		return SEL_COLNAME;
 	}
 
 	/**

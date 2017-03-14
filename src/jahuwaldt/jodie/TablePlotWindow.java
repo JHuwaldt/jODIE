@@ -1,7 +1,7 @@
 /*
  *  TablePlotWindow -- Window that plots selected n-dimensional tables.
  *
- *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -20,36 +20,32 @@
  */
 package jahuwaldt.jodie;
 
+import jahuwaldt.js.tables.Float64Table;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.js.tables.*;
 import jahuwaldt.swing.DecimalField;
+import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.util.GeneralFormat;
-import java.awt.GridLayout;
-import java.awt.BorderLayout;
-import java.awt.SystemColor;
-import java.awt.BasicStroke;
-import java.awt.Stroke;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.*;
-import java.text.NumberFormat;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.List;
 import java.util.ResourceBundle;
+import javax.swing.*;
 import javolution.util.FastTable;
-import org.jfree.chart.JFreeChart;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.labels.StandardXYToolTipGenerator;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
 import org.jfree.chart.title.LegendTitle;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
-import org.jfree.chart.plot.XYPlot;
-import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
-import org.jfree.chart.labels.StandardXYToolTipGenerator;
-import org.jfree.chart.plot.PlotOrientation;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
@@ -59,8 +55,8 @@ import org.jscience.mathematics.vector.Float64Vector;
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
- * @author Joseph A. Huwaldt Date: November 5, 2013
- * @version April 25, 2014
+ * @author Joseph A. Huwaldt, Date: November 5, 2013
+ * @version March 13, 2017
  */
 public class TablePlotWindow extends AbstractPlotWindow {
     //  Numberical tolerance.
@@ -99,16 +95,16 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	*  Creates a new instance of a table plot window using the
 	*  specified table and it's interpolation.
 	*
-	* @param application    Reference to the main application class.
 	* @param origTable      The original un-interpolated table we want to do a plot of.
     * @param interpTable    The interpolated table out of ODIE.  Must be the same dimensions, with the same
     *                       independent variables as origTable, but with a greater number of breakpoints
     *                       in each dimension.
 	*/
-	public TablePlotWindow( String title, MainApp application, Float64Table origTable, Float64Table interpTable ) throws NoSuchMethodException {
-		super( title, origTable.getName().toString(), application );
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public TablePlotWindow( String title, Float64Table origTable, Float64Table interpTable ) throws NoSuchMethodException {
+		super( title, origTable.getName().toString() );
 
-		ResourceBundle resBundle = _app.getResourceBundle();
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         
 		setResizable( true );
 		setSize(1020, 640);
@@ -140,6 +136,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
         JLabel undefinedLabel = new JLabel(resBundle.getString("undefinedLabel") + " ");
         _undefinedTF = new DecimalField(Double.NaN, 8, new GeneralFormat());
         _undefinedTF.addActionListener(new ActionListener() {
+            @Override
             public void actionPerformed( ActionEvent e ) {
                 regeneratePlot();
             }
@@ -162,6 +159,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
         fullLeftBtn.setToolTipText(resBundle.getString("fullLeftBtnToolTip"));
 		fullLeftBtn.setHorizontalAlignment(SwingConstants.CENTER);
 		fullLeftBtn.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				doFullLeftButton();
 			}
@@ -172,6 +170,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		_leftButton.setEnabled(false);
 		_leftButton.setHorizontalAlignment(SwingConstants.CENTER);
 		_leftButton.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				doLeftButton();
 			}
@@ -182,6 +181,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		_rightButton.setEnabled(_origTbl.getDimensions() > 2);
 		_rightButton.setHorizontalAlignment(SwingConstants.CENTER);
 		_rightButton.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				doRightButton();
 			}
@@ -191,6 +191,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
         fullRightBtn.setToolTipText(resBundle.getString("fullRightBtnToolTip"));
 		fullRightBtn.setHorizontalAlignment(SwingConstants.CENTER);
 		fullRightBtn.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				doFullRightButton();
 			}
@@ -200,6 +201,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
         xPlotBtn.setToolTipText(resBundle.getString("xPlotBtnToolTip"));
 		xPlotBtn.setHorizontalAlignment(SwingConstants.CENTER);
 		xPlotBtn.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				doXPlotButton();
 			}
@@ -208,6 +210,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		JButton closeButton = new JButton(resBundle.getString("closeBtnText"));
 		this.getRootPane().setDefaultButton(closeButton);
 		closeButton.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				handleClose(null);
 			}
@@ -266,6 +269,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	*           files in various formats.  If there are no appropriate readers available,
 	*           null is returned.
 	*/
+    @Override
 	protected JMenu buildExportMenu(String title) {
 		return null;
     }
@@ -616,7 +620,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		
 			//  If there is more than two dimensions, 
 			//	ask the user to select the order of the dimensions to plot.
-            ResourceBundle resBundle = _app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 			SelectPlotDimsDialog dimDialog = new SelectPlotDimsDialog(this, resBundle.getString("selectPlotDimsTitle"),
 													resBundle.getString("selectPlotDimsText"), _origTbl, _dimOrder);
 			dimDialog.setLocation(AppUtilities.dialogPosition(dimDialog));
@@ -631,7 +635,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 			int dims = _dimOrder.length;
 			for (int i=0; i < dims; ++i) {
 				Integer element = (Integer)dimensions.get(i);
-				_dimOrder[i] = element.intValue();
+				_dimOrder[i] = element;
 			}
 			
 			//	Reset the plot to the left end of the 3rd independent variable.

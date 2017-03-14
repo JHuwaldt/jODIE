@@ -3,7 +3,7 @@ package jahuwaldt.jodie;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.ImageSelection;
-import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.MDIApplication;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -15,24 +15,13 @@ import java.awt.geom.Rectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
+import java.io.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPopupMenu;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
 import org.jfree.chart.ChartPanel;
@@ -46,19 +35,15 @@ import org.jfree.chart.JFreeChart;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 24, 2014
+ * @version March 13, 2017
  */
 public abstract class AbstractPlotWindow extends JFrame {
 
-    private static final short fWidth = 1020;					//	Application frame width & height.
-    private static final short fHeight = 640;
-    /**
-     * Reference to the main application class.
-     */
-    protected MainApp _app;
+    private static final short FRAME_WIDTH = 1020;					//	Application frame width & height.
+    private static final short FRAME_HEIGHT = 640;
     
     //	The name of the plot.
-    private String _dataName;
+    private final String _dataName;
     
     //	The page format used for printing.
     private PageFormat _pf = null;
@@ -76,20 +61,18 @@ public abstract class AbstractPlotWindow extends JFrame {
      * @param application Reference to the main application class.
      * @param prefs The preferences for this application.
      */
-    public AbstractPlotWindow(String title, String dataName, MainApp application) throws NoSuchMethodException {
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+    public AbstractPlotWindow(String title, String dataName) throws NoSuchMethodException {
         super(title);
 
-        _app = application;
-        _app.getGUIApplication().addWindow(this);
+        MDIApplication.getInstance().addWindow(this);
         _dataName = dataName;
 
-        _app.getResourceBundle();
-
         setResizable(true);
-        setSize(fWidth, fHeight);
+        setSize(FRAME_WIDTH, FRAME_HEIGHT);
 
         //  Position the window so that each new window can be seen.
-        AppUtilities.positionWindow(this, fWidth, fHeight);
+        AppUtilities.positionWindow(this, FRAME_WIDTH, FRAME_HEIGHT);
 
         //  Have the window dispose of itself when it closes.
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -110,7 +93,7 @@ public abstract class AbstractPlotWindow extends JFrame {
     @Override
     public void setTitle(String title) {
         super.setTitle(title);
-        _app.getGUIApplication().windowTitleChanged(this);
+        MDIApplication.getInstance().windowTitleChanged(this);
     }
 
     /**
@@ -124,7 +107,7 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Initializes the menus associated with this window.
      */
     private JMenuBar createMenuBar() throws NoSuchMethodException {
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         JMenuBar menuBar = new JMenuBar();
 
@@ -182,11 +165,12 @@ public abstract class AbstractPlotWindow extends JFrame {
         }
 
         //  Add a Quit menu item.
-        QuitJMenuItem quit = _app.getGUIApplication().getQuitJMenuItem();
+        MDIApplication guiApp = MDIApplication.getInstance();
+        QuitJMenuItem quit = guiApp.getQuitJMenuItem();
         quit.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                _app.getGUIApplication().handleQuit(e);
+                MDIApplication.getInstance().handleQuit(e);
             }
         });
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
@@ -221,11 +205,11 @@ public abstract class AbstractPlotWindow extends JFrame {
         menuBar.add(menu);
 
         //  Create a Window's menu.
-        menu = _app.getGUIApplication().newWindowsMenu(resBundle.getString("windowsMenuText"));
+        menu = guiApp.newWindowsMenu(resBundle.getString("windowsMenuText"));
         menuBar.add(menu);
 
         //	Create an about menu item.
-        AboutJMenuItem about = _app.getGUIApplication().createAboutMenuItem();
+        AboutJMenuItem about = guiApp.createAboutMenuItem();
 
         //	Create a "Help" menu for non-MacOS platforms.
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
@@ -286,7 +270,7 @@ public abstract class AbstractPlotWindow extends JFrame {
         chartMenu.remove(5);
 
         //	Add our own Print... item to chart menu.
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         JMenuItem item = new JMenuItem(resBundle.getString("printItemText"));
         ActionListener listener = AppUtilities.getActionListenerForMethod(target, "handlePrint");
         item.addActionListener(listener);
@@ -330,7 +314,7 @@ public abstract class AbstractPlotWindow extends JFrame {
      * window instance.
      */
     public void handleNew(ActionEvent event) {
-        _app.getGUIApplication().handleNew(event);
+        MDIApplication.getInstance().handleNew(event);
     }
 
     /**
@@ -357,11 +341,11 @@ public abstract class AbstractPlotWindow extends JFrame {
                 if (cause != null)
                     msg = cause.getMessage();
             }
-            ResourceBundle resBundle = _app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             JOptionPane.showMessageDialog(this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
-            ResourceBundle resBundle = _app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
             e.printStackTrace();
         }
@@ -384,11 +368,11 @@ public abstract class AbstractPlotWindow extends JFrame {
                 if (cause != null)
                     msg = cause.getMessage();
             }
-            ResourceBundle resBundle = _app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             JOptionPane.showMessageDialog(this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
-            ResourceBundle resBundle = _app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
             e.printStackTrace();
         }
@@ -436,11 +420,11 @@ public abstract class AbstractPlotWindow extends JFrame {
      * @return true if the user cancels, false if the file was saved.
      */
     private boolean doSaveAsPNG() throws IOException {
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         //	Build the filename to prompt the user with.
         String extension = "png";
-        String dir = _app.getPreferences().getLastPath();
+        String dir = MDIApplication.getInstance().getPreferences().getLastPath();
         String fileName = _dataName;
         fileName += "." + extension;
 
@@ -475,11 +459,11 @@ public abstract class AbstractPlotWindow extends JFrame {
      * @return true if the user cancels, false if the file was saved.
      */
     private boolean doSaveAsSVG() throws IOException {
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         //	Build the filename to prompt the user with.
         String extension = "svg";
-        String dir = _app.getPreferences().getLastPath();
+        String dir = MDIApplication.getInstance().getPreferences().getLastPath();
         String fileName = _dataName;
         fileName += "." + extension;
 
@@ -560,17 +544,10 @@ public abstract class AbstractPlotWindow extends JFrame {
         try {
             Method m = g2.getClass().getMethod("getSVGElement");
             svg = (String) m.invoke(g2);
-        } catch (NoSuchMethodException e) {
-            // null will be returned
-        } catch (SecurityException e) {
-            // null will be returned
-        } catch (IllegalAccessException e) {
-            // null will be returned
-        } catch (IllegalArgumentException e) {
-            // null will be returned
-        } catch (InvocationTargetException e) {
+        } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ignore) {
             // null will be returned
         }
+        
         return svg;
     }
 
@@ -579,19 +556,7 @@ public abstract class AbstractPlotWindow extends JFrame {
             Class svgGraphics2d = Class.forName("org.jfree.graphics2d.svg.SVGGraphics2D");
             Constructor ctor = svgGraphics2d.getConstructor(int.class, int.class);
             return (Graphics2D) ctor.newInstance(w, h);
-        } catch (ClassNotFoundException ex) {
-            return null;
-        } catch (NoSuchMethodException ex) {
-            return null;
-        } catch (SecurityException ex) {
-            return null;
-        } catch (InstantiationException ex) {
-            return null;
-        } catch (IllegalAccessException ex) {
-            return null;
-        } catch (IllegalArgumentException ex) {
-            return null;
-        } catch (InvocationTargetException ex) {
+        } catch (ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ignore) {
             return null;
         }
     }

@@ -6,7 +6,6 @@ import jahuwaldt.js.tables.FTReaderFactory;
 import jahuwaldt.js.tables.FTableReader;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,11 +14,7 @@ import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.net.URL;
 import java.util.ResourceBundle;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 import net.roydesign.app.AboutJMenuItem;
@@ -32,24 +27,18 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version September 4, 2014
+ * @version March 13, 2017
  */
 public class AppGUI extends MDIApplication {
-
-	//	Reference to the main application object for this program.
-	private final MainApp app;
-	
 
     /**
      * Constructor for our application that displays the GUI.
      *
      * @param resBundle The application's default resource bundle.
-     * @param application   A reference to the main application instance.
      * @throws java.lang.Exception
      */
-	public AppGUI(ResourceBundle resBundle, MainApp application) throws Exception {
-		
-		this.app = application;
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public AppGUI(ResourceBundle resBundle) throws Exception {
 		
 		// Set the system look and feel to hide that hideous Java LAF.
 		AppUtilities.setSystemLAF();
@@ -104,13 +93,13 @@ public class AppGUI extends MDIApplication {
 		MainWindow window = null;
 		try {
 		
-			window = new MainWindow(app);
+			window = new MainWindow();
 			window.setVisible(true);
 			this.addWindow(window);
 			
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-            ResourceBundle resBundle = app.getResourceBundle();
+            ResourceBundle resBundle = this.getResourceBundle();
 			AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
 								resBundle.getString("unexpectedMsg"), e);
 		}

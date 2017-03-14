@@ -1,7 +1,7 @@
 /*
  *  MainWindow  -- The main application window for the jODIE program.
  *
- *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -21,26 +21,30 @@
 package jahuwaldt.jodie;
 
 import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.js.tables.FTReaderFactory;
+import jahuwaldt.js.tables.FTableList;
+import jahuwaldt.js.tables.FTableReader;
+import jahuwaldt.js.tables.Float64Table;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.js.tables.*;
 import jahuwaldt.swing.QuitListener;
 import java.awt.*;
-import java.awt.event.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.dnd.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.WindowEvent;
 import java.io.*;
-import javax.swing.*;
-import javax.swing.border.*;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
 import java.text.MessageFormat;
-import net.roydesign.app.QuitJMenuItem;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.PreferencesJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 
 /**
  * Main window for an application that can interact with the OTIS utility ODIE (OTIS Data
@@ -49,15 +53,10 @@ import net.roydesign.app.PreferencesJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: November 4, 2013
- * @version April 24, 2014
+ * @version March 13, 2017
  */
 public class MainWindow extends JFrame {
 
-    /**
-     * Reference to the main application class for this program.
-     */
-	private MainApp app;
-	
 	//  A count of the number of windows that have been created.
 	private static int windowCount = 0;
 	
@@ -84,13 +83,12 @@ public class MainWindow extends JFrame {
 	//-----------------------------------------------------------------------------------
     /**
      * Constructs a new TableReader application window.
-     * @param application A reference to the main application instance.
      * @throws java.lang.NoSuchMethodException
      */
-	public MainWindow(MainApp application) throws NoSuchMethodException {
-		super( application.getResourceBundle().getString("appName") + (windowCount>0?", " + String.valueOf(windowCount):"") );
-
-		app = application;
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public MainWindow() throws NoSuchMethodException {
+		super( MDIApplication.getInstance().getResourceBundle().getString("appName") + 
+                (windowCount>0 ? ", " + String.valueOf(windowCount):"") );
 
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -104,7 +102,7 @@ public class MainWindow extends JFrame {
 		this.setJMenuBar(menuBar);
 		
 		//	Register a quit listener so that the user can save unsaved changes before the application quits.
-		app.getGUIApplication().addQuitListener(new QuitListener() {
+		MDIApplication.getInstance().addQuitListener(new QuitListener() {
             @Override
 			public boolean quit() {
 				return handleQuit();
@@ -132,7 +130,7 @@ public class MainWindow extends JFrame {
     @Override
 	public void setTitle(String title) {
 		super.setTitle(title);
-		app.getGUIApplication().windowTitleChanged(this);
+		MDIApplication.getInstance().windowTitleChanged(this);
 	}
 	
     /**
@@ -141,7 +139,7 @@ public class MainWindow extends JFrame {
      * @param theData The time line data being plotted.
      */
 	private void layoutDisplay() throws NoSuchMethodException {
-		ResourceBundle resBundle = app.getResourceBundle();
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         
 		// Layout the main application window's user interface.
 		JLabel selectLabel = new JLabel(resBundle.getString("selectTableLabel"), JLabel.LEFT);
@@ -279,7 +277,7 @@ public class MainWindow extends JFrame {
 					//	Is the file a real file (and not a directory)?
 					if (theFile.isFile()) {
                         //	Attempt to read in the data file.
-                        FTableList newDB = readData(MainWindow.this, theFile, false,app.getResourceBundle());
+                        FTableList newDB = readData(MainWindow.this, theFile, false, MDIApplication.getInstance().getResourceBundle());
 			
                         //	Add the newly read in tables to this window's display.
                         addNewTables(newDB);
@@ -291,11 +289,9 @@ public class MainWindow extends JFrame {
 				if (addedCount > 0)
 					tableList.setSelectionInterval(oldSize, oldSize+addedCount-1);
 				
-			} catch (UnsupportedFlavorException ex) {
+			} catch (UnsupportedFlavorException | IOException ex) {
 				ex.printStackTrace();
-			} catch (IOException ex) {
-                ex.printStackTrace();
-            }
+			}
 			
 			ev.dropComplete(true);
 		}
@@ -305,7 +301,7 @@ public class MainWindow extends JFrame {
      * Initializes the menus associated with this window.
      */
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
-		ResourceBundle resBundle = app.getResourceBundle();
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		
 		JMenuBar menuBar = new JMenuBar();
 		
@@ -349,11 +345,12 @@ public class MainWindow extends JFrame {
 		}
 
 		//  Add a Quit menu item.
-		MDIApplication guiApp = app.getGUIApplication();
+		MDIApplication guiApp = MDIApplication.getInstance();
 		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
-				app.getGUIApplication().handleQuit(e);
+				MDIApplication.getInstance().handleQuit(e);
 			}
 		});
 		if (!QuitJMenuItem.isAutomaticallyPresent()) {
@@ -389,11 +386,11 @@ public class MainWindow extends JFrame {
 		menuBar.add( menu );
 
 		//  Add a Preferences menu item.
-		PreferencesJMenuItem preferences = app.getGUIApplication().getPreferencesJMenuItem();
+		PreferencesJMenuItem preferences = guiApp.getPreferencesJMenuItem();
 		preferences.addActionListener(new ActionListener() {
             @Override
 			public void actionPerformed(ActionEvent e) {
-				app.getPreferences().showPreferenceDialog();
+				MDIApplication.getInstance().getPreferences().showPreferenceDialog();
 			}
 		});
 		if (!PreferencesJMenuItem.isAutomaticallyPresent()) {
@@ -491,14 +488,15 @@ public class MainWindow extends JFrame {
 			if ( selectionIndices == null || selectionIndices.length < 1 )
 				return ;
             
-           ResourceBundle resBundle = app.getResourceBundle();
+            MDIApplication guiApp = MDIApplication.getInstance();
+            ResourceBundle resBundle = guiApp.getResourceBundle();
 
 			//	Set up the file name filter.
 			String extension = reader.getExtension();
 			ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
             
             //  Build up a file name.
-			String dir = app.getPreferences().getLastPath();
+			String dir = guiApp.getPreferences().getLastPath();
             String fileName = resBundle.getString("untitled");
             if (fileRef != null)
                 fileName = fileRef.getName();
@@ -527,7 +525,7 @@ public class MainWindow extends JFrame {
 
 				//	Store off the path reference for later use.
 				fileRef = chosenFile;
-				app.getPreferences().setLastPath(chosenFile.getParent());
+				guiApp.getPreferences().setLastPath(chosenFile.getParent());
             }
 
 		}
@@ -551,27 +549,15 @@ public class MainWindow extends JFrame {
 			// Copy over the notes.
 			theTables.addAllNotes( allTables.getAllNotes() );
 
-			OutputStream output = null;
-			try {
+            try (FileOutputStream output = new FileOutputStream(theFile)) {
 				// Write out the selected tables using the specified writer.
-				output = new FileOutputStream(theFile);
 				writer.write( output, theTables );
 				
-			} catch( IOException e ) {
+			} catch( IOException | ArrayIndexOutOfBoundsException ex ) {
 				theFile.delete();
-                ResourceBundle resBundle = app.getResourceBundle();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
+                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+				JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(), resBundle.getString("ioErrorTitle"),
 							JOptionPane.ERROR_MESSAGE );
-			} catch( ArrayIndexOutOfBoundsException e ) {
-				theFile.delete();
-                ResourceBundle resBundle = app.getResourceBundle();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
-							JOptionPane.ERROR_MESSAGE );
-			} finally {
-				//  Make sure an close the file when we are done.
-				if (output != null) {
-					try { output.close(); } catch (IOException ignore) {}
-				}
 			}
 		}
 
@@ -582,18 +568,17 @@ public class MainWindow extends JFrame {
      * Method that reads in the specified file and creates a new window for displaying
      * it's contents.
      *
-     * @param app A reference to the application that created this window.
      * @param theFiles The list of files to be loaded and displayed. If null is passed,
      *          this method will simply create an empty window.
      * @return A reference to the new window that is created and displayed.
      * @throws java.lang.NoSuchMethodException
      */
-	public static MainWindow newWindowFromDataFiles(MainApp app, List<File> theFiles)
+	public static MainWindow newWindowFromDataFiles(List<File> theFiles)
 										throws NoSuchMethodException {
 		if (theFiles == null)	theFiles = new ArrayList();
 		
 		// Create an instance of this window.
-		MainWindow window = new MainWindow(app);
+		MainWindow window = new MainWindow();
 		
 		String windowName = "";
 		
@@ -601,7 +586,7 @@ public class MainWindow extends JFrame {
 		for (File file : theFiles) {
 			
 			//	Read the file and add it to the current window.
-			FTableList data = readData(window, file, false, app.getResourceBundle());
+			FTableList data = readData(window, file, false, MDIApplication.getInstance().getResourceBundle());
 		
 			if (data != null) {
 				//	Add the new tables to the new window.
@@ -617,7 +602,7 @@ public class MainWindow extends JFrame {
 		if (!windowName.equals(""))
 			window.setName(windowName);
 		window.setVisible(true);
-		app.getGUIApplication().addWindow(window);
+		MDIApplication.getInstance().addWindow(window);
 		
 		return window;
 	}
@@ -730,7 +715,7 @@ public class MainWindow extends JFrame {
      * @param event
      */
 	public void handleNew( ActionEvent event) {
-		app.getGUIApplication().handleNew(event);
+		MDIApplication.getInstance().handleNew(event);
 	}
 
     /**
@@ -769,7 +754,7 @@ public class MainWindow extends JFrame {
 			int length = selectionIndices.length;
 
 			// Create a message to display to the user.
-            ResourceBundle resBundle = app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 			StringBuilder buffer = new StringBuilder( "<html>" );
 			buffer.append(resBundle.getString("removeConfirmText"));
 			buffer.append("<br>");
@@ -800,7 +785,7 @@ public class MainWindow extends JFrame {
 					listModel.remove( row );
 				}
 				
-				if ( allTables.size() == 0 )
+				if ( allTables.isEmpty() )
 					// No more tables, allow garbage collection on table database.
 					allTables = null;
 
@@ -819,7 +804,7 @@ public class MainWindow extends JFrame {
      * @param event
      */
 	public void handlePlot( ActionEvent event ) {
-        ResourceBundle resBundle = app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		try {
 			//	If only 1 table is loaded, select it automatically.
 			if (listModel.size() == 1)
@@ -839,7 +824,7 @@ public class MainWindow extends JFrame {
 				}
                 
                 //	Run POST in a separate thread.
-                RunODIEThread odieThread = new RunODIEThread(this, app, selTbls, disableLst, null);
+                RunODIEThread odieThread = new RunODIEThread(this, selTbls, disableLst, null);
                 odieThread.start();
                 
 			}
@@ -869,14 +854,14 @@ public class MainWindow extends JFrame {
 				for ( int item : selection ) {
 					// Create an instance of a view window for each selected table.
 					Float64Table theTable = allTables.get( item );
-					TableViewWindow window = new TableViewWindow( app, theTable );
+					TableViewWindow window = new TableViewWindow( theTable );
 					window.setVisible(true);
-					app.getGUIApplication().addWindow(window);
+					MDIApplication.getInstance().addWindow(window);
 				}
 			}
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-            ResourceBundle resBundle = app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 			AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
 								resBundle.getString("unexpectedMsg"), e);
 		}
@@ -897,7 +882,7 @@ public class MainWindow extends JFrame {
      * @param event
      */
 	public void handleOpen( ActionEvent event ) {
-        String dir = app.getPreferences().getLastPath();
+        String dir = MDIApplication.getInstance().getPreferences().getLastPath();
         if (fileRef != null)
             dir = fileRef.getParent();
         openFileDialog(dir);
@@ -908,10 +893,10 @@ public class MainWindow extends JFrame {
      * @param dir The directory to present the user with.
      */
 	public void openFileDialog( String dir ) {
-        ResourceBundle resBundle = app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		try {
 			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"), dir,
-										"", app.getGUIApplication().getFilenameFilter());
+										"", MDIApplication.getInstance().getFilenameFilter());
 			if (theFile == null)	return;
             
 			//	Read the file and add it to the current window.
@@ -919,7 +904,7 @@ public class MainWindow extends JFrame {
             fileRef = theFile;
             
 			//	Store off the path reference for later use.
-			app.getPreferences().setLastPath(theFile.getParent());
+			MDIApplication.getInstance().getPreferences().setLastPath(theFile.getParent());
                 
 			if (newDB != null) {
 					//	Add the new ones to the existing list of tables.

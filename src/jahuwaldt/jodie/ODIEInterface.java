@@ -1,7 +1,7 @@
 /*
  *  ODIEInterface -- A class that handles the complexity of interacting with ODIE.
  *
- *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -35,7 +35,7 @@ import java.util.List;
  * instance of ODIE to be closed, they should call the "close()" method.
  *
  * @author Joseph A. Huwaldt Date: November 5, 2013
- * @version April 24, 2014
+ * @version March 13, 2017
  */
 public class ODIEInterface {
 
@@ -63,6 +63,7 @@ public class ODIEInterface {
      * @param workingDir The working directory for the process. May pass <code>null</code>
      *      if a working directory does not need to be specified.
      */
+    @SuppressWarnings("CallToThreadStartDuringObjectConstruction")
     public ODIEInterface(File odieExe, File workingDir) throws IOException {
 
         String odieCmd = "odie";

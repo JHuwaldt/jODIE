@@ -1,7 +1,7 @@
 /*
  *  jODIE  -- A Java Application for interacting with the OTIS utility "ODIE".
  *
- *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -19,19 +19,19 @@
  *  Or visit:  http://www.gnu.org/licenses/gpl.html
  */
 
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.Preferences;
-import jahuwaldt.jodie.MainWindow;
 import jahuwaldt.jodie.AppGUI;
 import jahuwaldt.jodie.AppPreferences;
-import java.util.Locale;
-import java.util.ResourceBundle;
+import jahuwaldt.jodie.MainWindow;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.Preferences;
 import java.io.File;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
 
 /**
@@ -41,7 +41,7 @@ import javax.swing.JOptionPane;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: November, 4, 2013
- * @version May 1, 2014
+ * @version March 13, 2017
  */
 public class jODIE implements MainApp {
 
@@ -112,16 +112,17 @@ public class jODIE implements MainApp {
      */
     public jODIE() throws NoSuchMethodException, Exception {
 
-        guiApp = new AppGUI(RESBUNDLE, this);
+        guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
         prefs = new AppPreferences(this);
+        guiApp.setPreferences(prefs);
 
         // Check the configuration.
         boolean setPrefs = checkPathPreference(AppPreferences.ODIEPATH, "ODIE");
 
         //  Create a main window frame for this application.
-        MainWindow window = new MainWindow(this);
+        MainWindow window = new MainWindow();
         window.setVisible(true);
         guiApp.addWindow(window);
 
@@ -135,7 +136,7 @@ public class jODIE implements MainApp {
      */
     public jODIE(String[] args) throws NoSuchMethodException, Exception {
 
-        guiApp = new AppGUI(RESBUNDLE, this);
+        guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
         prefs = new AppPreferences(this);
@@ -159,13 +160,13 @@ public class jODIE implements MainApp {
 
         //	Create an instance of the application window using the supplied data file.
         if (argsNoOptions.size() > 0) {
-            List<File> files = new ArrayList<File>();
+            List<File> files = new ArrayList<>();
             for (String filename : argsNoOptions) {
                 File file = new File(filename);
                 if (file.exists() && file.canRead())
                     files.add(file);
             }
-            MainWindow.newWindowFromDataFiles(this, files);
+            MainWindow.newWindowFromDataFiles(files);
 
         } else
             System.exit(0);
@@ -217,7 +218,7 @@ public class jODIE implements MainApp {
      * (i.e.: start with "-").
      */
     private List<String> argumentsWithoutOptions(String[] args) {
-        List<String> list = new ArrayList<String>();
+        List<String> list = new ArrayList<>();
         int length = args.length;
         for (int i = 0; i < length; ++i) {
             if (!args[i].startsWith("-"))
@@ -268,6 +269,7 @@ public class jODIE implements MainApp {
      * Returns the resource bundle stored with this application. If no resource bundle has
      * been stored, then null is returned.
      */
+    @Override
     public final ResourceBundle getResourceBundle() {
         return RESBUNDLE;
     }
@@ -276,6 +278,7 @@ public class jODIE implements MainApp {
      * Return a reference to this program's GUI application or null if we are running in
      * batch mode.
      */
+    @Override
     public final MDIApplication getGUIApplication() {
         return guiApp;
     }
@@ -283,6 +286,7 @@ public class jODIE implements MainApp {
     /**
      * Return a reference to the user preferences for this application.
      */
+    @Override
     public final Preferences getPreferences() {
         return prefs;
     }

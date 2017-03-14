@@ -1,7 +1,7 @@
 /*
 *  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
 *
-*  Copyright (C) 2000-2013, Joseph A. Huwaldt
+*  Copyright (C) 2000-2017, Joseph A. Huwaldt. All rights reserved.
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -20,47 +20,38 @@
 */
 package jahuwaldt.jodie;
 
-import java.text.NumberFormat;
-import java.text.ParseException;
-import java.awt.Dimension;
-import java.awt.Container;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.WindowEvent;
-import java.awt.BorderLayout;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.util.ResourceBundle;
-import java.util.List;
-import javax.swing.*;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.TableModel;
-import javax.swing.border.Border;
-import javax.swing.border.EmptyBorder;
-
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
-
-import javolution.util.FastTable;
-import org.jscience.mathematics.number.Integer64;
-
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.TableClipboardAdapter;
-import jahuwaldt.swing.DecimalField;
-import jahuwaldt.js.tables.*;
+import jahuwaldt.js.tables.Float64Table;
+import jahuwaldt.js.tables.OTISTableReader;
 import jahuwaldt.swing.*;
 import jahuwaldt.util.GeneralFormat;
+import java.awt.BorderLayout;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.event.*;
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.List;
+import java.util.ResourceBundle;
+import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableModel;
+import javolution.util.FastTable;
+import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
+import org.jscience.mathematics.number.Integer64;
 
 
 /**
-*  A window for displaying the contents of an n-dimensional functional
-*  table in tabular (spreadsheet) form.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-*
-*  @author  Joseph A. Huwaldt   Date:  June 27, 2002
-*  @version November 20, 2013
-**/
+ * A window for displaying the contents of an n-dimensional functional table in tabular
+ * (spreadsheet) form.
+ *
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ *
+ * @author Joseph A. Huwaldt, Date: June 27, 2002
+ * @version March 13, 2017
+ */
 public class TableViewWindow extends JFrame {
 
     //  Table meta-data keys.
@@ -69,7 +60,7 @@ public class TableViewWindow extends JFrame {
     
 	//  An adapter that will place our table data on the clipboard in an
 	//  Excel compatible format.
-	private TableClipboardAdapter clipboard;
+	private final TableClipboardAdapter clipboard;
 	
 	//	Number formats used to parse/format text strings.
 	private NumberFormat nfd = new GeneralFormat();
@@ -84,9 +75,6 @@ public class TableViewWindow extends JFrame {
 	//	Array used to set position in a multi-dimensional table.
 	private List<Integer64> _pos;
 
-	//  Reference to the main application class.
-	private MainApp app;
-	
     //  Text fields & labels for the chamfer width.
     private DecimalField[] chamferFields;
     private JLabel[] chamferLabels;
@@ -98,20 +86,16 @@ public class TableViewWindow extends JFrame {
 	*
 	*  @param  application Reference to the main application class.
 	*  @param  theTable    The table we want to do a table lookup on.
-	**/
-	public TableViewWindow( MainApp application, Float64Table tbl) throws NoSuchMethodException {
+	*/
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public TableViewWindow(Float64Table tbl) throws NoSuchMethodException {
 		super( tbl.toString() );
-		
-		app = application;
 		
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
 		this.setResizable( true );
 
-        //nfi.setMinimumFractionDigits(2);
-		//nfd.setMinimumFractionDigits(4);
-        
 		//	Save off the table.
 		this.table = tbl;
 
@@ -159,6 +143,7 @@ public class TableViewWindow extends JFrame {
             
             //  Set up an action item listener for the combo box.
             cb.addActionListener(new ActionListener() {
+                @Override
                 public void actionPerformed(ActionEvent e) {
                     JComboBox cb = (JComboBox)e.getSource();
                     int dim = ((MyComboBoxModel)cb.getModel()).getDimension();
@@ -228,6 +213,7 @@ public class TableViewWindow extends JFrame {
             
             //  Add an action listener and focus listener for the chamfer width text field.
             tf.addActionListener(new ActionListener() {
+                @Override
                 public void actionPerformed(ActionEvent e) {
                     DecimalField tf = (DecimalField)e.getSource();
                     int dim = 0;
@@ -323,7 +309,7 @@ public class TableViewWindow extends JFrame {
      * A combo-box model that tracks the table dimension associated with the combo-box.
      */
     private class MyComboBoxModel extends DefaultComboBoxModel {
-        private int _dim;
+        private final int _dim;
         public MyComboBoxModel(int dim, Object[] items) {
             super(items);
             _dim = dim;
@@ -335,9 +321,9 @@ public class TableViewWindow extends JFrame {
     
 	/**
 	*  Initializes and displays the menus associated with this application.
-	**/
+	*/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
-		ResourceBundle resBundle = app.getResourceBundle();
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		
 		//  Create a menu bar.
 		JMenuBar menuBar = new JMenuBar();
@@ -370,11 +356,12 @@ public class TableViewWindow extends JFrame {
 		menuBar.add( menu );
 		
 		//  Add a Quit menu item.
-        final MDIApplication guiApp = app.getGUIApplication();
+        MDIApplication guiApp = MDIApplication.getInstance();
 		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
-				guiApp.handleQuit(e);
+				MDIApplication.getInstance().handleQuit(e);
 			}
 		});
 		if (!QuitJMenuItem.isAutomaticallyPresent()) {
@@ -430,29 +417,29 @@ public class TableViewWindow extends JFrame {
 	/**
 	*  Handles the user choosing "New..." from the File menu.
 	*  Creates a new application window instance.
-	**/
+	*/
 	public void handleNew( ActionEvent event) {
-		app.getGUIApplication().handleNew(event);
+		MDIApplication.getInstance().handleNew(event);
 	}
 
 	/**
 	*  Handle the user choosing "Close" from the File menu.  This implementation
 	*  dispatches a "Window Closing" event to this window.
-	**/
+	*/
 	public void handleClose( ActionEvent event ) {
 		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
 	}
 	
 	/**
 	*  Handles the user choosing "Copy" from the Edit menu.
-	**/
+	*/
 	public void handleCopy( ActionEvent event ) {
 	    clipboard.copy();
 	}
 	
 	/**
 	*  Handles the user choosing "Paste" from the Edit menu.
-	**/
+	*/
 	public void handlePaste( ActionEvent event ) {
 	    try {
 	        clipboard.paste();
@@ -464,13 +451,16 @@ public class TableViewWindow extends JFrame {
     /**
     *  A model for our table that figures out what value to put
     *  in what cell.
-    **/
+    */
 	private class ViewTableModel extends AbstractTableModel {
 	    
         // These methods always need to be implemented.
+        @Override
         public int getColumnCount() { return names.length; }
+        @Override
         public int getRowCount() { return table.size(); }
         
+        @Override
         public Object getValueAt(int row, int col) {
         	String value;
 
@@ -539,7 +529,7 @@ public class TableViewWindow extends JFrame {
         		}
         		
         	} catch (ParseException e) {
-                ResourceBundle resBundle = app.getResourceBundle();
+                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         		JOptionPane.showMessageDialog( TableViewWindow.this, resBundle.getString("illegalInputMsg"),
 							resBundle.getString("parseErrorTitle"), JOptionPane.ERROR_MESSAGE );
 				TableViewWindow.this.repaint();
@@ -574,7 +564,7 @@ public class TableViewWindow extends JFrame {
 		/**
 		*  Determine the index into the specified independent variable dimension
 		*  that corresponds to the specified row in the table.
-		**/
+		*/
         private int indepPosition(int row, int dimension) {
             int numDim = table.getDimensions();
 			
