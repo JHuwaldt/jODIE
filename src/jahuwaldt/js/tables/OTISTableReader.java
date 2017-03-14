@@ -1,7 +1,7 @@
 /*
  *   OTISTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
  *
- *   Copyright (C) 2008-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2008-2017, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -64,7 +64,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: January 10, 2008
- * @version September 1, 2016
+ * @version March 13, 2017
  */
 public class OTISTableReader implements FTableReader {
 
@@ -82,6 +82,9 @@ public class OTISTableReader implements FTableReader {
 
     //  Wrap output after this many columns of numbers.
     private static final int MAX_COLUMNS = 10;
+
+    //  The max. character length for parameters.
+    private static final int MAX_CHAR = 30;
 
     /**
      * The table meta-data key for retrieving or storing the table descriptor.
@@ -128,7 +131,7 @@ public class OTISTableReader implements FTableReader {
      *              from this stream must first set a mark and then reset back to that
      *              mark before the method returns (even if it returns with an exception).
      * @return FTableReader.NO if the file is not recognized at all or FTableReader.MAYBE
-     *         if the filename extension is "*.itd" or "*.dat".
+     * if the filename extension is "*.itd" or "*.dat".
      * @throws java.io.IOException
      */
     @Override
@@ -169,13 +172,13 @@ public class OTISTableReader implements FTableReader {
      *
      * @param input An input stream containing the OTIS table formatted data.
      * @return An {@link FTableList} object that contains the data read in from the
-     *         specified stream.
+     * specified stream.
      * @throws IOException If there is a problem reading the specified stream.
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
         requireNonNull(input);
-        
+
         //  OTIS files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
         Locale defLocale = Locale.getDefault();
@@ -208,7 +211,7 @@ public class OTISTableReader implements FTableReader {
         requireNonNull(output);
         if (tables.isEmpty())
             return;
-        
+
         //  OTIS files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
         Locale defLocale = Locale.getDefault();
@@ -231,7 +234,7 @@ public class OTISTableReader implements FTableReader {
             
             //  Flush the output stream before leaving.
             out.flush();
-            
+
         } finally {
             //  Restore the default locale.
             Locale.setDefault(defLocale);
@@ -330,25 +333,25 @@ public class OTISTableReader implements FTableReader {
 
         try {
             //  Read in the table name.
-            Text aLine = readLineNoComments(in);
+            Text aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
             Text tblName = aLine.trim();
 
             //  Read the table descriptor.
-            aLine = readLineNoComments(in);
+            aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
             Text descriptor = aLine.trim();
 
             //  Read in the scale factor.
-            aLine = readLineNoComments(in);
+            aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
             double scaleF = TypeFormat.parseDouble(aLine.trim());
 
             //  Read in the number of terms.
-            aLine = readLineNoComments(in);
+            aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
             int numTerms = TypeFormat.parseInt(aLine.trim());
@@ -361,7 +364,7 @@ public class OTISTableReader implements FTableReader {
                 throw new IOException(format(RESOURCES.getString("otisNoMultTermTablesErr"), tblName));
 
             //  Skip direct variable multiplier.
-            aLine = readLineNoComments(in);
+            aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
             String[] parts = aLine.trim().toString().split(" ");
@@ -380,7 +383,7 @@ public class OTISTableReader implements FTableReader {
             }
 
             //  Read in the number of independent variables in the table.
-            aLine = readLineNoComments(in);
+            aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
             int numIndep = TypeFormat.parseInt(aLine.trim());
@@ -397,21 +400,21 @@ public class OTISTableReader implements FTableReader {
             for (int i = 0; i < numIndep; ++i) {
 
                 //  Read in the name of the independent variable.
-                aLine = readLineNoComments(in);
+                aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
                 if (aLine == null)
                     throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
                 Text indepName = aLine.trim();
                 indepNames.add(indepName);
 
                 //  Read in the number of breakpoints and curve fit type for this independent variable.
-                aLine = readLineNoComments(in);
+                aLine = readFixedWidthLineNoComments(in, MAX_CHAR);
                 if (aLine == null)
                     throw new IOException(format(RESOURCES.getString("EOFErrMsg"), in.getLineNumber()));
                 tokenizer.setText(aLine);
                 Text token = tokenizer.next();
                 double nvl = TypeFormat.parseDouble(token);
-                int numBP = (int)nvl;                       //  Number of breakpoints for this independent variable.
-                int cfDeg = (int)Math.round((nvl - numBP) * 10);        //  The curve fit degree.
+                int numBP = (int) nvl;                       //  Number of breakpoints for this independent variable.
+                int cfDeg = (int) Math.round((nvl - numBP) * 10);        //  The curve fit degree.
                 if (cfDeg == 0)
                     cfDeg = 5;
                 if (numBP < 0) {
@@ -577,6 +580,25 @@ public class OTISTableReader implements FTableReader {
             aLine = reader.readLine();
 
         return (aLine != null ? Text.valueOf(aLine) : null);
+    }
+
+    /**
+     * Reads in a line of text from the supplied file reader stripping out any lines that
+     * are commented out and returning on the "maxCols" number of characters from the
+     * line.
+     *
+     * @param reader A reference to a LineNumberReader for the file.
+     * @param maxWidth The maximum width of the Text to return.
+     * @return
+     * @throws IOException
+     */
+    private static Text readFixedWidthLineNoComments(LineNumberReader reader, int maxWidth) throws IOException {
+        Text aLine = readLineNoComments(reader);
+        if (aLine != null) {
+            //  Keep only the 1st "maxCol" characters.
+            aLine = aLine.subtext(0, (aLine.length() > maxWidth ? maxWidth : aLine.length()));
+        }
+        return aLine;
     }
 
     /**
