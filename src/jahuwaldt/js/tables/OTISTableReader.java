@@ -64,7 +64,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: January 10, 2008
- * @version March 13, 2017
+ * @version March 15, 2017
  */
 public class OTISTableReader implements FTableReader {
 
@@ -139,7 +139,7 @@ public class OTISTableReader implements FTableReader {
         int response = NO;
 
         String ext = FileUtils.getExtension(requireNonNull(name));
-        if ("dat".equals(ext) || EXTENSION.equals(name))
+        if ("dat".equals(ext) || EXTENSION.equals(ext))
             response = MAYBE;
 
         return response;
