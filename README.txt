@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.4
-Date:  March 13, 2017
+Version:  1.0.5
+Date:  March 16, 2017
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,6 +14,9 @@ http://otis.grc.nasa.gov
 
 
 Revision History:
+Version 1.0.5	16-MAR-2017
+* Fixed a bug introduced with the last update that prevented the program from reading OTIS table files with the extension "itd".
+
 Version 1.0.4	13-MAR-2017
 * Modified OTIS table reader to ignore anything after the 30th column in most of the table header lines.  Some users were putting comments out there.
 * Modified CSV table reader to not write out blank lines in the header but instead to write out a single comma.  Recent versions of Excel simply skip the blank lines messing up the format completely.
