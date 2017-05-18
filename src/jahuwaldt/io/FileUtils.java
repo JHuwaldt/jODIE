@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version September 16, 2016
+ * @version May 17, 2017
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -284,9 +284,9 @@ public final class FileUtils {
 
     /**
      * Returns a list of String objects each of which represents a line in the specified
-     * file.
+     * file. The file may optionally be GZIP compressed.
      *
-     * @param file The file to be read in. May not be null.
+     * @param file The possibly GZIP compressed file to be read in. May not be null.
      * @return A list of String objects, one for each line in the specified file.
      * @throws java.io.IOException if there is any problem reading from the file.
      */
@@ -298,17 +298,23 @@ public final class FileUtils {
 
     /**
      * Returns a list of String objects each of which represents a line in the specified
-     * input stream.
+     * input stream. The input stream may optionally be GZIP compressed.
      *
-     * @param instream The input stream to be read in. May not be null.
+     * @param instream The input stream to be read in. May optionally be GZIP compressed.
+     *                 May not be null.
      * @return A list of String objects, one for each line in the specified input stream.
      * @throws java.io.IOException if there is any problem reading from the stream.
      */
     public static List<String> readlines(InputStream instream) throws IOException {
         requireNonNull(instream, "instream == null");
-
+        
+        //  Deal with the possibility that the input stream is GZIP compressed.
+        InputStream in = new BufferedInputStream(instream);
+        if (isGZIPCompressed((BufferedInputStream)in))
+            in = new GZIPInputStream(in);
+        
         List<String> output = new ArrayList();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(instream))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in))) {
             String aLine;
             do {
                 aLine = reader.readLine();
@@ -452,6 +458,143 @@ public final class FileUtils {
         buffer.position(pos);
     }
 
+    /**
+     * Read in an optionally GZIP compressed, delimited text file that contains a regular
+     * array of Double values. The delimiter may be any whitespace.
+     *
+     * @param filePath Path to/Name of the possibly GZIP compressed table file being read
+     *                 in.
+     * @return A 2D double array of the values in the table file.
+     * @throws IOException if there is any problem reading from the file or parsing the
+     * results.
+     */
+    public static double[][] loadtxt(String filePath) throws IOException {
+        requireNonNull(filePath, "filePath == null");
+        return loadtxt(new File(filePath), "\\s+", 0);
+    }
+    
+    /**
+     * Read in an optionally GZIP compressed, delimited text file that contains a regular
+     * array of Double values. The delimiter may be any whitespace.
+     *
+     * @param filePath Path to/Name of the possibly GZIP compressed table file being read
+     *                 in.
+     * @param skiprows Indicates the number of rows to skip at the top of the file (to
+     *                 skip over a header for instance).
+     * @return A 2D double array of the values in the table file.
+     * @throws IOException if there is any problem reading from the file or parsing the
+     * results.
+     */
+    public static double[][] loadtxt(String filePath, int skiprows) throws IOException {
+        requireNonNull(filePath, "filePath == null");
+        return loadtxt(new File(filePath), "\\s+", skiprows);
+    }
+    
+    /**
+     * Read in an optionally GZIP compressed, delimited text file that contains a regular
+     * array of Double values. The delimiter may be any whitespace.
+     *
+     * @param filePath Path to/Name of the possibly GZIP compressed table file being read
+     *                 in.
+     * @param delimiter The delimiter to use to separate columns (such as "," for commas,
+     *                  or "\\s+" for any whitespace.
+     * @param skiprows Indicates the number of rows to skip at the top of the file (to
+     *                 skip over a header for instance).
+     * @return A 2D double array of the values in the table file.
+     * @throws IOException if there is any problem reading from the file or parsing the
+     * results.
+     */
+    public static double[][] loadtxt(String filePath, String delimiter, int skiprows) throws IOException {
+        requireNonNull(filePath, "filePath == null");
+        requireNonNull(delimiter, "delimiter == null");
+        return loadtxt(new File(filePath), delimiter, skiprows);
+    }
+    
+    /**
+     * Read in an optionally GZIP compressed, delimited text file that contains a regular
+     * array of Double values. The delimiter may be any whitespace.
+     *
+     * @param txtFile  The possibly GZIP compressed table file being read in.
+     * @return A 2D double array of the values in the table file.
+     * @throws IOException if there is any problem reading from the file or parsing the
+     * results.
+     */
+    public static double[][] loadtxt(File txtFile) throws IOException {
+        requireNonNull(txtFile, "txtFile == null");
+        return loadtxt(txtFile, "\\s+", 0);
+    }
+    
+    /**
+     * Read in an optionally GZIP compressed, delimited text file that contains a regular
+     * array of Double values. The delimiter may be any whitespace.
+     *
+     * @param txtFile  The possibly GZIP compressed table file being read in.
+     * @param skiprows  Indicates the number of rows to skip at the top of the file (to
+     *                  skip over a header for instance).
+     * @return A 2D double array of the values in the table file.
+     * @throws IOException if there is any problem reading from the file or parsing the
+     * results.
+     */
+    public static double[][] loadtxt(File txtFile, int skiprows) throws IOException {
+        requireNonNull(txtFile, "txtFile == null");
+        return loadtxt(txtFile, "\\s+", skiprows);
+    }
+    
+    /**
+     * Read in an optionally GZIP compressed, delimited text file that contains a regular
+     * array of Double values.
+     *
+     * @param txtFile   The possibly GZIP compressed table file being read in.
+     * @param delimiter The delimiter to use to separate columns (such as "," for commas,
+     *                  or "\\s+" for any whitespace.
+     * @param skiprows  Indicates the number of rows to skip at the top of the file (to
+     *                  skip over a header for instance).
+     * @return A 2D double array of the values in the table file.
+     * @throws IOException if there is any problem reading from the file or parsing the
+     * results.
+     */
+    public static double[][] loadtxt(File txtFile, String delimiter, int skiprows) throws IOException {
+        requireNonNull(txtFile, "txtFile == null");
+        requireNonNull(delimiter, "delimiter == null");
+        
+        //  Deal with bad input to skiprows.
+        if (skiprows < 0)
+            throw new IllegalArgumentException("skiprows must be >= 0");
+        
+        //  Read in the lines from the file.
+        List<String> lines = readlines(txtFile);
+        
+        int size = lines.size();
+        int numRows = size - skiprows;
+        if (numRows < 1)
+            return new double[0][0];
+        
+        double[][] output = new double[numRows][];
+        int col_size = -1;
+        
+        //  Loop over all the rows in the file.
+        for (int row=0; row < numRows; ++row) {
+            String[] cols = lines.get(row + skiprows).trim().split(delimiter);
+            
+            if (col_size < 0)
+                col_size = cols.length;
+            else if (col_size != cols.length)
+                throw new IOException("The number of columns on line " + (row+skiprows+1) + 
+                        " is different from previous lines.");
+            
+            //  Allocate memory for this row of the table.
+            double[] row_v = new double[col_size];
+            output[row] = row_v;
+            
+            //  Convert all the column strings to floats.
+            for (int col=0; col < col_size; ++col) {
+                row_v[col] = Double.parseDouble(cols[col]);
+            }
+        }
+        
+        return output;
+    }
+    
     /**
      * Create a temporary directory using the specified prefix.
      *
