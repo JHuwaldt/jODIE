@@ -37,7 +37,7 @@ import net.roydesign.app.Application;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: April 25, 2004
- * @version October 13, 2015
+ * @version September 21, 2018
  */
 public class MDIApplication extends Application {
 
@@ -252,7 +252,7 @@ public class MDIApplication extends Application {
                 }
 
                 //  If requested, quit if there are no open windows.
-                if (quitOnClose && openWindows.size() == 0)
+                if (quitOnClose && openWindows.isEmpty())
                     handleQuit(null);
             }
 
