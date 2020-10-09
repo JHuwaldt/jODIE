@@ -51,7 +51,7 @@ mkdir $DEST_DIR/Third_Party
 cp -r ../MyJavaLib/JARs/jscience-4.3 $DEST_DIR/Third_Party/.
 rm -rf $DEST_DIR/Third_Party/jscience-4.3/api &>/dev/null
 cp -r ../MyJavaLib/JARs/JSR-275_0.9.4_mod $DEST_DIR/Third_Party/.
-cp ../MyJavaLib/JARs/MRJAdapter_1.0.8_Src.zip $DEST_DIR/Third_Party/.
+cp ../MyJavaLib/JARs/MRJAdapter_1.2_Dev.zip $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX

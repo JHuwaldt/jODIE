@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.5
-Date:  March 16, 2017
+Version:  1.0.6
+Date:  October 9, 2020
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,6 +14,9 @@ http://otis.grc.nasa.gov
 
 
 Revision History:
+Version: 1.0.6 09-OCT-2020
+* Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
+
 Version 1.0.5	16-MAR-2017
 * Fixed a bug introduced with the last update that prevented the program from reading OTIS table files with the extension "itd".
 
@@ -41,7 +44,7 @@ Version 1.0.0	27-NOV-2013
 
 Legal notice:
 jODIE -- The OTIS ODIE utility wrapper program.
-Copyright (C) 2013-2017, Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2020, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

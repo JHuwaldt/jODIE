@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="jODIE" default="install" basedir=".">
     <property name="dispName" value="jODIE"/> <!-- Application nisplay name-->
-    <property name="version" value="1.0.5"/> <!-- MacOS X version string -->
+    <property name="version" value="1.0.6"/> <!-- MacOS X version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -74,7 +74,7 @@
             identifier="jahuwaldt.${ant.project.name}"
             shortversion="${version}"
             icon="${resources_macosx}/${ant.project.name}.icns"
-            copyright="Copyright © 2013-2017, Joseph A. Huwaldt"
+            copyright="Copyright © 2013-2020, Joseph A. Huwaldt"
             mainclassname="${ant.project.name}">
             
             <!-- The bundleapp task doesn't support classpathref so all 
