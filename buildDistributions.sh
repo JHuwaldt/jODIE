@@ -64,7 +64,7 @@ cd ..
 
 
 # Build the MacOS distribution.
-export DEST_FILE_PFX="jODIE_MacOSX"
+export DEST_FILE_PFX="jODIE_MacOS"
 export DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
 mkdir $DEST_DIR
