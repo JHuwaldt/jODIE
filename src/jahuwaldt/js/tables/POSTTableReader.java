@@ -1,7 +1,7 @@
 /*
  *   POSTTableReader -- A class that can read and write POST table (*.dat) multi-table files.
  *
- *   Copyright (C) 2008-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2008-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -21,11 +21,13 @@
  */
 package jahuwaldt.js.tables;
 
-import java.io.*;
+import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import static java.io.StreamTokenizer.TT_EOF;
 import static java.io.StreamTokenizer.TT_NUMBER;
 import static java.io.StreamTokenizer.TT_WORD;
+import java.io.*;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Date;
 import java.util.List;
@@ -51,7 +53,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: December 8, 2008
- * @version September 1, 2016
+ * @version January 15, 2024
  */
 public class POSTTableReader implements FTableReader {
 
@@ -94,7 +96,8 @@ public class POSTTableReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
+        
         //	Mark the current position in the input stream so that we can return to it.
         input.mark(10240);	//	10KB buffer
 
@@ -142,6 +145,7 @@ public class POSTTableReader implements FTableReader {
      */
     @Override
     public int compareTo(FTableReader o) {
+        requireNonNull(o, MessageFormat.format(RESOURCES.getString("paramNullErr"), "o"));
         return this.toString().compareTo(o.toString());
     }
 
@@ -156,7 +160,7 @@ public class POSTTableReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
 
         //  POST II files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -214,7 +218,8 @@ public class POSTTableReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         if (tables.isEmpty())
             return;
 

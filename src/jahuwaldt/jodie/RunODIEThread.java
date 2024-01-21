@@ -1,7 +1,7 @@
 /*
  *  RunODIEThread -- A thread that runs the ODIE program and gather's it's output.
  *
- *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
+ *  Copyright (C) 2013-2024, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -27,21 +27,16 @@ import jahuwaldt.js.tables.OTISTableReader;
 import jahuwaldt.js.util.TextTokenizer;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.ProgressBarHandler;
 import jahuwaldt.tools.math.MathTools;
 import java.awt.Component;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.LineNumberReader;
-import java.io.OutputStream;
+import java.io.*;
 import java.text.MessageFormat;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -57,13 +52,16 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt,    Date: November 4, 2013
- * @version March 13, 2017
+ * @version January 19, 2024
  */
 public class RunODIEThread extends Thread {
     
 	//  Debug flag.
 	private static final boolean DEBUG = false;
     
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(RunODIEThread.class.getName());
+
     //  The name of the OTIS table file passed to ODIE.
     private static final String TBLFILE = "orig_tables.dat";
     
@@ -288,7 +286,7 @@ public class RunODIEThread extends Thread {
             }   //  Next tbl
             
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, null, e);
 			
 			if (parent != null) {
 				String msg = e.getMessage();
@@ -311,7 +309,7 @@ public class RunODIEThread extends Thread {
             }
 		
         } catch (final ArithmeticException e) {
-			e.printStackTrace();
+			LOGGER.log(Level.SEVERE, null, e);
 			
 			if (parent != null) {
                 //  Can only call showException() on the Event Dispatch Thread.
@@ -326,7 +324,7 @@ public class RunODIEThread extends Thread {
             }
             
         } catch (final InterruptedException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, null, e);
             
             if (parent != null) {
                 //  Can only call showException() on the Event Dispatch Thread.
@@ -345,7 +343,7 @@ public class RunODIEThread extends Thread {
                 try {
                     odie.close();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    LOGGER.log(Level.SEVERE, null, e);
                 }
                 odie = null;
             }
@@ -413,7 +411,7 @@ public class RunODIEThread extends Thread {
                 plot.setVisible(true);
                 
             } catch (NoSuchMethodException e) {
-                e.printStackTrace();
+                LOGGER.log(Level.SEVERE, null, e);
                 if (parent != null) {
                     ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                     AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
@@ -518,12 +516,12 @@ public class RunODIEThread extends Thread {
                         interpTbl.setBreakpoint(dim, pos.get(dim).intValue(), value);
 
                     } catch (NoSuchElementException e) {
-                        e.printStackTrace();
+                        LOGGER.log(Level.SEVERE, null, e);
                         throw new IOException(
                                 MessageFormat.format(resBundle.getString("valueNotFoundMsg"),
                                 indepNames.get(dim), reader.getLineNumber()));
                     } catch (NumberFormatException e) {
-                        e.printStackTrace();
+                        LOGGER.log(Level.SEVERE, null, e);
                         throw new IOException(
                                 MessageFormat.format(resBundle.getString("couldNotParseMsg"),
                                 indepNames.get(dim), reader.getLineNumber()));

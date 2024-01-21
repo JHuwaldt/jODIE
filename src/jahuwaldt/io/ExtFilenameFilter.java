@@ -222,10 +222,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * <p>
      * For example: the following code will create a filter that filters out all files
      * except those that end in ".jpg" and ".tif":
+     * </p>
      * <pre>
      * ExtFilenameFilter filter = new ExtFilenameFilter(); filter.addExtension("jpg");
      * filter.addExtension("tif");
-     * </pre></p>
+     * </pre>
      * <p>
      * Note that the "." before the extension is not needed, but it is fine if it is
      * there.
@@ -254,12 +255,13 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * <p>
      * For example: the following code will create a filter that filters out all files
      * except those that end in ".jpg" and ".tif" or have the name "foo.bar":
+     * </p>
      * <pre>
      * ExtFilenameFilter filter = new ExtFilenameFilter();
      * filter.addExtension("jpg");
      * filter.addExtension("tif");
      * filter.addFileName("foo.bar");
-     * </pre></p>
+     * </pre>
      *
      * @param fileName A full file name to add to this filter for filtering against. May
      *                 not be null.
@@ -276,10 +278,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * <p>
      * For example, the following will create a filter that filters out all files except
      * those that end in ".jpg" and ".png":
+     * </p>
      * <pre>
      *    ExtFilenameFilter filter = new ExtFilenameFilter();
      *    filter.addExtensions("jpg,png,gif");
-     * </pre></p>
+     * </pre>
      *
      * @param extensionList A delimited list of extensions to add to the filter. May not
      *                      be null.
@@ -359,7 +362,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
     /**
      * Returns whether the extension list (.jpg,.gif, etc) should show up in the human
      * readable description.
-     * </p>
+     * <p>
      * Only relevant if a description was provided in the constructor or using
      * <code>setDescription()</code></p>
      *

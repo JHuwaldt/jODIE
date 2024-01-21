@@ -1,7 +1,7 @@
 /*
  * Float64Table -- A table of functional values of arbitrary dimension.
  *
- * Copyright (C) 1999-2016, by Joseph A. Huwaldt.
+ * Copyright (C) 1999-2024, by Joseph A. Huwaldt.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
@@ -21,9 +21,10 @@
  */
 package jahuwaldt.js.tables;
 
-import java.util.*;
+import java.text.MessageFormat;
 import static java.util.Objects.isNull;
 import static java.util.Objects.requireNonNull;
+import java.util.*;
 import javolution.context.ArrayFactory;
 import javolution.context.ObjectFactory;
 import javolution.lang.Realtime;
@@ -47,7 +48,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: July 17, 1999
- * @version August 31, 2016
+ * @version January 15, 2024
  */
 public final class Float64Table implements Realtime, XMLSerializable {
 
@@ -100,8 +101,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
     private transient FastTable<Integer64> _idxStack;
     private static final Integer64 LO = Integer64.ZERO;
     private static final Integer64 HI = Integer64.ONE;
-    private static final int LOValue = 0;
-    private static final int HIValue = 1;
+    private static final int LO_VALUE = 0;
+    private static final int HI_VALUE = 1;
 
     //-----------------------------------------------------------------------------
     /**
@@ -118,7 +119,10 @@ public final class Float64Table implements Realtime, XMLSerializable {
       */
     public static Float64Table valueOf(CharSequence name, List<? extends CharSequence> indepNames,
             List<Float64Vector> brkpoints, Float64NDimArray dData) {
-        requireNonNull(name);
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepNames, MessageFormat.format(paramNullErr, "indepNames"));
+        requireNonNull(brkpoints, MessageFormat.format(paramNullErr, "brkpoints"));
         
         // Check for consistent inputs.
         int numDims = indepNames.size();
@@ -160,8 +164,10 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @throws ArrayIndexOutOfBoundsException
      */
     public static Float64Table valueOf(String name, String[] indepNames, double[][] brkpoints, Float64NDimArray dData) {
-        requireNonNull(name);
-        requireNonNull(indepNames);
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepNames, MessageFormat.format(paramNullErr, "indepNames"));
+        requireNonNull(brkpoints, MessageFormat.format(paramNullErr, "brkpoints"));
         
         //  Convert the Java arrays into lists.
         FastTable<String> indepNamesList = FastTable.newInstance();
@@ -193,8 +199,10 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *         data.
       */
     public static Float64Table valueOf(CharSequence name, CharSequence indepName, Float64Vector indep, Float64Vector dependent) {
-        requireNonNull(name);
-        requireNonNull(indepName);
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepName, MessageFormat.format(paramNullErr, "indepName"));
+        requireNonNull(indep, MessageFormat.format(paramNullErr, "indep"));
         
         int length = indep.getDimension();
         if (!isNull(dependent) && dependent.getDimension() != length)
@@ -234,11 +242,13 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *         data.
       */
     public static Float64Table valueOf(String name, String indepName, double[] indep, double[] dependent) {
-        requireNonNull(name);
-        requireNonNull(indepName);
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepName, MessageFormat.format(paramNullErr, "indepName"));
+        requireNonNull(indep, MessageFormat.format(paramNullErr, "indep"));
         
         //  Convert arrays to vectors.
-        Float64Vector indepV = Float64Vector.valueOf(requireNonNull(indep));
+        Float64Vector indepV = Float64Vector.valueOf(indep);
         Float64Vector dependentV = null;
         if (!isNull(dependent))
             dependentV = Float64Vector.valueOf(dependent);
@@ -264,8 +274,11 @@ public final class Float64Table implements Realtime, XMLSerializable {
      */
     public static Float64Table valueOf(CharSequence name, List<? extends CharSequence> indepNames, Float64Vector indep1,
             Float64Vector indep2, List<Float64Vector> dependent) {
-        requireNonNull(name);
-        requireNonNull(indepNames);
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepNames, MessageFormat.format(paramNullErr, "indepNames"));
+        requireNonNull(indep1, MessageFormat.format(paramNullErr, "indep1"));
+        requireNonNull(indep2, MessageFormat.format(paramNullErr, "indep2"));
         
         int length1 = indep1.getDimension();
         int length2 = indep2.getDimension();
@@ -312,14 +325,18 @@ public final class Float64Table implements Realtime, XMLSerializable {
      */
     public static Float64Table valueOf(String name, String[] indepNames, double[] indep1,
             double[] indep2, double[][] dependent) {
-        requireNonNull(name);
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepNames, MessageFormat.format(paramNullErr, "indepNames"));
+        requireNonNull(indep1, MessageFormat.format(paramNullErr, "indep1"));
+        requireNonNull(indep2, MessageFormat.format(paramNullErr, "indep2"));
         
         //  Convert the Java arrays into lists.
         FastTable<String> indepNamesList = FastTable.newInstance();
-        indepNamesList.addAll(Arrays.asList(requireNonNull(indepNames)));
+        indepNamesList.addAll(Arrays.asList((indepNames)));
 
-        Float64Vector indep1V = Float64Vector.valueOf(requireNonNull(indep1));
-        Float64Vector indep2V = Float64Vector.valueOf(requireNonNull(indep2));
+        Float64Vector indep1V = Float64Vector.valueOf(indep1);
+        Float64Vector indep2V = Float64Vector.valueOf(indep2);
 
         FastTable<Float64Vector> depData = null;
         if (!isNull(dependent)) {
@@ -358,6 +375,12 @@ public final class Float64Table implements Realtime, XMLSerializable {
      */
     public static Float64Table valueOf(CharSequence name, List<? extends CharSequence> indepNames, Float64Vector indep1,
             Float64Vector indep2, Float64Vector indep3, List<List<Float64Vector>> dependent) {
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepNames, MessageFormat.format(paramNullErr, "indepNames"));
+        requireNonNull(indep1, MessageFormat.format(paramNullErr, "indep1"));
+        requireNonNull(indep2, MessageFormat.format(paramNullErr, "indep2"));
+        requireNonNull(indep3, MessageFormat.format(paramNullErr, "indep3"));
 
         int length1 = indep1.getDimension();
         int length2 = indep2.getDimension();
@@ -368,7 +391,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
         }
 
         //  Get an instance of a table.
-        Float64Table tbl = Float64Table.newInstance(requireNonNull(name), requireNonNull(indepNames));
+        Float64Table tbl = Float64Table.newInstance(name, indepNames);
 
         // Fill in the breakpoints.
         tbl._breakpoints.add(indep1);
@@ -409,13 +432,20 @@ public final class Float64Table implements Realtime, XMLSerializable {
     @SuppressWarnings("rawtypes")
     public static Float64Table valueOf(String name, String[] indepNames, double[] indep1,
             double[] indep2, double[] indep3, double[][][] dependent) {
+        String paramNullErr = RESOURCES.getString("paramNullErr");
+        requireNonNull(name, MessageFormat.format(paramNullErr, "name"));
+        requireNonNull(indepNames, MessageFormat.format(paramNullErr, "indepNames"));
+        requireNonNull(indep1, MessageFormat.format(paramNullErr, "indep1"));
+        requireNonNull(indep2, MessageFormat.format(paramNullErr, "indep2"));
+        requireNonNull(indep3, MessageFormat.format(paramNullErr, "indep3"));
+
         //  Convert the Java arrays into lists.
         FastTable<String> indepNamesList = FastTable.newInstance();
-        indepNamesList.addAll(Arrays.asList(requireNonNull(indepNames)));
+        indepNamesList.addAll(Arrays.asList(indepNames));
 
-        Float64Vector indep1V = Float64Vector.valueOf(requireNonNull(indep1));
-        Float64Vector indep2V = Float64Vector.valueOf(requireNonNull(indep2));
-        Float64Vector indep3V = Float64Vector.valueOf(requireNonNull(indep3));
+        Float64Vector indep1V = Float64Vector.valueOf(indep1);
+        Float64Vector indep2V = Float64Vector.valueOf(indep2);
+        Float64Vector indep3V = Float64Vector.valueOf(indep3);
 
         FastTable<List<Float64Vector>> depData = null;
         if (!isNull(dependent)) {
@@ -432,7 +462,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
         Float64Table table = valueOf(name, indepNamesList, indep1V, indep2V, indep3V, depData);
 
         //  Recycle the tables.
-        if (!isNull(depData)) {
+        if (depData != null) {
             for (List<Float64Vector> row : depData)
                 FastTable.recycle((FastTable)(row));
             FastTable.recycle((FastTable)depData);
@@ -469,7 +499,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @param name The new name to give this table. May not be null.
      */
     public void setTableName(CharSequence name) {
-        _tblName = Text.valueOf(requireNonNull(name));
+        _tblName = Text.valueOf(requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name")));
     }
 
     /**
@@ -487,7 +517,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @param names The list of new names for the table independent variables.
      */
     private void setIndepNames(List<? extends CharSequence> names) {
-        requireNonNull(names);
+        requireNonNull(names, MessageFormat.format(RESOURCES.getString("paramNullErr"), "names"));
         _independentNames.clear();
         for (CharSequence text : names) {
             if (!isNull(text))
@@ -679,7 +709,9 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * dimensions.
      */
     public void set(List<Integer64> position, Float64 value) {
-        _depData.set(requireNonNull(position), requireNonNull(value));
+        requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position"));
+        requireNonNull(value, MessageFormat.format(RESOURCES.getString("paramNullErr"), "value"));
+        _depData.set(position, value);
     }
 
     /**
@@ -694,7 +726,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * dimensions.
      */
     public void set(List<Integer64> position, double value) {
-        _depData.set(requireNonNull(position), value);
+        _depData.set(requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position")), value);
     }
 
     /**
@@ -709,7 +741,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * dimensions.
      */
     public Float64 get(List<Integer64> position) {
-        return _depData.get(requireNonNull(position));
+        return _depData.get(requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position")));
     }
 
     /**
@@ -724,7 +756,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * dimensions.
      */
     public double getValue(List<Integer64> position) {
-        return _depData.getValue(requireNonNull(position));
+        return _depData.getValue(requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position")));
     }
 
     /**
@@ -739,7 +771,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * position exceeds the limits of the table.
      */
     public void set(int position, Float64 value) {
-        _depData.set(position, requireNonNull(value));
+        _depData.set(position, requireNonNull(value, MessageFormat.format(RESOURCES.getString("paramNullErr"), "value")));
     }
 
     /**
@@ -856,11 +888,11 @@ public final class Float64Table implements Realtime, XMLSerializable {
         for (int i = 0; i < numDims; ++i) {
             Float64Vector bpVector = _breakpoints.get(i);
             int idx = findHi(independents.get(i).doubleValue(), bpVector);
-            _indValues[HIValue][i] = bpVector.getValue(idx);
-            _indPos[HIValue][i] = idx;
+            _indValues[HI_VALUE][i] = bpVector.getValue(idx);
+            _indPos[HI_VALUE][i] = idx;
             --idx;
-            _indValues[LOValue][i] = bpVector.getValue(idx);
-            _indPos[LOValue][i] = idx;
+            _indValues[LO_VALUE][i] = bpVector.getValue(idx);
+            _indPos[LO_VALUE][i] = idx;
         }
 
         // Recursively interpolate the functional value.
@@ -887,6 +919,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *         variables as a <code>double</code>.
      */
     public double lookupValue(double... independents) {
+        requireNonNull(independents, MessageFormat.format(RESOURCES.getString("paramNullErr"), "independents"));
         FastTable<Float64> indep = FastTable.newInstance();
         for (double value : independents)
             indep.add(Float64.valueOf(value));
@@ -915,6 +948,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *         variable.
      */
     public Float64 lookup(Float64 independent) {
+        requireNonNull(independent, MessageFormat.format(RESOURCES.getString("paramNullErr"), "independent"));
         int numDims = getDimensions();
         if (numDims != 1)
             throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64tNumIndepErr"));
@@ -1013,7 +1047,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @param note The new note to add to this table.
      */
     public void addNote(CharSequence note) {
-         _notes.add(Text.valueOf(requireNonNull(note)));
+         _notes.add(Text.valueOf(requireNonNull(note,MessageFormat.format(RESOURCES.getString("paramNullErr"), "note"))));
 
     }
 
@@ -1024,6 +1058,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @param noteList The list of new notes to add to this table.
      */
     public void addAllNotes(List<? extends CharSequence> noteList) {
+        requireNonNull(noteList, MessageFormat.format(RESOURCES.getString("paramNullErr"), "noteList"));
         for (CharSequence note : noteList)
             addNote(note);
     }
@@ -1165,7 +1200,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *         specified key.
      */
     public Object getMetaData(Object key) {
-        requireNonNull(key);
+        requireNonNull(key, MessageFormat.format(RESOURCES.getString("paramNullErr"), "key"));
         if (isNull(_metaData))
              return null;
         return _metaData.get(key);
@@ -1197,8 +1232,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @param value the value to be associated with the specified key. May not be null.
      */
     public void putMetaData(Object key, Object value) {
-        requireNonNull(key);
-        requireNonNull(value);
+        requireNonNull(key, MessageFormat.format(RESOURCES.getString("paramNullErr"), "key"));
+        requireNonNull(value, MessageFormat.format(RESOURCES.getString("paramNullErr"), "value"));
         if (isNull(_metaData))
             _metaData = FastMap.newInstance();
         _metaData.put(key, value);
@@ -1212,6 +1247,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *             not be null.
      */
     public void putAllMetaData(Map data) {
+        requireNonNull(data, MessageFormat.format(RESOURCES.getString("paramNullErr"), "data"));
         if (data.isEmpty())
             return;
         Set keys = data.keySet();
@@ -1227,7 +1263,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *            May not be null.
      */
     public void removeMetaData(Object key) {
-        requireNonNull(key);
+        requireNonNull(key, MessageFormat.format(RESOURCES.getString("paramNullErr"), "key"));
         if (isNull(_metaData)) {
              return;
         }
@@ -1241,7 +1277,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @param instance The instance to be recycled.
      */
     public static void recycle(Float64Table instance) {
-        FACTORY.recycle(requireNonNull(instance));
+        FACTORY.recycle(requireNonNull(instance, MessageFormat.format(RESOURCES.getString("paramNullErr"), "instance")));
     }
 
     /**
@@ -1286,7 +1322,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
             int ndim = dim;
             ++dim;
 
-            if (_indep.get(ndim).doubleValue() == _indValues[LOValue][ndim]) {
+            if (_indep.get(ndim).doubleValue() == _indValues[LO_VALUE][ndim]) {
                 //  Independent variable is exactly the same as low breakpoint value at this dimension.
                 //  So, return breakpoint value only (don't need to interpolate in this dimension).
                 _idxStack.set(ndim, LO);
@@ -1303,8 +1339,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
                 // Find the breakpoint values surrounding this independent value
                 // at this dimension.
                 double indVal = _indep.get(ndim).doubleValue();
-                double indValLO = _indValues[LOValue][ndim];
-                double indValHI = _indValues[HIValue][ndim];
+                double indValLO = _indValues[LO_VALUE][ndim];
+                double indValHI = _indValues[HI_VALUE][ndim];
 
                 // Do linear interpolation and return the dependent at this dimension.
                 return interp(indValLO, depValLO, indValHI, depValHI, indVal);

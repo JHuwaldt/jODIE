@@ -1,7 +1,7 @@
 /*
  *   OTISTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
  *
- *   Copyright (C) 2008-2017, by Joseph A. Huwaldt.
+ *   Copyright (C) 2008-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -26,6 +26,7 @@ import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import jahuwaldt.js.util.TextTokenizer;
 import java.io.*;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Date;
 import java.util.Locale;
@@ -64,7 +65,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: January 10, 2008
- * @version March 15, 2017
+ * @version January 15, 2024
  */
 public class OTISTableReader implements FTableReader {
 
@@ -138,7 +139,7 @@ public class OTISTableReader implements FTableReader {
     public int canReadData(String name, BufferedInputStream input) throws IOException {
         int response = NO;
 
-        String ext = FileUtils.getExtension(requireNonNull(name));
+        String ext = FileUtils.getExtension(requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name")));
         if ("dat".equals(ext) || EXTENSION.equals(ext))
             response = MAYBE;
 
@@ -163,6 +164,7 @@ public class OTISTableReader implements FTableReader {
      */
     @Override
     public int compareTo(FTableReader o) {
+        requireNonNull(o, MessageFormat.format(RESOURCES.getString("paramNullErr"), "o"));
         return this.toString().compareTo(o.toString());
     }
 
@@ -177,7 +179,7 @@ public class OTISTableReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
 
         //  OTIS files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -208,7 +210,8 @@ public class OTISTableReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         if (tables.isEmpty())
             return;
 
@@ -293,7 +296,7 @@ public class OTISTableReader implements FTableReader {
      * @return A table database containing the tables read in from the stream.
      */
     private static FTableList readStream(LineNumberReader in) throws IOException {
-
+        
         // Create an empty table database.
         FTableList db = FTableList.newInstance();
 
@@ -715,14 +718,14 @@ public class OTISTableReader implements FTableReader {
             String key = CURVEFITDEGREE_KEY + "_" + indepName;
             Integer cfDeg = (Integer)table.getMetaData(key);
             if (cfDeg == null)
-                cfDeg = 5;
+                cfDeg = 1;  // Default to linear.
 
             //  Output the number of breakpoints (negative indicates the degree is zero or floor).
             if (cfDeg == 0)
                 out.print("-");
             out.print(numBP);
 
-            //  Output the curve fit degree if it is anything other than 5 (which is the default).
+            //  Output the curve fit degree if it is anything other than 5 (which is the OTIS default).
             if (cfDeg != 6 && cfDeg != 0) {
                 out.print(".");
                 out.print(cfDeg);

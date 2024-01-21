@@ -1,7 +1,7 @@
 /*
  *  jODIE  -- A Java Application for interacting with the OTIS utility "ODIE".
  *
- *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
+ *  Copyright (C) 2013-2024, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -32,6 +32,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 
 /**
@@ -41,9 +43,12 @@ import javax.swing.JOptionPane;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: November, 4, 2013
- * @version March 13, 2017
+ * @version January 19, 2024
  */
 public class jODIE implements MainApp {
+
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(jODIE.class.getName());
 
     /**
      * The resource bundle containing the string resources for this application. Resource
@@ -64,6 +69,8 @@ public class jODIE implements MainApp {
     //-----------------------------------------------------------------------------------
     /**
      * Entry point for this application. This is where it starts up from.
+     * 
+     * @param args Command line arguments.
      */
     public static void main(final String[] args) {
 
@@ -94,13 +101,13 @@ public class jODIE implements MainApp {
 
 
         } catch (NoSuchMethodException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, null, e);
             AppUtilities.showException(null, RESBUNDLE.getString("noSuchMethodTile"),
                     RESBUNDLE.getString("unexpectedMsg"), e);
             System.exit(0);
 
         } catch (Throwable e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, null, e);
             AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
                     RESBUNDLE.getString("unexpectedMsg"), e);
             System.exit(0);
@@ -115,8 +122,8 @@ public class jODIE implements MainApp {
         guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
-        prefs = new AppPreferences(this);
-        guiApp.setPreferences(prefs);
+        prefs = new AppPreferences();
+        MDIApplication.setPreferences(prefs);
 
         // Check the configuration.
         boolean setPrefs = checkPathPreference(AppPreferences.ODIEPATH, "ODIE");
@@ -124,7 +131,7 @@ public class jODIE implements MainApp {
         //  Create a main window frame for this application.
         MainWindow window = new MainWindow();
         window.setVisible(true);
-        guiApp.addWindow(window);
+        MDIApplication.addWindow(window);
 
         //	Display the preferences dialog if necessary.
         if (setPrefs)
@@ -139,7 +146,7 @@ public class jODIE implements MainApp {
         guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
-        prefs = new AppPreferences(this);
+        prefs = new AppPreferences();
 
         // Check the configuration.
         boolean setPrefs = checkPathPreference(AppPreferences.ODIEPATH, "ODIE");
@@ -159,7 +166,7 @@ public class jODIE implements MainApp {
         }
 
         //	Create an instance of the application window using the supplied data file.
-        if (argsNoOptions.size() > 0) {
+        if (!argsNoOptions.isEmpty()) {
             List<File> files = new ArrayList<>();
             for (String filename : argsNoOptions) {
                 File file = new File(filename);
@@ -218,7 +225,7 @@ public class jODIE implements MainApp {
      * (i.e.: start with "-").
      */
     private List<String> argumentsWithoutOptions(String[] args) {
-        List<String> list = new ArrayList<>();
+        List<String> list = new ArrayList();
         int length = args.length;
         for (int i = 0; i < length; ++i) {
             if (!args[i].startsWith("-"))

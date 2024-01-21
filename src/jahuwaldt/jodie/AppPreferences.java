@@ -4,7 +4,7 @@ import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.io.StreamGobbler;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.EscapeJDialog;
-import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.MDIApplication;
 import java.awt.*;
 import java.awt.event.*;
 import java.beans.PropertyChangeListener;
@@ -25,7 +25,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: November 4, 2013
- * @version October 29, 2016
+ * @version January 19, 2024
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -57,12 +57,6 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     //  A reference to the window containing the application preferences.
     private PrefsDialog prefsDialog = null;
     
-    //	Reference to the main application object for this program.
-    private final MainApp app;
-    
-    //	Text fields used to input paths to required external programs.
-    private JTextField _odiePath;
-    
 
     /**
      * Construct the preferences object for this application. This constructor will locate
@@ -70,8 +64,8 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      *
      * @param app Reference to the main application.
      */
-    public AppPreferences(MainApp app) {
-        this.app = app;
+    public AppPreferences() {
+        //  Do nothing.
     }
 
     /**
@@ -155,23 +149,20 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     @Override
     public void showPreferenceDialog() {
-        if (app.getGUIApplication() != null) {
-            if (prefsDialog != null)
+        if (prefsDialog != null)
+            prefsDialog.setVisible(true);
+        else {
+            try {
+
+                prefsDialog = new PrefsDialog();
+                prefsDialog.pack();
+                AppUtilities.positionWindow(prefsDialog, prefsDialog.getWidth(), prefsDialog.getHeight());
                 prefsDialog.setVisible(true);
-            else {
-                try {
 
-                    prefsDialog = new PrefsDialog();
-                    prefsDialog.pack();
-                    AppUtilities.positionWindow(prefsDialog, prefsDialog.getWidth(), prefsDialog.getHeight());
-                    prefsDialog.setVisible(true);
-
-                } catch (NoSuchMethodException e) {
-                    e.printStackTrace();	//	Should only happen during development.
-                }
+            } catch (NoSuchMethodException e) {
+                e.printStackTrace();	//	Should only happen during development.
             }
         }
-
     }
 
     /**
@@ -179,9 +170,10 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     private class PrefsDialog extends EscapeJDialog {
 
+        @SuppressWarnings("OverridableMethodCallInConstructor")
         public PrefsDialog() throws NoSuchMethodException {
-            super(null, app.getResourceBundle().getString("prefsPanelTitle"), false);
-            ResourceBundle resBundle = app.getResourceBundle();
+            super(null, MDIApplication.getInstance().getResourceBundle().getString("prefsPanelTitle"), false);
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
             //  Layout the dialog window.
             Container cp = this.getContentPane();
@@ -210,11 +202,9 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
             cp.add(panel, BorderLayout.NORTH);
 
             //	Add the ODIE executable path.
-            _odiePath = createFileInput(ODIEPATH, odiePath_default, resBundle.getString("odieExecLabel"), 30,
+            createFileInput(ODIEPATH, odiePath_default, resBundle.getString("odieExecLabel"), 30,
                     resBundle.getString("odieExecToolTipText"), panel);
 
-            //  Have the text boxes listen for changes to their preferences.
-            //initPreferencesListener();
         }
 
         /**
@@ -230,7 +220,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
          */
         private JTextField createFileInput(final String prefKey, String defPath, String label, int columns, final String btnToolTip,
                 JPanel panel) {
-            ResourceBundle resBundle = app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
             panel.add(new JLabel(label, SwingConstants.RIGHT));
             final JTextField tf = new JTextField(columns);
@@ -245,7 +235,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                     if (file.exists())
                         AppPreferences.this.set(prefKey, path);
                     else {
-                        ResourceBundle resBundle = app.getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                         JOptionPane.showMessageDialog(PrefsDialog.this,
                                 MessageFormat.format(resBundle.getString("pathDoesntExit"), prefKey),
                                 resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
@@ -262,7 +252,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                     if (file.exists())
                         AppPreferences.this.set(prefKey, path);
                     else if (oldPath != null && !path.equals(oldPath)) {
-                        ResourceBundle resBundle = app.getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                         JOptionPane.showMessageDialog(PrefsDialog.this,
                                 MessageFormat.format(resBundle.getString("pathDoesntExit"), prefKey),
                                 resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
@@ -301,7 +291,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
          * @param filter The file name filter to use or <code>null</code> for none.
          */
         public void doChooseFile(String prefKey, JTextField tf, String msg, ExtFilenameFilter filter) {
-            ResourceBundle resBundle = app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
             try {
                 String path = AppPreferences.this.get(prefKey);
@@ -337,11 +327,11 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
         public void keyPressed(KeyEvent e) {
             super.keyPressed(e);
 
-            int accCharMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+            int accCharMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
             KeyStroke ks1 = KeyStroke.getKeyStroke('W', accCharMask, false);
 
             int keyCode = e.getKeyCode();
-            int modifiers = e.getModifiers();
+            int modifiers = e.getModifiersEx();
             KeyStroke ks2 = KeyStroke.getKeyStroke(keyCode, modifiers);
 
             if (ks1.equals(ks2))
@@ -372,11 +362,11 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
 
         if (!AppUtilities.isWindows()) {
             //	Add more directories to the search path where commands might be found.
-            //	Java apps on MacOS X have only the default system path and not the user path,
+            //	Java apps on MacOS have only the default system path and not the user path,
             //	so this is necessary on that platform and harmless on other Unix type systems.
             Map<String, String> env = pb.environment();
             String path = env.get("PATH");
-            env.put("PATH", path + ":/usr/local/bin:/opt/local/bin:/sw/bin:~/bin:.");
+            env.put("PATH", path + ":/usr/local/bin:/opt/local/bin:/sw/bin:/opt/homebrew/bin:~/bin:.");
         }
 
         Process proc = pb.start();			//	Start the process.
@@ -415,7 +405,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
         File dir = new File(System.getProperty("user.dir"));
         try {
             List<String> output = runCommand(cmds, dir, false);
-            if (output.size() > 0) {
+            if (!output.isEmpty()) {
                 String line = output.get(0);
                 if (!line.contains("No such file")) {
                     return line;

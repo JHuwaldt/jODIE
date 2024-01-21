@@ -1,7 +1,7 @@
 /*
 *   POST2TableReader -- A class that can read and write POST II table (*.dat) multi-table files.
 *
-*   Copyright (C) 2009-2016, by Joseph A. Huwaldt.
+*   Copyright (C) 2009-2024, by Joseph A. Huwaldt.
 *   All rights reserved.
 *
 *   This library is free software; you can redistribute it and/or
@@ -21,11 +21,12 @@
 */
 package jahuwaldt.js.tables;
 
-import java.io.*;
 import static java.io.StreamTokenizer.TT_EOF;
 import static java.io.StreamTokenizer.TT_NUMBER;
 import static java.io.StreamTokenizer.TT_WORD;
+import java.io.*;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Date;
 import java.util.List;
@@ -47,7 +48,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: September 7, 2008
- * @version September 1, 2016
+ * @version January 15, 2024
  */
 public class POST2TableReader implements FTableReader {
 
@@ -62,7 +63,7 @@ public class POST2TableReader implements FTableReader {
     private static final int MULTISUB = 3;
 
     //  A map of sub-table numbers for each table
-    private static final FastMap<CharSequence,Integer> _subTblNumMap = FastMap.newInstance();
+    private static final FastMap<CharSequence,Integer> SUB_TBL_NUM_MAP = FastMap.newInstance();
 
 
     /**
@@ -100,7 +101,8 @@ public class POST2TableReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
+        
         //  Mark the current position in the input stream so that we can return to it.
         input.mark(10240);  //  10KB buffer
 
@@ -151,6 +153,7 @@ public class POST2TableReader implements FTableReader {
      */
     @Override
     public int compareTo(FTableReader o) {
+        requireNonNull(o, MessageFormat.format(RESOURCES.getString("paramNullErr"), "o"));
         return this.toString().compareTo(o.toString());
     }
 
@@ -165,7 +168,7 @@ public class POST2TableReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
 
         //  POST II files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -207,7 +210,8 @@ public class POST2TableReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         if (tables.isEmpty())
             return;
 
@@ -241,7 +245,7 @@ public class POST2TableReader implements FTableReader {
             Locale.setDefault(defLocale);
 
             //  Clear the list of sub-table numbers.
-            _subTblNumMap.clear();
+            SUB_TBL_NUM_MAP.clear();
         }
 
     }
@@ -595,6 +599,7 @@ public class POST2TableReader implements FTableReader {
 
             //  Write out the header line.
             String tblName = table.getName().toString();
+            out.print(" ");
             out.print(tblName);
             out.print(" = ");
             out.print(tblName);
@@ -625,6 +630,7 @@ public class POST2TableReader implements FTableReader {
         } else {
             //  Write out the header line.
             String tblName = table.getName().toString();
+            out.print(" ");
             out.print(tblName);
             out.print(" = ");
             out.print(tblName);
@@ -642,6 +648,7 @@ public class POST2TableReader implements FTableReader {
             for ( int i = 0; i < numIndep; ++i ) {
                 int childSubTblNum = nextSubTableNum(tblName);
                 subTblNums.add(childSubTblNum);
+                out.print("        ");
                 out.print(brkPoints.getValue(i));
                 out.print(", ");
                 out.print(childSubTblNum);
@@ -667,11 +674,11 @@ public class POST2TableReader implements FTableReader {
      */
     private static int nextSubTableNum(CharSequence name) {
         int value = 0;
-        Integer last = _subTblNumMap.get(name);
+        Integer last = SUB_TBL_NUM_MAP.get(name);
         if (last != null)
             value = last;
         ++value;
-        _subTblNumMap.put(name, value);
+        SUB_TBL_NUM_MAP.put(name, value);
         return value;
     }
 

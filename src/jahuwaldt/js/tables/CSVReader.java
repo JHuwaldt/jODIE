@@ -1,7 +1,7 @@
 /*
  *   CSVReader -- A class that can read and write specially organized CSV table file.
  *
- *   Copyright (C) 2000-2017, by Joseph A. Huwaldt.
+ *   Copyright (C) 2000-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -27,6 +27,7 @@ import jahuwaldt.js.util.TextTokenizer;
 import jahuwaldt.util.GeneralFormat;
 import java.io.*;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Date;
 import java.util.Locale;
@@ -45,7 +46,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
 * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version February 12, 2017
+ * @version January 15, 2024
  */
 public class CSVReader implements FTableReader {
 
@@ -91,7 +92,7 @@ public class CSVReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-        requireNonNull(name);
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
 
         int response = NO;
         String ext = FileUtils.getExtension(name);
@@ -131,7 +132,7 @@ public class CSVReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
         
         //  CSV files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -164,7 +165,7 @@ public class CSVReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
         if (tables.isEmpty())
             return;
 
@@ -203,7 +204,8 @@ public class CSVReader implements FTableReader {
      * @return A collection of tables read in from the input reader.
      */
     private static FTableList readCSVStream(LineNumberReader reader) throws IOException {
-
+        requireNonNull(reader, MessageFormat.format(RESOURCES.getString("paramNullErr"), "reader"));
+        
         // Set up the tokenizer options.
         TextTokenizer tokenizer = TextTokenizer.newInstance();
         tokenizer.setDelimiters(DELIMITER);
@@ -224,7 +226,7 @@ public class CSVReader implements FTableReader {
             tblNames.add(token.trim());
         }
 
-        if (tblNames.size() == 0)
+        if (tblNames.isEmpty())
             throw new IOException(format(RESOURCES.getString("csvMissingDepNamesMsg"), reader.getLineNumber()));
 
         // Create empty breakpoints correctly sized for each dimension.
@@ -386,7 +388,7 @@ public class CSVReader implements FTableReader {
             //  Stop reading if anything other than a number is encountered.
         }
 
-        if (indepNum.size() == 0)
+        if (indepNum.isEmpty())
             throw new IOException(format(RESOURCES.getString("csvMissingDimsMsg"), reader.getLineNumber()));
 
         return indepNum;

@@ -1,7 +1,7 @@
 /*
  *   FReaderFactory  -- A factory object that returns FTableReader objects.
  *
- *   Copyright (C) 2003-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2003-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@ package jahuwaldt.js.tables;
 
 import java.io.*;
 import java.net.URL;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Arrays;
 import java.util.Enumeration;
@@ -46,7 +47,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version August 31, 2016
+ * @version January 15, 2024
  */
 public final class FTReaderFactory {
 
@@ -266,14 +267,14 @@ public final class FTReaderFactory {
      * RuntimeExceptions.
      */
     private static FTableReader loadResource(final String className, final ClassLoader loader) {
-        requireNonNull(className);
-        requireNonNull(loader);
+        requireNonNull(className, MessageFormat.format(RESOURCES.getString("paramNullErr"), "className"));
+        requireNonNull(loader, MessageFormat.format(RESOURCES.getString("paramNullErr"), "loader"));
 
         final Class<?> cls;
         final Object reader;
         try {
             cls = Class.forName(className, true, loader);
-            reader = cls.newInstance();
+            reader = cls.getDeclaredConstructor().newInstance();
 
         } catch (Exception e) {
             throw new RuntimeException(format(RESOURCES.getString("factoryCouldNotLoadMsg"), className)

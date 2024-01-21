@@ -27,7 +27,9 @@ import static java.io.StreamTokenizer.TT_EOF;
 import static java.io.StreamTokenizer.TT_EOL;
 import static java.io.StreamTokenizer.TT_NUMBER;
 import static java.io.StreamTokenizer.TT_WORD;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
+import static java.util.Objects.requireNonNull;
 import java.util.ResourceBundle;
 
 /**
@@ -51,6 +53,7 @@ public class TRUtils {
      * @throws java.io.IOException
      */
     public static void nextLine(StreamTokenizer tokenizer) throws IOException {
+        requireNonNull(tokenizer, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tokenizer"));
         int tokentype;
         while ((tokentype = tokenizer.nextToken()) != TT_EOF) {
             if (tokentype == TT_EOL)
@@ -67,7 +70,8 @@ public class TRUtils {
      * @throws java.io.IOException
      */
     public static double nextNumber(StreamTokenizer tokenizer) throws IOException {
-
+        requireNonNull(tokenizer, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tokenizer"));
+        
         // Read in a number.
         int tokentype = tokenizer.nextToken();
         if (tokentype == TT_EOF)
@@ -115,7 +119,8 @@ public class TRUtils {
      * @throws java.io.IOException
      */
     public static String nextWord(StreamTokenizer tokenizer) throws IOException {
-
+        requireNonNull(tokenizer, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tokenizer"));
+        
         int tokentype = tokenizer.nextToken();
         if (tokentype == TT_EOF)
             throw new IOException(format(RESOURCES.getString("EOFErrMsg"), tokenizer.lineno()));
@@ -139,6 +144,8 @@ public class TRUtils {
      *         returned.
      */
     public static StringBuffer addSpaces(int size, StringBuffer input) {
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
+        
         int length = input.length();
         while (length < size) {
             input.insert(0, " ");

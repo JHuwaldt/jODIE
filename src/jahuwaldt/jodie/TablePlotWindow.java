@@ -1,7 +1,7 @@
 /*
  *  TablePlotWindow -- Window that plots selected n-dimensional tables.
  *
- *  Copyright (C) 2013-2017, Joseph A. Huwaldt. All rights reserved.
+ *  Copyright (C) 2013-2024, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -50,13 +50,13 @@ import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
 /**
- * An application window for the application TableReader that displays a plot of a
+ * An application window for the application jODIE that displays a plot of a
  * selected n-dimensional table.
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: November 5, 2013
- * @version March 13, 2017
+ * @version January 19, 2024
  */
 public class TablePlotWindow extends AbstractPlotWindow {
     //  Numberical tolerance.
@@ -261,11 +261,11 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
 
 	/**
-	*  Method that will build an "Export" menu containing a list of all the TableReader objects that
+	*  Method that will build an "Export" menu containing a list of all the FTableReader objects that
 	*  are capable of writing to files.
 	*
 	*  @param  title	The title for the menu that is created.
-	*  @returns A JMenu instance containing a list of all TableReader objects that can write to
+	*  @returns A JMenu instance containing a list of all FTableReader objects that can write to
 	*           files in various formats.  If there are no appropriate readers available,
 	*           null is returned.
 	*/

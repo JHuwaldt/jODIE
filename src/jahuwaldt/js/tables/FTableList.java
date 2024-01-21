@@ -2,7 +2,7 @@
  * FTableList    -- A list of Float64Table objects with some additional
  *                      information related to the collection of tables.
  *
- * Copyright (C) 1999-2016, by Joseph A. Huwaldt.
+ * Copyright (C) 1999-2024, by Joseph A. Huwaldt.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
@@ -22,11 +22,13 @@
  */
 package jahuwaldt.js.tables;
 
+import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import static java.util.Objects.isNull;
 import static java.util.Objects.requireNonNull;
+import java.util.ResourceBundle;
 import javolution.context.ObjectFactory;
 import javolution.text.Text;
 import javolution.util.FastTable;
@@ -41,12 +43,17 @@ import org.jscience.mathematics.vector.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: January 6, 2000
- * @version August 31, 2016
+ * @version January 15, 2024
  */
 public class FTableList extends FastTable<Float64Table> {
 
     private static final long serialVersionUID = 3272329698640710146L;
 
+    /**
+     * The resource bundle for this package.
+     */
+    static final ResourceBundle RESOURCES = Float64Table.RESOURCES;
+    
     /**
      * A list of notes stored with the list of tables.
      */
@@ -60,6 +67,7 @@ public class FTableList extends FastTable<Float64Table> {
      * @return The list containing the specified table.
      */
     public static FTableList valueOf(Float64Table table) {
+        requireNonNull(table, MessageFormat.format(RESOURCES.getString("paramNullErr"), "table"));
         FTableList list = newInstance();
         list.add(table);
         return list;
@@ -73,6 +81,7 @@ public class FTableList extends FastTable<Float64Table> {
      * @return The list containing the specified tables.
      */
     public static FTableList valueOf(List<Float64Table> tables) {
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         FTableList list = newInstance();
         list.addAll(tables);
         return list;
@@ -86,6 +95,7 @@ public class FTableList extends FastTable<Float64Table> {
      * @return The list containing the specified tables.
      */
     public static FTableList valueOf(Float64Table... tables) {
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         FTableList list = newInstance();
         list.addAll(Arrays.asList(tables));
         return list;
@@ -168,6 +178,7 @@ public class FTableList extends FastTable<Float64Table> {
      * @param noteList The list of new notes to add to this list of tables.
      */
     public void addAllNotes(List<? extends CharSequence> noteList) {
+        requireNonNull(noteList, MessageFormat.format(RESOURCES.getString("paramNullErr"), "noteList"));
         for (CharSequence note : noteList)
             addNote(note);
     }
@@ -193,7 +204,7 @@ public class FTableList extends FastTable<Float64Table> {
      */
     public List<Text> getAllNotes() {
         if (isNull(_notes))
-            return null;
+            _notes = FastTable.newInstance();
         return _notes.unmodifiable();
     }
 

@@ -1,7 +1,7 @@
 /*
  *   FDAReader   -- A class that can read and write FDA formatted multi-table files.
  *
- *   Copyright (C) 2000-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2000-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -26,6 +26,7 @@ import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import jahuwaldt.js.util.TextTokenizer;
 import java.io.*;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Date;
 import java.util.List;
@@ -49,7 +50,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version August 30, 2016
+ * @version January 15, 2024
  */
 public class FDAReader implements FTableReader {
 
@@ -105,7 +106,7 @@ public class FDAReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-        requireNonNull(name);
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
         
         int response = NO;
         String ext = FileUtils.getExtension(name);
@@ -177,7 +178,7 @@ public class FDAReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
         
         //  FDHS ASCII files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -222,7 +223,9 @@ public class FDAReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
+        
         if (tables.isEmpty())
             return;
 
@@ -474,7 +477,6 @@ public class FDAReader implements FTableReader {
 
         Text aLine = readLineNoComments(reader);
         TextTokenizer tokenizer = TextTokenizer.valueOf(aLine);
-        Text token = null;
 
         // Loop over all the breakpoints in the last independent (the array) and read in the array.
         for (int j = 0; j < length; ++j) {
@@ -485,7 +487,7 @@ public class FDAReader implements FTableReader {
                     aLine = readLineNoComments(reader);
                     tokenizer.setText(aLine);
                 }
-                token = tokenizer.nextToken();
+                Text token = tokenizer.nextToken();
                 double value = TypeFormat.parseDouble(token);
                 indep.set(indep.size() - 1, Integer64.valueOf(j));          //  indep[indep.length - 1] = j;
                 depData.set(indep, value);

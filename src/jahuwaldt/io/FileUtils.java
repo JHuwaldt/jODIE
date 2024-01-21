@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version May 17, 2017
+ * @version July 7, 2018
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -326,6 +326,22 @@ public final class FileUtils {
         }
 
         return output;
+    }
+
+    /**
+     * Write out a list of String objects which represent a line to the specified output
+     * stream. A line ending character is appended to each line.
+     *
+     * @param outFile The path to the output file to be written to. May not be null.
+     * @param lines   The list of String objects to be written out. May not be null.
+     * @throws IOException if there is any problem writing to the output file.
+     */
+    public static void writelines(String outFile, List<String> lines) throws IOException {
+        requireNonNull(outFile, "outFile == null");
+        requireNonNull(lines, "lines ==  null");
+
+        File file = new File(outFile);
+        writelines(file, lines);
     }
 
     /**

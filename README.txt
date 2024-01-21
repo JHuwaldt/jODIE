@@ -1,19 +1,25 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.6
-Date:  October 9, 2020
+Version:  1.0.7
+Date:  January 19, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
 jODIE is a Java wrapper program for the OTIS utility "ODIE".  jODIE can read n-dimensional functional tables from various file formats and convert between them and the native OTIS table format. In addition, jODIE allows you to preview how OTIS will interpret a particular table with various interpolation options by plotting the table data overlaid with how OTIS will interpolate the table.
 
-jODIE works by calling the native FORTRAN program "odie" in the background hiding it's complexities from the user.  The source code for a modified version of the ODIE executive program is supplied with jODIE but it requires the full OTIS 4 package in order to compile and run it.  You must replace the standard ODIE that comes with OTIS with this modification and recompile the OTIS package in order to use jODIE. If you do not have OTIS, this program will not be useful!
+jODIE works by calling the native FORTRAN program "odie" in the background hiding its complexities from the user.  The source code for a modified version of the ODIE executive program is supplied with jODIE but it requires the full OTIS 4 package in order to compile and run it.  You must replace the standard ODIE that comes with OTIS with this modification and recompile the OTIS package in order to use jODIE. If you do not have OTIS, this program will not be useful!
 
-OTIS stands for "Optimal Trajectories by Implicit Simulation" and is a trajectory analysis and optimization simulation program developed by NASA and Boeing and is used primarily for aerospace applications in the United States.  OTIS and ODIE are products of the United States government and are in the public domain.  OTIS itself is restricted by US Export Regulations (ITAR in particular) and so can not be distributed by me.  However, the ODIE utility and any tools that work with it are not export restricted.  You can find out more about OTIS here:
-http://otis.grc.nasa.gov
+OTIS stands for "Optimal Trajectories by Implicit Simulation" and is a trajectory analysis and optimization simulation program developed by NASA and Boeing and is used primarily for aerospace applications in the United States.  OTIS and ODIE are products of the United States government and are in the public domain.  OTIS itself is restricted by US Export Regulations (ITAR in particular) and so cannot be distributed by me.  However, the ODIE utility and any tools that work with it are not export restricted.  You can find out more about OTIS here:
+https://software.nasa.gov/software/LEW-20403-1
 
 
 Revision History:
+Version: 1.0.7 19-JAN-2024
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+* Created a new application icon.
+
 Version: 1.0.6 09-OCT-2020
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 
@@ -44,7 +50,7 @@ Version 1.0.0	27-NOV-2013
 
 Legal notice:
 jODIE -- The OTIS ODIE utility wrapper program.
-Copyright (C) 2013-2020, Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2024, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -58,7 +64,7 @@ Some of the code for this program is protected by the GNU Lesser General Public 
 Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html).  You can find a copy of this license included with the program and with the source code.
 
 The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
+http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 Feel free to contact me if you have any problems or questions about this program.
 

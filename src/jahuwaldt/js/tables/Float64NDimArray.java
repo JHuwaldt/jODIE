@@ -1,7 +1,7 @@
 /*
  * Float64NDimArray -- An array of Float64 values with an arbitrary number of dimension.
  *
- * Copyright (C) 1999-2016, by Joseph A. Huwaldt.
+ * Copyright (C) 1999-2024, by Joseph A. Huwaldt.
  * All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
@@ -21,6 +21,7 @@
  */
 package jahuwaldt.js.tables;
 
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +40,7 @@ import javolution.xml.XMLSerializable;
 import javolution.xml.stream.XMLStreamException;
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.number.Integer64;
-import org.jscience.mathematics.vector.*;
+import org.jscience.mathematics.vector.Float64Vector;
 
 /**
  * An array of <code>Float64</code> values that can have an arbitrary number of
@@ -48,7 +49,7 @@ import org.jscience.mathematics.vector.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: July 15, 1999
- * @version August 31, 2016
+ * @version January 15, 2024
  */
 public final class Float64NDimArray implements Realtime, XMLSerializable {
 
@@ -81,7 +82,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray object with all the elements set to zero.
      */
     public static Float64NDimArray newInstance(List<Integer64> dimensionSizes) {
-
+        requireNonNull(dimensionSizes, MessageFormat.format(RESOURCES.getString("paramNullErr"), "dimensionSizes"));
+        
         // Determine how many elements are in this array.
         int numDims = dimensionSizes.size();
         int numElements = 1;
@@ -110,7 +112,9 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray set to the specified 1D array of flattened array data.
      */
     public static Float64NDimArray valueOf(List<Integer64> dimensionSizes, Float64Vector vector) {
-
+        requireNonNull(dimensionSizes, MessageFormat.format(RESOURCES.getString("paramNullErr"), "dimensionSizes"));
+        requireNonNull(vector, MessageFormat.format(RESOURCES.getString("paramNullErr"), "vector"));
+        
         // Determine how many elements are in this array.
         int numDims = dimensionSizes.size();
         int numElements = 1;
@@ -141,7 +145,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray object with the values from the specified vector.
      */
     public static Float64NDimArray valueOf(Float64Vector vector) {
-
+        requireNonNull(vector, MessageFormat.format(RESOURCES.getString("paramNullErr"), "vector"));
+        
         // Determine how many elements are in this array.
         int numElements = vector.getDimension();
 
@@ -165,7 +170,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray with the values from the specified array.
      */
     public static Float64NDimArray valueOf(double... srcArray) {
-
+        requireNonNull(srcArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcArray"));
+        
         // Determine how many elements are in this array.
         int numElements = srcArray.length;
 
@@ -190,7 +196,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray with the values from the specified array.
      */
     public static Float64NDimArray valueOf(List<Float64Vector> srcArray) {
-
+        requireNonNull(srcArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcArray"));
+        
         // Determine how many elements are in this array.
         int length1 = srcArray.size();
         int length2 = srcArray.get(0).getDimension();
@@ -221,7 +228,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray with the values from the specified array.
      */
     public static Float64NDimArray valueOf(double[][] srcArray) {
-
+        requireNonNull(srcArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcArray"));
+        
         // Determine how many elements are in this array.
         int length1 = srcArray.length;
         int length2 = srcArray[0].length;
@@ -253,7 +261,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray object with the values from the specified array.
      */
     public static Float64NDimArray valueOf3D(List<List<Float64Vector>> srcArray) {
-
+        requireNonNull(srcArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcArray"));
+        
         // Determine how many elements are in this array.
         int length1 = srcArray.size();
         int length2 = srcArray.get(0).size();
@@ -288,7 +297,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @return A Float64NDimArray with values from the specified array.
      */
     public static Float64NDimArray valueOf(double[][][] srcArray) {
-
+        requireNonNull(srcArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcArray"));
+        
         // Determine how many elements are in this array.
         int length1 = srcArray.length;
         int length2 = srcArray[0].length;
@@ -325,7 +335,10 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * dimensions.
      */
     public void set(List<Integer64> position, Float64 value) {
-        int pos = getOffset(requireNonNull(position));
+        requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position"));
+        requireNonNull(value, MessageFormat.format(RESOURCES.getString("paramNullErr"), "value"));
+        
+        int pos = getOffset(position);
         _data[pos] = value.doubleValue();
     }
 
@@ -340,7 +353,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * dimensions.
      */
     public void set(List<Integer64> position, double value) {
-        int pos = getOffset(requireNonNull(position));
+        int pos = getOffset(requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position")));
         _data[pos] = value;
     }
 
@@ -354,6 +367,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @throws ArrayIndexOutOfBoundsException if this array is not 1-dimensional.
      */
     public void set(int position, Float64 value) {
+        requireNonNull(value, MessageFormat.format(RESOURCES.getString("paramNullErr"), "value"));
+        
         if (_sizes.size() != 1)
             throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64WrongDimensionsErr"));
         if (position >= _numElements)
@@ -392,7 +407,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * dimensions.
      */
     public Float64 get(List<Integer64> position) {
-        int pos = getOffset(requireNonNull(position));
+        int pos = getOffset(requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position")));
         return Float64.valueOf(_data[pos]);
     }
 
@@ -409,7 +424,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * dimensions.
      */
     public double getValue(List<Integer64> position) {
-        int pos = getOffset(requireNonNull(position));
+        int pos = getOffset(requireNonNull(position, MessageFormat.format(RESOURCES.getString("paramNullErr"), "position")));
         return _data[pos];
     }
 
@@ -476,6 +491,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @param value Value to place in every element of the array.
      */
     public void setAll(Float64 value) {
+        requireNonNull(value, MessageFormat.format(RESOURCES.getString("paramNullErr"), "value"));
         double dvalue = value.doubleValue();
         Arrays.fill(_data, dvalue);
     }
@@ -531,8 +547,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      */
     public static void arraycopy(double[] srcArray, int srcPos,
             Float64NDimArray dstArray, List<Integer64> dstPos, int length) {
-        requireNonNull(srcArray);
-        int dPos = dstArray.getOffset(requireNonNull(dstPos));
+        requireNonNull(srcArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcArray"));
+        int dPos = dstArray.getOffset(requireNonNull(dstPos, MessageFormat.format(RESOURCES.getString("paramNullErr"), "dstPos")));
         int nDim = dstArray._sizes.size() - 1;
 
         if (dstPos.get(nDim).intValue() + length > dstArray._sizes.get(nDim).intValue())
@@ -554,8 +570,8 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      */
     public static void arraycopy(Float64NDimArray srcArray, List<Integer64> srcPos,
             double[] dstArray, int dstPos, int length) {
-        requireNonNull(dstArray);
-        int sPos = srcArray.getOffset(requireNonNull(srcPos));
+        requireNonNull(dstArray, MessageFormat.format(RESOURCES.getString("paramNullErr"), "dstArray"));
+        int sPos = srcArray.getOffset(requireNonNull(srcPos, MessageFormat.format(RESOURCES.getString("paramNullErr"), "srcPos")));
         int nDim = srcArray._sizes.size() - 1;
 
         if (srcPos.get(nDim).intValue() + length > srcArray._sizes.get(nDim).intValue())
@@ -671,7 +687,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
      * @param instance The instance to be recycled.
      */
     public static void recycle(Float64NDimArray instance) {
-        FACTORY.recycle(requireNonNull(instance));
+        FACTORY.recycle(requireNonNull(instance, MessageFormat.format(RESOURCES.getString("paramNullErr"), "instance")));
     }
 
     /**

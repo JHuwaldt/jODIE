@@ -1,21 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="jODIE" default="install" basedir=".">
-    <property name="dispName" value="jODIE"/> <!-- Application nisplay name-->
-    <property name="version" value="1.0.6"/> <!-- MacOS X version string -->
+    <property name="dispName" value="jODIE"/> <!-- Application display name-->
+    <property name="version" value="1.0.7"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
     <property name="lib" location="lib"/> <!-- local libraries linked against -->
-    <property name="dist" location="dist"/> <!-- build product location -->
-    <property name="resources" location="Resources"/> <!-- location of general java resources -->
-    <property name="resources_macosx" location="resources_macosx"/> <!-- location of Mac OS X specific resources -->
-    <property name="compile.debug" value="true"/>
-    <property name="application.resources" location="${dist}/${ant.project.name}.app/Contents/Resources"/>
-    <property name="launch4j.dir" location="../MyJavalib/launch4j" />
-
-    <!-- lib directory should contain any pre-built jar files needed to build the project
-         AppleJavaExtensions.jar is included to allow the built jars to run cross-platform if you depend on Apple eAWT or eIO classes.
-         See http://developer.apple.com/samplecode/AppleJavaExtensions/index.html for more information -->
+    <property name="dist" value="dist"/> <!-- build product location -->
+    <property name="resources" location="resources"/> <!-- location of general java resources -->
+    <property name="resources_macosx" location="resources_macosx"/> <!-- location of MacOS specific resources -->
+    <property name="compile.debug" value="false"/>
+    <property name="application.resources" value="${dist}/${dispName}.app/Contents/Resources"/>
+    <property name="application.jre" value="${dispName}.app/Contents/jre"/>
+    <property name="jarbundler.jar" value="jarbundler/jarbundler-3.4.0-SNAPSHOT.jar"/>
+    <property name="jre_name" value="universal-11.jre"/>
+    <property name="jre_src" location="../MyJavaLib/universal_jre-main"/>
+    <tstamp>
+        <format property="this_year" pattern="yyyy"/>
+    </tstamp>
+    <property name="copyright" value="Copyright &#xa9; 2000-${this_year} Joseph A. Huwaldt"/>
+    
+    <!-- lib directory should contain any pre-built jar files needed to build the project -->
     <fileset id="lib.jars" dir="${lib}">
         <include name="**/*.jar"/>
     </fileset>
@@ -33,7 +38,7 @@
     <target name="compile" depends="init" description="Compile code">
         <mkdir dir="${bin}"/>
         <javac deprecation="on" srcdir="${src}" destdir="${bin}" encoding="UTF-8"
-               source="1.8" target="1.8"
+               source="11" target="11"
                includeAntRuntime="no"
                classpathref="lib.path" debug="${compile.debug}">
         </javac>
@@ -43,12 +48,8 @@
         <mkdir dir="${jars}"/>
         <jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest">
             <!-- Inject resources -->
-            <fileset dir="${resources}/"
-                excludes="${resources}/Manifest"
-            />
-            <fileset dir="${src}/"
-                excludes="*/.java"
-            />
+            <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
+            <fileset dir="${src}/" excludes="*/.java"/>
             <!-- Merge library jars into final jar file -->
             <zipgroupfileset refid="lib.jars"/>
         </jar>
@@ -59,51 +60,78 @@
         </java>
     </target>
     
-    <target name="package" depends="jar" description="Make a double-clickable Mac OS X application">
-        <mkdir dir="${dist}"/>
+    <target name="macosbundle" depends="jar" description="Make a double-clickable MacOS application">
+        <mkdir dir="${basedir}/${dist}"/>
         
-        <!-- Import the AppBundlerTask from the specified directory -->
-        <taskdef name="bundleapp"
-             classname="com.oracle.appbundler.AppBundlerTask"   
-             classpath="appbundler/appbundler-1.0.jar" />
+        <!-- Import the JarBundlerTask from the specified directory -->
+        <echo message="dir = ${basedir}/${dist}, jar = ${jars}/${ant.project.name}.jar"/>
+        <taskdef name="jarbundler"
+             classname="com.ultramixer.jarbundler.JarBundler"   
+             classpath="${jarbundler.jar}"/>
 
-        <!-- Create the MacOS Application Bundle -->
-        <bundleapp outputdirectory="dist"
-            name="${ant.project.name}"
-            displayname="${dispName}"
-            identifier="jahuwaldt.${ant.project.name}"
-            shortversion="${version}"
-            icon="${resources_macosx}/${ant.project.name}.icns"
-            copyright="Copyright © 2013-2020, Joseph A. Huwaldt"
-            mainclassname="${ant.project.name}">
+            <!-- Create the MacOS Application Bundle -->
+            <jarbundler dir="${basedir}/${dist}" verbose="true" showPlist="false"
+                name="${dispName}"
+                copyright="${copyright}"
+                shortname="${dispName}"
+                signature="${dispName}"
+                usejavaxkey="true"
+                stubfile="${resources_macosx}/universalJavaApplicationStub"
+                mainclass="${ant.project.name}"
+                jar="${jars}/${ant.project.name}.jar"
+                icon="${resources_macosx}/${ant.project.name}.icns"
+                jvmversion="11+"
+                version="${version}"
+                bundleid="jahuwaldt.${ant.project.name}"
+                highResolutionCapable="true"
+                allowMixedLocalizations="true"
+            >
             
-            <!-- The bundleapp task doesn't support classpathref so all 
-                the run classpath entries must be stated here too.
-            -->
-            <classpath file="${jars}/${ant.project.name}.jar" />
+            <!-- MacOS specific options, optional -->
+            <javaproperty name="apple.laf.useScreenMenuBar" value="true"/>
+            <javaproperty name="apple.awt.application.name" value="${dispName}"/>
             
-            <!-- OSX specific options, optional -->
-            <option value="-Dapple.laf.useScreenMenuBar=true"/>
-            <option value="-Dcom.apple.macos.use-file-dialog-packages=true"/>
-            <option value="-Dapple.awt.application.name=${dispName}"/>
-            <option value="-Dmrj.version=1060.1.7.0_43-447"/>
-            
-            <!-- Other Options -->
-            <option value="-Xmx128m"/>
-            
-        </bundleapp>
+           <!-- Include reference to the JRE -->
+            <lsenvironment name="JAVA_HOME"
+                           value="Contents/jre/${jre_name}/Contents/Home"/>
+        
+            <!-- Associate document types with this application -->
+            <!-- can add: iconFile="icons/Hello Document.icns" -->
+            <documenttype name="Structured CSV table file"
+                          extensions="csv"
+                          role="Viewer"/>
+                          
+            <documenttype name="OTIS table file"
+                          extensions="itd"
+                          role="Viewer"/>
+                                                    
+            <documenttype name="POST table file"
+                          extensions="dat"
+                          role="Viewer"/>
+                          
+            <documenttype name="Functional table file"
+                          extensions="fda sav"
+                          role="Viewer"/>
+                   
+        </jarbundler>
         
         <!-- copy any localizations -->
-        <copy todir="${application.resources}">
+        <copy todir="${basedir}/${application.resources}">
             <fileset dir="${resources_macosx}/localizations"/>   
         </copy>
+        
+        <!-- Copy in a JRE -->
+        <mkdir dir="${basedir}/${dist}/${application.jre}/${jre_name}"/>
+        <exec executable="cp">
+            <arg line="-R ${jre_src}/${jre_name} &quot;${basedir}/${dist}/${application.jre}&quot;"/>
+        </exec>
         
     </target>
 
     <!-- Install target, for building the actual product -->
-    <target name="install" description="Create application" depends="package">
+    <target name="install" description="Create application" depends="macosbundle">
         <!-- Copy jar file to the application directory -->
-        <copy toDir="${dist}">
+        <copy toDir="${basedir}/${dist}">
             <fileset dir="${jars}">
                 <include name="*.jar"/>
             </fileset>          
@@ -112,14 +140,17 @@
 
     <target name="run" depends="install" description="Run the double-clickable application">
         <!-- Use the exec task to open the application -->
-        <exec dir="${dist}" executable="/usr/bin/open" os="Mac OS X">
-            <arg line="${ant.project.name}.app"/>
+        <exec dir="${basedir}/${dist}" executable="/usr/bin/open" os="Mac OS X">
+            <arg line="&quot;${dispName}.app&quot;"/>
         </exec>
     </target>
     
     <target name="clean" description="Remove build and dist directories">
         <delete dir="${bin}"/>
         <delete dir="${jars}"/>
-        <delete dir="${dist}"/>
+        <delete dir="${basedir}/${dist}/${dispName}.app"/>
+        <delete includeemptydirs="true">
+            <fileset dir="${basedir}/${dist}" includes="*.jar" />
+        </delete>
     </target>
 </project>
