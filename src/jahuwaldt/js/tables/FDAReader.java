@@ -50,7 +50,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version January 15, 2024
+ * @version January 21, 2024
  */
 public class FDAReader implements FTableReader {
 
@@ -720,8 +720,13 @@ public class FDAReader implements FTableReader {
     private static Text formatNumber(int size, double number) throws IOException {
 
         TextBuilder buffer = TextBuilder.newInstance();
-        TypeFormat.format(number, size, false, false, buffer);
+        TypeFormat.format(number, 8, false, false, buffer);
         int length = buffer.length();
+        if (length > size) {
+            buffer.clear();
+            TypeFormat.format(number, 7, true, false, buffer);
+            length = buffer.length();
+        }
         while (length < size) {
             buffer.insert(0, SPACE);
             ++length;
