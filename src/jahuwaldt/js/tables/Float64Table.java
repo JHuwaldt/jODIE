@@ -21,6 +21,7 @@
  */
 package jahuwaldt.js.tables;
 
+import jahuwaldt.tools.math.MathTools;
 import java.text.MessageFormat;
 import static java.util.Objects.isNull;
 import static java.util.Objects.requireNonNull;
@@ -48,7 +49,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: July 17, 1999
- * @version January 15, 2024
+ * @version January 21, 2024
  */
 public final class Float64Table implements Realtime, XMLSerializable {
 
@@ -888,11 +889,17 @@ public final class Float64Table implements Realtime, XMLSerializable {
         for (int i = 0; i < numDims; ++i) {
             Float64Vector bpVector = _breakpoints.get(i);
             int idx = findHi(independents.get(i).doubleValue(), bpVector);
-            _indValues[HI_VALUE][i] = bpVector.getValue(idx);
+            double value = bpVector.getValue(idx);
+            _indValues[HI_VALUE][i] = value;
             _indPos[HI_VALUE][i] = idx;
             --idx;
-            _indValues[LO_VALUE][i] = bpVector.getValue(idx);
-            _indPos[LO_VALUE][i] = idx;
+            if (idx < 0) {
+                _indValues[LO_VALUE][i] = value;
+                _indPos[LO_VALUE][i] = 0;
+            } else {
+                _indValues[LO_VALUE][i] = bpVector.getValue(idx);
+                _indPos[LO_VALUE][i] = idx;
+            }
         }
 
         // Recursively interpolate the functional value.
@@ -959,6 +966,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
         double indepValue = independent.doubleValue();
         int indPosHI = findHi(indepValue, breakpoints);
         int indPosLO = indPosHI - 1;
+        if (indPosLO < 0)
+            indPosLO = 0;
 
         // Extract the independent values from the breakpoint array.
         double indValHI = breakpoints.getValue(indPosHI);
@@ -1000,6 +1009,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
         Float64Vector breakpoints = _breakpoints.get(0);
         int indPosHI = findHi(independent, breakpoints);
         int indPosLO = indPosHI - 1;
+        if (indPosLO < 0)
+            indPosLO = 0;
 
         // Extract the independent values from the breakpoint array.
         double indValHI = breakpoints.getValue(indPosHI);
@@ -1288,11 +1299,14 @@ public final class Float64Table implements Realtime, XMLSerializable {
      *
      * @param value  The value to find the next greater breakpoint than.
      * @param vector The vector of breakpoints to be searched.
-     * @return Returns index of the next breakpoint greater than the value passed in.
+     * @return Returns index of the next breakpoint greater than the value passed in unless
+     * there is only a single breakpoint in which case 0 is returned.
      */
     private static int findHi(double value, Float64Vector vector) {
 
         int length = vector.getDimension() - 1;
+        if (length == 0)
+            return 0;
         int i;
         for (i = 1; i < length; ++i) {
             if (vector.getValue(i) > value)
@@ -1322,7 +1336,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
             int ndim = dim;
             ++dim;
 
-            if (_indep.get(ndim).doubleValue() == _indValues[LO_VALUE][ndim]) {
+            if (MathTools.isApproxEqual(_indep.get(ndim).doubleValue(), _indValues[LO_VALUE][ndim])) {
                 //  Independent variable is exactly the same as low breakpoint value at this dimension.
                 //  So, return breakpoint value only (don't need to interpolate in this dimension).
                 _idxStack.set(ndim, LO);
