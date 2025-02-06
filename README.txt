@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.7
-Date:  January 19, 2024
+Version:  1.0.7b
+Date:  February 5, 2025
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,8 +14,12 @@ https://software.nasa.gov/software/LEW-20403-1
 
 
 Revision History:
+Version: 1.0.7b 05-FEB-2025
+* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
+
 Version: 1.0.7 19-JAN-2024
-* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now 
+standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
 * The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
 * Created a new application icon.
@@ -50,7 +54,7 @@ Version 1.0.0	27-NOV-2013
 
 Legal notice:
 jODIE -- The OTIS ODIE utility wrapper program.
-Copyright (C) 2013-2024, Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2025, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
