@@ -1,7 +1,7 @@
 /*
 *   TextTokenizer -- A javolution.text.Text compatible replacement for java.util.StringTokenizer
 *
-*   Copyright (C) 2009-2012 by Joseph A. Huwaldt.
+*   Copyright (C) 2009-2025 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -19,7 +19,7 @@
 *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 *   Or visit:  http://www.gnu.org/licenses/lgpl.html
 *
-**/
+*/
 package jahuwaldt.js.util;
 
 import java.util.NoSuchElementException;
@@ -56,11 +56,11 @@ import javolution.text.Text;
  *     character, or a maximal sequence of consecutive characters that are 
  *     not delimiters.
  * </ul><p>
- * A <tt>TextTokenizer</tt> object internally maintains a current 
+ * A TextTokenizer object internally maintains a current 
  * position within the text to be tokenized. Some operations advance this 
  * current position past the characters processed.<p>
  * A token is returned by taking a subtext of the text that was used to 
- * create the <tt>TextTokenizer</tt> object.
+ * create the TextTokenizer object.
  * <p>
  * The following is one example of the use of the tokenizer. The code:
  * <blockquote><pre>
@@ -79,14 +79,14 @@ import javolution.text.Text;
  * </pre></blockquote>
  *
  * <p>
- * <tt>TextTokenizer</tt> is heavily based on <code>java.util.StringTokenizer</code>.
+ * TextTokenizer is heavily based on <code>java.util.StringTokenizer</code>.
  * However, there are some improvements and additional methods and capabilities.
- * <p>
+ * </p>
  *
  *  <p>  Modified by:  Joseph A. Huwaldt   </p>
  *
  *  @author  Joseph A. Huwaldt   Date: March 12, 2009
- *  @version October 7, 2012
+ *  @version February 23, 2025
  */
 public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, Iterable<Text>, Realtime, Reusable {
 	private static final Text DEFAULT_DELIMS = Text.intern(" \t\n\r\f");
@@ -121,6 +121,9 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * Return a text tokenizer with an initially empty string of text and with
 	 * no delimiters. Use {@link #setText} and {@link #setDelimiters} to make
 	 * this instance useful.
+	 *
+	 * @return A text tokenizer with an initially empty string of text and with
+	 * no delimiters.
 	 */
 	@SuppressWarnings("unchecked")
 	public static TextTokenizer newInstance() {
@@ -141,7 +144,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 
 	/**
 	*  Resets the internal state of this object to its default values.
-	**/
+	*/
     @Override
 	public void reset() {
 		_text = Text.EMPTY;
@@ -168,15 +171,16 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * <code>false</code>, the delimiter characters are skipped and only 
      * serve as separators between tokens. 
      * <p>
-     * Note that if <tt>delim</tt> is <tt>null</tt>, this constructor does
+     * Note that if delim is null, this constructor does
      * not throw an exception. However, trying to invoke other methods on the
-     * resulting <tt>TextTokenizer</tt> may result in a 
-     * <tt>NullPointerException</tt>.
+     * resulting TextTokenizer may result in a 
+     * NullPointerException.
      *
      * @param   text           the text to be parsed.
      * @param   delim          the delimiters.
      * @param   returnDelims   flag indicating whether to return the delimiters
      *                         as tokens.
+     * @return A text tokenizer for the specified character sequence.
      */
     public static TextTokenizer valueOf(CharSequence text, CharSequence delim, boolean returnDelims) {
 		TextTokenizer o = TextTokenizer.newInstance();
@@ -202,6 +206,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      *
      * @param   text    the text to be parsed.
      * @param   delim   the delimiters.
+     * @return A text tokenizer for the specified character sequence.
      */
     public static TextTokenizer valueOf(CharSequence text, CharSequence delim) {
 		return TextTokenizer.valueOf(text, delim, false);
@@ -216,6 +221,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * not be treated as tokens.
      *
      * @param   text  the text to be parsed.
+     * @return A text tokenizer for the specified character sequence.
      */
     public static TextTokenizer valueOf(CharSequence text) {
 		return TextTokenizer.valueOf(text, DEFAULT_DELIMS, false);
@@ -223,9 +229,9 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 
 
 	/**
-	 * Set the text to be tokenized in this <tt>TextTokenizer</tt>.
+	 * Set the text to be tokenized in this TextTokenizer.
 	 * <p>
-	 * This is useful when for <tt>TextTokenizer</tt> re-use so that new string tokenizers do not
+	 * This is useful when for TextTokenizer re-use so that new string tokenizers do not
 	 * have to be created for each string you want to tokenizer.
 	 * <p>
 	 * The text will be tokenized from the beginning of the text.
@@ -240,7 +246,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	}
 	
 	/**
-	 * Set the delimiters for this <tt>TextTokenizer</tt>.
+	 * Set the delimiters for this TextTokenizer.
 	 * The position must be initialized before this method is used
 	 * (setText does this and it is called from the constructor).
 	 *
@@ -259,8 +265,9 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	*  Set the character to use as the "quote" character.  All text between quote
 	*  characters is considered a single token.  The default quote character is <code>'"'</code>.
 	*
-	*  @see #setHonorQuotes
-	**/
+	* @param quote The character to use as the "quote" character.
+	* @see #setHonorQuotes
+	*/
 	public void setQuoteChar(char quote) {
 		_quoteChar = quote;
 	}
@@ -271,15 +278,18 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	*  text between the specified quote characters as a single token.  Honoring of
 	*  quotes defaults to false.
 	*
-	*  @see #setQuoteChar
-	**/
+	* @param honorQuotes Treat quoted text as a single token if <code>true</code>.
+	* @see #setQuoteChar
+	*/
 	public void setHonorQuotes(boolean honorQuotes) {
 		_honorQuotes = honorQuotes;
 	}
 	
 	/**
 	*  Returns <code>true</code> if this tokenizer honors quoted text (counts it as a single token).
-	**/
+	*
+	* @return <code>true</code> if this tokenizer honors quoted text.
+	*/
 	public boolean getHonorQuotes() {
 		return _honorQuotes;
 	}
@@ -369,8 +379,8 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 
     /**
      * Tests if there are more tokens available from this tokenizer's text. 
-     * If this method returns <tt>true</tt>, then a subsequent call to 
-     * <tt>nextToken</tt> with no argument will successfully return a token.
+     * If this method returns true, then a subsequent call to 
+     * nextToken with no argument will successfully return a token.
      *
      * @return  <code>true</code> if and only if there is at least one token 
      *          in the text after the current position; <code>false</code> 
@@ -418,8 +428,8 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
     /**
      * Returns the next token in this text tokenizer's text. First, 
      * the set of characters considered to be delimiters by this 
-     * <tt>TextTokenizer</tt> object is changed to be the characters in 
-     * the string <tt>delim</tt>. Then the next token in the text
+     * TextTokenizer object is changed to be the characters in 
+     * the string delim. Then the next token in the text
      * after the current position is returned. The current position is 
      * advanced beyond the recognized token.  The new delimiter set 
      * remains the default after this call. 
@@ -468,7 +478,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	
 	/**
 	*  Returns an iterator over the tokens returned by this tokenizer.
-	**/
+	*/
     @Override
 	public Iterator<Text> iterator() {
 		return this;
@@ -589,7 +599,9 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	/**
 	* Recycles a <code>TextTokenizer</code> instance immediately
 	* (on the stack when executing in a <code>StackContext</code>).
-	**/
+	*
+	* @param instance the instance of this class to recycle.
+	*/
 	public static void recycle(TextTokenizer instance) {
 		FACTORY.recycle(instance);
 	}
@@ -616,7 +628,9 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 
 	/**
 	*  Testing code for this class.
-	**/
+	*
+	* @param args the command-line arguments
+	*/
 	public static void main (String args[]) {
 		System.out.println("Testing TextTokenizer:");
 		

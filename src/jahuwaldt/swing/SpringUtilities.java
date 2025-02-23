@@ -45,6 +45,8 @@ public class SpringUtilities {
     /**
      * A debugging utility that prints to stdout the component's
      * minimum, preferred, and maximum sizes.
+     *
+     * @param c The component to be queried for its dimensions.
      */
     public static void printSizes(Component c) {
         System.out.println("minimumSize = " + c.getMinimumSize());
@@ -59,6 +61,7 @@ public class SpringUtilities {
      * preferred width and height of the components.
      * The parent is made just big enough to fit them all.
      *
+     * @param parent The parent container to be sized to fit the components.
      * @param rows number of rows
      * @param cols number of columns
      * @param initialX x location to start the grid at
@@ -162,6 +165,7 @@ public class SpringUtilities {
      * height is similarly determined for each row.
      * The parent is made just big enough to fit them all.
      *
+     * @param parent The parent container to be sized to fit the components.
      * @param rows number of rows
      * @param cols number of columns
      * @param initialX x location to start the grid at

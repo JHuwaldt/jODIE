@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version July 7, 2018
+ * @version February 23, 2025
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -34,7 +34,7 @@ public final class FileUtils {
     /**
      * A list of characters that are illegal on some of the file systems supported by this
      * program. The characters in this list include:
-     * \n,\r,\t,\0,\f,',?,*,<,>,|,",:,~,@,!,#,[,],=,+,;, and ','.
+     * \n,\r,\t,\0,\f,',?,*,&lt;,&gt;,|,",:,~,@,!,#,[,],=,+,;, and ','.
      */
     private static final char[] ILLEGAL_CHARACTERS
             = {'\n', '\r', '\t', '\0', '\f', '`', '?', '*', '<', '>', '|', '\"', ':', '~', '@', '!', '#',
@@ -137,6 +137,38 @@ public final class FileUtils {
         return "";
     }
 
+    /**
+     * Sets the Java "user.dir" environment variable to the absolute path of the
+     * specified directory name. If the specified directory doesn't exist, this
+     * function tries to create it before setting the environment variable to it.
+     *
+     * @param directory_name The directory name to set the "user.dir" to.
+     * @return Returns true if the directory was set and false if it was not.
+     * @see getCurrentDirectory
+     */
+    public static boolean setCurrentDirectory(String directory_name) {
+        boolean result = false;  // Boolean indicating whether directory was set
+ 
+        File directory = new File(directory_name).getAbsoluteFile();
+        if (directory.exists() || directory.mkdirs()) {
+            result = (System.setProperty("user.dir", directory.getAbsolutePath()) != null);
+        }
+ 
+        return result;
+    }
+ 
+    /**
+     * Return the current working directory as defined by the "user.dir" environment
+     * variable as a File object.
+     *
+     * @return A File object representing the "user.dir" directory.
+     * @see setCurrentDirectory
+     */
+    public static File getCurrentDirectory() {
+        String path = System.getProperty("user.dir");
+        return new File(path).getAbsoluteFile();
+    }
+    
     /**
      * Copy a file from the source to the destination locations.
      *
@@ -667,7 +699,7 @@ public final class FileUtils {
     }
 
     /**
-     * GZIP compress the src file writing to the destination file. The source &
+     * GZIP compress the src file writing to the destination file. The source &amp;
      * destination files may be identical.
      *
      * @param src The source file to be compressed. May not be null.
@@ -745,7 +777,7 @@ public final class FileUtils {
 
     /**
      * Un-GZIP the compressed src file writing the uncompressed data to the destination
-     * file. The source & destination files may be identical.
+     * file. The source &amp; destination files may be identical.
      *
      * @param src The GZIP compressed source file to be de-compressed. May not be null.
      * @param dst The destination file to uncompress the source file to. This may be

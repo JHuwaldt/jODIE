@@ -34,7 +34,7 @@ import java.util.StringTokenizer;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: June 18, 2004
- * @version September 16, 2016
+ * @version February 23, 2025
  */
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
     //  This class now requires Java 1.7 or later!
@@ -222,7 +222,6 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * <p>
      * For example: the following code will create a filter that filters out all files
      * except those that end in ".jpg" and ".tif":
-     * </p>
      * <pre>
      * ExtFilenameFilter filter = new ExtFilenameFilter(); filter.addExtension("jpg");
      * filter.addExtension("tif");
@@ -255,7 +254,6 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * <p>
      * For example: the following code will create a filter that filters out all files
      * except those that end in ".jpg" and ".tif" or have the name "foo.bar":
-     * </p>
      * <pre>
      * ExtFilenameFilter filter = new ExtFilenameFilter();
      * filter.addExtension("jpg");
@@ -278,7 +276,6 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      * <p>
      * For example, the following will create a filter that filters out all files except
      * those that end in ".jpg" and ".png":
-     * </p>
      * <pre>
      *    ExtFilenameFilter filter = new ExtFilenameFilter();
      *    filter.addExtensions("jpg,png,gif");

@@ -10,7 +10,7 @@
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 *
 *      --- Joseph A. Huwaldt
-**/
+*/
 package jahuwaldt.swing;
 
 
@@ -20,34 +20,39 @@ package jahuwaldt.swing;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: February 18, 2009
-*  @version June 5, 2010
-**/
+*  @version February 22, 2025
+*/
 public interface Preferences {
 
 	/**
 	*  Returns the file path to the parent of the last referenced file.
 	*  Returns null if no last path could be found.
-	**/
+	*
+	*  @return The file path to the parent of the last referenced file.
+	*/
 	public String getLastPath();
 	
 	/**
 	*  Set the last file path referenced by the user.  This is the path
 	*  to the last parent of the last referenced file.
-	**/
+	*
+	* @param path The last file path referenced by the user. 
+	*/
 	public void setLastPath(String path);
 	
 	/**
 	*  Method that displays a dialog that allows the user to change the application preferences.
 	*  This method may do nothing if the application does not support displaying a preference
 	*  dialog.
-	**/
+	*/
 	public void showPreferenceDialog();
 	
 	/**
 	 * Return the preference with the specified key String.
 	 *
 	 *  @param key  The key String identifying the preference to be retrieved.
-	 **/
+	 *  @return The preference with the specified key.
+	 */
 	public String get(String key);
 	
 	/**
@@ -55,7 +60,7 @@ public interface Preferences {
 	 *
 	 *  @param key  The key String identifying the preference to be set.
 	 *  @param value THe String value to store as the preference.
-	 **/
+	 */
 	public void set(String key, String value);
 	
 }

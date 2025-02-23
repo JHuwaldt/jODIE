@@ -42,7 +42,7 @@ import javax.swing.event.HyperlinkListener;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: February 16, 2000
- * @version January 15, 2024
+ * @version February 23, 2025
  */
 public class AppUtilities {
 
@@ -433,18 +433,16 @@ public class AppUtilities {
 
     /**
      * Sets the Swing look and feel to hide that hideous default Java LAF.
-     *
-     * @throws javax.swing.UnsupportedLookAndFeelException
-     * @throws java.lang.IllegalAccessException
-     * @throws java.lang.ClassNotFoundException
-     * @throws java.lang.InstantiationException
      */
-    public static void setSystemLAF() throws UnsupportedLookAndFeelException,
-            IllegalAccessException, ClassNotFoundException, InstantiationException {
+    public static void setSystemLAF() {
 
-        // Set the system look and feel to hide that hideous Java LAF.
-        String laf = UIManager.getSystemLookAndFeelClassName();
-        UIManager.setLookAndFeel(laf);
+        try {
+            // Set the system look and feel to hide that hideous Java LAF.
+            String laf = UIManager.getSystemLookAndFeelClassName();
+            UIManager.setLookAndFeel(laf);
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException ex) {
+            Logger.getLogger(AppUtilities.class.getName()).log(Level.SEVERE, null, ex);
+        }
 
     }
 
@@ -1207,9 +1205,8 @@ public class AppUtilities {
 
         return theFile;
     }
-    
-    
-    /**
+
+   /**
      * Create an standard about handler for use in this application. The supplied 
      * resource bundle must contain the following information for this to work:
      *      aboutTextResName = The resource name of the HTML format file to display in the dialog.
@@ -1222,6 +1219,7 @@ public class AppUtilities {
      *      appModDate = The date the application was last modified.
      *      copyright = The copyright notice text.
      * 
+     * @param resBundle The resources for this program containing the required strings.
      * @param logger    The logger to use to report errors or null for echoing to standard out.
      * @return the about menu for this application.
      */
@@ -1293,7 +1291,7 @@ public class AppUtilities {
 
             //  Create a backup set of credits if we didn't find the text file.
             text = "<html><body><b>Author:</b><br>" + resBundle.getString("appAuthor") + "<br>";
-            text += "<a href=\"mailto:jhuwaldt@mac.com\">" + resBundle.getString("appAuthorEmail") + "</a><br>";
+            text += "<a href=\"mailto:" + resBundle.getString("appAuthorEmail") + "\">" + resBundle.getString("appAuthorEmail") + "</a><br>";
             text += "<P ALIGN=CENTER><BR>" + resBundle.getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
             text += "</body></html>";
         }

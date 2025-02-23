@@ -10,7 +10,7 @@
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 *
 *      --- Joseph A. Huwaldt
-**/
+*/
 package jahuwaldt.swing;
 
 import java.util.ResourceBundle;
@@ -22,26 +22,34 @@ import java.util.ResourceBundle;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: February 18, 2009
-*  @version February 22, 2009
-**/
+*  @version February 22, 2025
+*/
 public interface MainApp {
 
 	/**
 	*  Returns the resource bundle stored with this application.  If no resource
 	*  bundle has been stored, then null is returned.
-	**/
+	*
+	* @return The resource bundle stored with this application.
+	*/
 	public ResourceBundle getResourceBundle();
 	
 	/**
 	*  Return a reference to this program's GUI application or null if we are
 	*  running in batch mode.
-	**/
+	*
+	* @return A reference to this program's GUI application or null if we are
+	*  running in batch mode.
+	*/
 	public MDIApplication getGUIApplication();
 	
 	/**
 	*  Return a reference to the user preferences for this application or null
 	*  if no preferences class has been stored.
-	**/
+	*
+	* @return A reference to the user preferences for this application or null
+	*  if no preferences class has been stored.
+	*/
 	public Preferences getPreferences();
 	
 }

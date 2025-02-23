@@ -30,7 +30,7 @@ import javax.swing.text.PlainDocument;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: February 24, 2000
- * @version August 3, 2018
+ * @version February 23, 2025
  */
 @SuppressWarnings("serial")
 public class FormattedDocument extends PlainDocument {
@@ -69,10 +69,11 @@ public class FormattedDocument extends PlainDocument {
      * changes are taking place, followed by notification to the observers on the thread
      * that grabbed the write lock.
      *
-     * @param offs the starting offset >= 0
+     * @param offs the starting offset &ge; 0
      * @param str  the string to insert; does nothing with null/empty strings
      * @param a    the attributes for the inserted content
-     * @throws javax.swing.text.BadLocationException
+     * @throws javax.swing.text.BadLocationException the given insert position is not 
+     * a valid position within the document.
      */
     @Override
     public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
@@ -109,9 +110,10 @@ public class FormattedDocument extends PlainDocument {
      * held while the actual changes are taking place. Observers are notified of the
      * change on the thread that called this method.
      *
-     * @param offs the starting offset >= 0
-     * @param len  the number of characters to remove >= 0
-     * @throws javax.swing.text.BadLocationException
+     * @param offs the starting offset &ge; 0
+     * @param len  the number of characters to remove &ge; 0
+     * @throws javax.swing.text.BadLocationException the given remove position is
+     * not a valid position within the document
      */
     @Override
     public void remove(int offs, int len) throws BadLocationException {
