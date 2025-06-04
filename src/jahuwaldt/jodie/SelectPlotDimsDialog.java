@@ -1,7 +1,7 @@
 /*
 *  SelectPlotDimsDialog  -- Dialog allowing user to select a subset of a list of plot dimension variables.
 *
-*  Copyright (C) 2008-2024, Joseph A. Huwaldt. All rights reserved.
+*  Copyright (C) 2008-2025, Joseph A. Huwaldt. All rights reserved.
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -26,6 +26,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Frame;
+import java.awt.Font;
 import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,7 @@ import javax.swing.table.TableColumn;
  * <p> Modified by: Joseph A. Huwaldt    </p>
  *
  * @author Joseph A. Huwaldt, Date: February 4, 2008
- * @version January 19, 2024
+ * @version June 3, 2025
  */
 public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListener {
 
@@ -117,6 +118,11 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         Box centerPanel = Box.createHorizontalBox();
         cp.add(centerPanel, BorderLayout.CENTER);
 
+        // Determine the best table row height for the user's environment.
+        Font defaultTableFont = UIManager.getFont("Table.font");
+        final int ROW_PADDING = 5;
+        int rowHeight         = defaultTableFont.getSize() + ROW_PADDING;
+        
         //  Create a list that displays the cases in all the input data sets.
         availTable = new JTable(new AbstractTableModel() {
             @Override
@@ -148,6 +154,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
             public void setValueAt(Object value, int row, int col) {
             }
         });
+        availTable.setRowHeight(rowHeight);
         availTable.setCellSelectionEnabled(false);
         availTable.setColumnSelectionAllowed(false);
         availTable.setRowSelectionAllowed(true);
@@ -213,6 +220,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
             public void setValueAt(Object value, int row, int col) {
             }
         });
+        selectedTable.setRowHeight(rowHeight);
         selectedTable.setCellSelectionEnabled(false);
         selectedTable.setColumnSelectionAllowed(false);
         selectedTable.setRowSelectionAllowed(true);
