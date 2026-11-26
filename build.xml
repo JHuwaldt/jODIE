@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="jODIE" default="install" basedir=".">
     <property name="dispName" value="jODIE"/> <!-- Application display name-->
-    <property name="version" value="1.0.7b"/> <!-- MacOS version string -->
+    <property name="version" value="1.0.7c"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -76,7 +76,7 @@
                 shortname="${dispName}"
                 signature="${dispName}"
                 usejavaxkey="true"
-                stubfile="${resources_macosx}/universalJavaApplicationStub"
+                stubfile="${resources_macosx}/NativeJavaApplicationStub"
                 mainclass="${ant.project.name}"
                 jar="${jars}/${ant.project.name}.jar"
                 icon="${resources_macosx}/${ant.project.name}.icns"

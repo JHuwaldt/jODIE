@@ -1,7 +1,7 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.7b
-Date:  February 5, 2025
+Version:  1.0.7c
+Date:  November 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
 
 
@@ -14,6 +14,9 @@ https://software.nasa.gov/software/LEW-20403-1
 
 
 Revision History:
+Version: 1.0.7c 26-NOV-2026
+* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
+
 Version: 1.0.7b 05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
 
