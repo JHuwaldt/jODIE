@@ -1,8 +1,8 @@
 README for:  jODIE
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.0.7c
-Date:  November 26, 2026
-Web site:  http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
+Version:  1.1.0
+Date:  December 22, 2026
+Web site:  https://github.com/JHuwaldt/jODIE
 
 
 jODIE is a Java wrapper program for the OTIS utility "ODIE".  jODIE can read n-dimensional functional tables from various file formats and convert between them and the native OTIS table format. In addition, jODIE allows you to preview how OTIS will interpret a particular table with various interpolation options by plotting the table data overlaid with how OTIS will interpolate the table.
@@ -14,6 +14,18 @@ https://software.nasa.gov/software/LEW-20403-1
 
 
 Revision History:
+Version: 1.1.0 22-DEC-2026
+* Fixed cases where ODIE was given the wrong numbers, giving wrong or empty plots: breakpoints smaller than 0.0001 or from 1,000,000 up, and computers that use a decimal comma.
+* Fixed problems with tables that share the first 8 characters of their names, or whose names ODIE takes to be commands.
+* Fixed chamfer fits not being sent to ODIE, tables being sent with only 6 digits, and fit types of lower case variable names being ignored.
+* A table with no fit type is now shown, and sent to ODIE, as linear.
+* Failures of ODIE are now reported, and Cancel stops it. ODIE may be in a folder with spaces in its name.
+* An ODIE found on the search path is used without having to be set in the Preferences.
+* Fixed crashes when opening files from the command line, plotting tables with nearly equal breakpoints, and dropping unreadable files onto the window.
+* A failed save no longer damages the existing file, and editing a table cell keeps full precision.
+* Updated the table readers and writers from the author's code library.
+* Now licensed under version 3 of the GNU General Public License.
+
 Version: 1.0.7c 26-NOV-2026
 * Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
 
@@ -57,21 +69,20 @@ Version 1.0.0	27-NOV-2013
 
 Legal notice:
 jODIE -- The OTIS ODIE utility wrapper program.
-Copyright (C) 2013-2025, Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2026, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
-This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
 
-You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.  Or visit the Free Software Foundation's web site:
-    http://www.gnu.org/copyleft/gpl.html
+You should have received a copy of the GNU General Public License along with this program; if not, see https://www.gnu.org/licenses/
 
-Some of the code for this program is protected by the GNU Lesser General Public License.  You can find a copy of this license included with the program and with the source code.
+Some of the code for this program is protected by the GNU Lesser General Public License, version 3 or later.  You can find a copy of this license included with the program and with the source code.
 
-Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html).  You can find a copy of this license included with the program and with the source code.
+Some of the libraries used by this program have other licenses, such as the Apache License.  Copies are in the Licenses folder.
 
-The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/jODIE/jODIE.html
+The source code for this program is available here:
+https://github.com/JHuwaldt/jODIE
 
 Feel free to contact me if you have any problems or questions about this program.
 

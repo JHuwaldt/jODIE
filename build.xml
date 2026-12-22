@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="jODIE" default="install" basedir=".">
     <property name="dispName" value="jODIE"/> <!-- Application display name-->
-    <property name="version" value="1.0.7c"/> <!-- MacOS version string -->
+    <property name="version" value="1.1.0"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -22,7 +22,7 @@
     <tstamp>
         <format property="this_year" pattern="yyyy"/>
     </tstamp>
-    <property name="copyright" value="Copyright &#xa9; 2000-${this_year} Joseph A. Huwaldt"/>
+    <property name="copyright" value="Copyright &#xa9; 2013-${this_year} Joseph A. Huwaldt"/>
     
     <!-- lib directory should contain any pre-built jar files needed to build the project -->
     <fileset id="lib.jars" dir="${lib}">
