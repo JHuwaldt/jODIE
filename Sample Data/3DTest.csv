@@ -1,0 +1,15 @@
+Supersonic Base-Pressure Coefficient for Conical Boattails,,,
+DATCOM data table:,,,4.2.3.1-55,,Sref = , 11386, in^2
+Date:,06/26/97,,
+Copied out of DIGITAL DATCOM, APRIL 1976.
+2,2,2
+fA,dbd,Mach,Cpb
+2,0.2,1.0,-0.026
+2,0.2,1.5,-0.026
+2,0.6,1.0,-0.065
+2,0.6,1.5,-0.065
+3,0.2,1.0,-0.03
+3,0.2,1.5,-0.03
+3,0.6,1.0,-0.07
+3,0.6,1.5,-0.07
+
