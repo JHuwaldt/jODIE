@@ -4,9 +4,13 @@
 # The MacOS distribution can only be created on a MacOS platform
 # but this can be commented out for running this on other platforms.
 #
-# The Source distribution can only be created on the original developer's
-# system since the SVN repository is not public.  Comment that section out
-# to run this script on your system.
+# The Source distribution is built from the committed files of this git
+# repository (git archive HEAD), so commit your changes first.  It also needs
+# the sibling ../MyJavaLib folder for the third party sources; comment that
+# part out to run this script on a system without it.
+#
+# Each distribution includes FORTRAN/odie.f.  The odie executable is part of
+# OTIS, which is export restricted, so it must never be put in any of them.
 
 # Build the windows distribution.
 DEST_FILE_PFX="jODIE_Windows"
@@ -19,8 +23,10 @@ cp dist/jODIE.jar $DEST_DIR/.
 cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
-unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
-rm $DEST_DIR/tmp.txt
+mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+mkdir $DEST_DIR/"Sample Data"
+cp "Sample Data"/*.* $DEST_DIR/"Sample Data"/.
+# The text files here have LF line endings; "zip -l" below converts them to DOS ones.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -l -r $DEST_FILE_PFX $DEST_FILE_PFX
@@ -36,16 +42,19 @@ cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/jODIE.jar $DEST_DIR/.
 cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
+cp -r dist/jODIE_Windows/Sample\ Data $DEST_DIR/Sample\ Data
 tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 
 # Build the source code distribution.
 DEST_FILE_PFX="jODIE_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
-svn export file:///Users/jhuwaldt/Programming/Repositories/jODIE/trunk/ $DEST_DIR
-rm -rf $DEST_DIR/art
-mkdir $DEST_DIR/dist
-cp dist/JODIE.jar $DEST_DIR/dist/.
+mkdir -p $DEST_DIR
+git archive HEAD | tar -x -C $DEST_DIR
+rm -f $DEST_DIR/.gitignore $DEST_DIR/.gitattributes
+mkdir -p $DEST_DIR/dist
+rm -rf $DEST_DIR/dist/"jODIE.app"
+cp dist/jODIE.jar $DEST_DIR/dist/.
 cp -r dist/"jODIE.app" $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
 cp -r ../MyJavaLib/JARs/jscience-4.3 $DEST_DIR/Third_Party/.
@@ -61,16 +70,15 @@ cd ..
 
 
 # Build the MacOS distribution.
-export DEST_FILE_PFX="jODIE_MacOS"
-export DEST_DIR="dist/"$DEST_FILE_PFX
-rm -rf $DEST_DIR &>/dev/null
+DEST_FILE_PFX="jODIE_MacOS"
+DEST_DIR="dist/"$DEST_FILE_PFX
+rm -rf $DEST_DIR dist/$DEST_FILE_PFX.dmg &>/dev/null
 mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
-cp -r dist/"jODIE.app" $DEST_DIR/.
+cp -R dist/"jODIE.app" $DEST_DIR/"jODIE.app"
+ln -s /Applications $DEST_DIR/Applications
 cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
-hdiutil create dist/jODIE_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname jODIE -ov 
-# hdiutil convert dist/jODIE_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
-# rm dist/jODIE_tmp.dmg
-
+cp -r dist/jODIE_Windows/Sample\ Data $DEST_DIR/Sample\ Data
+./makeDmg.sh $DEST_DIR "jODIE" dist/$DEST_FILE_PFX.dmg "jODIE.app"
