@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -191,18 +189,13 @@ public class POSTTableReader implements FTableReader {
      */
     private String readAll2String(InputStream input) throws IOException {
 
-        int size = input.available();
-
-        //	Create a buffer to hold the data read in from the file.
-        byte[] buffer = new byte[size * 2];
-
-        //	Read in the data to a byte buffer.
-        int byteCount = input.read(buffer, 0, size * 2);
-        if (byteCount < 0)
+        //	Read in all the data to a byte buffer.
+        byte[] buffer = input.readAllBytes();
+        if (buffer.length == 0)
             return "";
 
         //	Convert the byte buffer to a String.
-        String str = new String(buffer, 0, byteCount);
+        String str = new String(buffer);
         str = preProcessesData(str);
 
         return str;
@@ -222,6 +215,12 @@ public class POSTTableReader implements FTableReader {
         requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         if (tables.isEmpty())
             return;
+
+        //  POST tables are limited to 1, 2 or 3 dimensions.  Check before writing anything.
+        for (Float64Table table : tables) {
+            if (table.getDimensions() > 3)
+                throw new IOException(MessageFormat.format(RESOURCES.getString("postTooManyDimsErr"), table.getName()));
+        }
 
         //  POST II files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -610,7 +609,10 @@ public class POSTTableReader implements FTableReader {
             output.write(", ");
         }
 
-        output.write("8*1,");
+        //  Interpolation type (1), one direction per independent, and the initial
+        //  pointer values (1 for 1D, 5 for 2D, 21 for 3D) that the reader skips.
+        int numOnes = 1 + numDim + (numDim == 1 ? 1 : (numDim == 2 ? 5 : 21));
+        output.write(numOnes + "*1,");
         output.newLine();
 
         //	Write out the table based on the number of dimensions.
@@ -780,17 +782,20 @@ public class POSTTableReader implements FTableReader {
 
         //	First look for a "c" in the 1st column.
         int start = 0;
-        while (true) {
+        while (buf.length() > 0) {
             if (start != 0 || buf.charAt(0) != 'c') {
-                start = buf.indexOf("\nc", start);
+                //  Search from the end of the previous line so adjacent comments are found.
+                start = buf.indexOf("\nc", Math.max(start - 1, 0));
                 if (start < 0)
                     break;
+                ++start;        //  Start of the comment line (keep the preceding "\n").
             }
-            int end = buf.indexOf("\n", start + 1) + 1;
-            if (end < 0)
-                end = buf.length();
+            int end = buf.indexOf("\n", start);
+            end = (end < 0 ? buf.length() : end + 1);
             buf = buf.delete(start, end);
         }
+        if (buf.length() == 0)
+            return "";
 
         //	Now replace any characters in the 1st column with spaces.
         start = -1;

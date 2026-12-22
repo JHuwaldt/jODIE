@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -83,6 +81,10 @@ public class OTISTableReader implements FTableReader {
 
     //  Wrap output after this many columns of numbers.
     private static final int MAX_COLUMNS = 10;
+
+    //  Also wrap a line of numbers before it gets this long. OTIS and ODIE read lines
+    //  of no more than 132 characters and fail on longer ones.
+    private static final int MAX_LINE_LENGTH = 130;
 
     //  The max. character length for parameters.
     private static final int MAX_CHAR = 30;
@@ -251,6 +253,28 @@ public class OTISTableReader implements FTableReader {
     private static final CharSet ILLEGAL_CHARACTERS
             = CharSet.valueOf(' ', '/', '\\', '\n', '\r', '\t', '\0', '\f', '`', '?', '*', '<', '>', '|', '\"', ':', '~', '@', '!', '#',
                     '[', ']', '=', '+', ';', ',', '(', ')', '{', '}');
+
+    /**
+     * Find a piece of independent variable specific meta-data (such as the curve fit degree).
+     * The key is the prefix, an underscore and then the independent variable name. Tables
+     * that have been written to an OTIS file have sanitized (upper case) names, so the
+     * name is matched as given, after sanitizing, and ignoring case.
+     *
+     * @return The meta-data value or <code>null</code> if there is none.
+     */
+    private static Object findIndepMetaData(Float64Table table, String prefix, CharSequence rawName, CharSequence cleanName) {
+        Object value = table.getMetaData(prefix + "_" + rawName);
+        if (value == null)
+            value = table.getMetaData(prefix + "_" + cleanName);
+        if (value == null) {
+            for (java.util.Map.Entry<Object, Object> entry : table.getAllMetaData().entrySet()) {
+                String key = String.valueOf(entry.getKey());
+                if (key.equalsIgnoreCase(prefix + "_" + rawName) || key.equalsIgnoreCase(prefix + "_" + cleanName))
+                    return entry.getValue();
+            }
+        }
+        return value;
+    }
 
     /**
      * Sanitizes a table name to be compatible with OTIS. This method will replace any
@@ -707,7 +731,8 @@ public class OTISTableReader implements FTableReader {
         for (int i = 0; i < numIndep; ++i) {
 
             //  Write out the name of this independent variable.
-            Text indepName = sanitizeIndepName(table.getIndepName(i));
+            Text rawName = table.getIndepName(i);
+            Text indepName = sanitizeIndepName(rawName);
             out.println(indepName);
 
             //  Get the number of breakpoints in this dimension.
@@ -715,10 +740,8 @@ public class OTISTableReader implements FTableReader {
             elemPerDim.add(Integer64.valueOf(numBP));
 
             //  Determine the curve fit degree.
-            String key = CURVEFITDEGREE_KEY + "_" + indepName;
-            Integer cfDeg = (Integer)table.getMetaData(key);
-            if (cfDeg == null)
-                cfDeg = 1;  // Default to linear.
+            Object cfObj = findIndepMetaData(table, CURVEFITDEGREE_KEY, rawName, indepName);
+            int cfDeg = (cfObj instanceof Number ? ((Number)cfObj).intValue() : 1);    //  Default to linear.
 
             //  Output the number of breakpoints (negative indicates the degree is zero or floor).
             if (cfDeg == 0)
@@ -726,16 +749,14 @@ public class OTISTableReader implements FTableReader {
             out.print(numBP);
 
             //  Output the curve fit degree if it is anything other than 5 (which is the OTIS default).
-            if (cfDeg != 6 && cfDeg != 0) {
+            if (cfDeg != 5 && cfDeg != 0) {
                 out.print(".");
                 out.print(cfDeg);
             }
             if (cfDeg == 6) {
                 //  Look for a chamfer width.
-                key = CHAMFERWIDTH_KEY + "_" + indepName;
-                Double Wc = (Double)table.getMetaData(key);
-                if (Wc == null)
-                    Wc = 0.05;
+                Object wcObj = findIndepMetaData(table, CHAMFERWIDTH_KEY, rawName, indepName);
+                double Wc = (wcObj instanceof Number ? ((Number)wcObj).doubleValue() : 0.05);
                 //  Output the chamfer width.
                 if (Wc != 0.05) {
                     out.print(" ");
@@ -747,18 +768,10 @@ public class OTISTableReader implements FTableReader {
             //  Write out the breakpoints for this dimension.
             Float64Vector dimBreakpoints = table.getBreakpoints(i);
             breakpoints.add(dimBreakpoints);
-            int icol = 1;
-            for (int j = 0; j < numBP; ++j) {
-                double bp = dimBreakpoints.getValue(j);
-                out.printf("%10g ", bp);
-                if (icol == MAX_COLUMNS) {
-                    out.println();
-                    icol = 0;
-                }
-                ++icol;
-            }
-            if (icol != 1)
-                out.println();      //  Output a line feed if necessary.
+            double[] values = new double[numBP];
+            for (int j = 0; j < numBP; ++j)
+                values[j] = dimBreakpoints.getValue(j);
+            writeNumbers(out, values);
         }
 
         //  Recursively write out the dependent data.
@@ -769,6 +782,19 @@ public class OTISTableReader implements FTableReader {
 
         //  Put a blank line in.
         out.println(COMMENT);
+    }
+
+    /**
+     * Format a number for output. The shortest text that reads back as exactly the same
+     * double is used (OTIS files are free format), padded to a minimum width of 10 and
+     * followed by a space.
+     */
+    private static String formatNumber(double value) {
+        String s = Double.toString(value);
+        StringBuilder buf = new StringBuilder(12);
+        for (int i = s.length(); i < 10; ++i)
+            buf.append(' ');
+        return buf.append(s).append(' ').toString();
     }
 
     /**
@@ -816,19 +842,33 @@ public class OTISTableReader implements FTableReader {
             Float64NDimArray depData, int length) throws IOException {
 
         // Loop over all the breakpoints in the last independent (the array) and write the array.
-        int icol = 1;
+        double[] values = new double[length];
         for (int i = 0; i < length; ++i) {
             indep.set(0, Integer64.valueOf(i));     //  indep[0] = i;
-            double value = depData.getValue(indep);
-            out.printf("%10g ", value);
-            if (icol == MAX_COLUMNS) {
-                out.println();
-                icol = 0;
-            }
-            ++icol;
+            values[i] = depData.getValue(indep);
         }
-        if (icol != 1)
-            out.println();      //  Output a line feed if necessary.
+        writeNumbers(out, values);
+    }
+
+    /**
+     * Write out an array of numbers, wrapping after MAX_COLUMNS numbers or before a line
+     * would be longer than MAX_LINE_LENGTH characters. Always ends with a line feed.
+     */
+    private static void writeNumbers(PrintWriter out, double[] values) {
+        int columns = 0, lineLength = 0;
+        for (double value : values) {
+            String text = formatNumber(value);
+            if (columns == MAX_COLUMNS || (columns > 0 && lineLength + text.length() > MAX_LINE_LENGTH)) {
+                out.println();
+                columns = 0;
+                lineLength = 0;
+            }
+            out.print(text);
+            ++columns;
+            lineLength += text.length();
+        }
+        if (columns > 0)
+            out.println();
     }
 
 }

@@ -127,6 +127,7 @@ public class MDIApplication {
         
         //  Handle "Application ReOpen Event" by bringing a window forward or by creating a
         //  new blank document window if there are no currently open windows.
+        if (desktop != null && desktop.isSupported(Desktop.Action.APP_EVENT_REOPENED))
         desktop.addAppEventListener(new AppReopenedListener() {
             @Override
             public void appReopened(AppReopenedEvent e) {
@@ -248,11 +249,11 @@ public class MDIApplication {
      * @throws SecurityException if a security manager exists and it denies the
      * RuntimePermission("canProcessApplicationEvents") permission
      * @throws UnsupportedOperationException if the current platform does not support the
-     * Desktop.Action.APP_ABOUT action.
+     * Desktop.Action.APP_PREFERENCES action.
      */
     public static void setPreferencesHandler(PreferencesHandler preferencesHandler) {
         prefsHdlr = preferencesHandler;
-        if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_ABOUT))
+        if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_PREFERENCES))
             desktop.setPreferencesHandler(prefsHdlr);
     }
     
@@ -363,9 +364,9 @@ public class MDIApplication {
             quitJMenuItem.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    //  Ask Java to quit if the user selects this menu item.
-                    //  The quit handler (if one is registered) will be called automatically.
-                    System.exit(0);
+                    //  Run the registered quit listeners first (they may cancel the quit).
+                    if (handleQuit(null, null))
+                        System.exit(0);
                 }
             });
         }
@@ -392,6 +393,13 @@ public class MDIApplication {
                 if (idx >= 0) {
                     removeMenuItem(openWindows.size() - idx - 1);
                     openWindows.remove(idx);
+                }
+
+                //  Forget the Windows menus that belonged to the closed window, so that the
+                //  window (and everything it holds) can be garbage collected.
+                for (Iterator<JMenu> it = windowsMenus.iterator(); it.hasNext();) {
+                    if (SwingUtilities.getWindowAncestor(it.next()) == aWindow)
+                        it.remove();
                 }
 
                 //  If requested, quit if there are no open windows.

@@ -7,17 +7,15 @@
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
+ * version 3 of the License, or (at your option) any later version.
  *   
  * This library is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
+ * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- * Or visit:  http://www.gnu.org/licenses/lgpl.html
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -200,7 +198,13 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
         
         // Determine how many elements are in this array.
         int length1 = srcArray.size();
+        if (length1 < 1)
+            throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
         int length2 = srcArray.get(0).getDimension();
+        for (Float64Vector vector : srcArray) {
+            if (vector.getDimension() != length2)
+                throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
+        }
         int numElements = length1 * length2;
 
         //  Get an nD array instance and store the dimension sizes.
@@ -232,7 +236,13 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
         
         // Determine how many elements are in this array.
         int length1 = srcArray.length;
+        if (length1 < 1)
+            throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
         int length2 = srcArray[0].length;
+        for (double[] row : srcArray) {
+            if (row.length != length2)
+                throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
+        }
         int numElements = length1 * length2;
 
         //  Get an nD array instance and store the dimension sizes.
@@ -265,8 +275,18 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
         
         // Determine how many elements are in this array.
         int length1 = srcArray.size();
+        if (length1 < 1 || srcArray.get(0).isEmpty())
+            throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
         int length2 = srcArray.get(0).size();
         int length3 = srcArray.get(0).get(0).getDimension();
+        for (List<Float64Vector> list : srcArray) {
+            if (list.size() != length2)
+                throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
+            for (Float64Vector vector : list) {
+                if (vector.getDimension() != length3)
+                    throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
+            }
+        }
         int numElements = length1 * length2 * length3;
 
         //  Get an nD array instance and store the dimension sizes.
@@ -301,8 +321,18 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
         
         // Determine how many elements are in this array.
         int length1 = srcArray.length;
+        if (length1 < 1 || srcArray[0].length < 1)
+            throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
         int length2 = srcArray[0].length;
         int length3 = srcArray[0][0].length;
+        for (double[][] plane : srcArray) {
+            if (plane.length != length2)
+                throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
+            for (double[] row : plane) {
+                if (row.length != length3)
+                    throw new IllegalArgumentException(RESOURCES.getString("f64tIncDimensionsErr"));
+            }
+        }
         int numElements = length1 * length2 * length3;
 
         //  Get an nD array instance and store the dimension sizes.
@@ -605,7 +635,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
                 tmp.append(", ");
             }
         }
-        tmp.append('}');
+        tmp.append("} }");
         Text txt = tmp.toText();
         TextBuilder.recycle(tmp);
         return txt;

@@ -7,7 +7,7 @@
 	functionality within your cross-platform Java application.
 	
 	This library is open source and can be modified and/or distributed under
-	the terms of the Artistic License.
+	the terms of the Artistic License 2.0.
 	<http://mrjadapter.dev.java.net/license.html>
 	
 	Change History:

@@ -200,8 +200,8 @@ public class MacOSUtilities {
         File folder = new File(appSpt, appName);
 
         //  If the folder doesn't exist, create it.
-        if (create && !folder.exists())
-            folder.mkdir();
+        if (create && !folder.exists() && !folder.mkdir())
+            throw new FileNotFoundException("Can't create the folder \"" + folder.getPath() + "\".");
 
         return folder;
     }

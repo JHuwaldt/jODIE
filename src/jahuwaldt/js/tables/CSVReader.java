@@ -7,29 +7,28 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
 import jahuwaldt.io.FileUtils;
 import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import jahuwaldt.js.util.TextTokenizer;
-import jahuwaldt.util.GeneralFormat;
 import java.io.*;
 import java.text.DateFormat;
 import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import static java.util.Objects.requireNonNull;
@@ -197,6 +196,48 @@ public class CSVReader implements FTableReader {
     }
 
     /**
+     * Determine if the data lines are in the standard order used by the writer: the
+     * last independent variable varies fastest. Each row's breakpoint values must be
+     * the same every time that position is visited.  Any parsing problem returns
+     * <code>false</code> and is left to be reported when the data is read.
+     */
+    private static boolean isStandardOrder(List<String> lines, TextTokenizer tokenizer,
+            List<Float64Vector> breakpoints) {
+        int numDims = breakpoints.size();
+        double[][] seen = new double[numDims][];
+        for (int j = 0; j < numDims; ++j) {
+            seen[j] = new double[breakpoints.get(j).getDimension()];
+            java.util.Arrays.fill(seen[j], Double.NaN);
+        }
+        int[] counter = new int[numDims];
+        for (int i = 0; i < lines.size(); ++i) {
+            if (i > 0) {
+                int k = numDims - 1;
+                ++counter[k];
+                while (k > 0 && counter[k] >= seen[k].length) {
+                    counter[k] = 0;
+                    --k;
+                    ++counter[k];
+                }
+            }
+            tokenizer.setText(lines.get(i));
+            try {
+                for (int j = 0; j < numDims; ++j) {
+                    double value = Float64.valueOf(tokenizer.nextToken().trim()).doubleValue();
+                    double prev = seen[j][counter[j]];
+                    if (Double.isNaN(prev))
+                        seen[j][counter[j]] = value;
+                    else if (prev != value)
+                        return false;
+                }
+            } catch (NoSuchElementException | NumberFormatException e) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Read in a Comma Separated Value (CSV) formatted table stream and return a new table
      * database containing them.
      *
@@ -263,12 +304,37 @@ public class CSVReader implements FTableReader {
             old.add(Float64.ZERO);
         }
 
+        //  Read in all the data lines first, so that we can tell how the rows are ordered.
+        List<String> lines = new ArrayList<>(numElements);
         for (int i = 0; i < numElements; ++i) {
-            // Read in the next line from the file.
             String aLine = reader.readLine();
             if (aLine == null)
                 throw new IOException(format(RESOURCES.getString("EOFErrMsg"), reader.getLineNumber()));
+            lines.add(aLine);
+        }
+        int lastLineNumber = reader.getLineNumber();
+
+        //  If the rows are in the standard order that the writer uses (the last independent
+        //  varies fastest), each row's position is just its row number.  That also handles
+        //  tables where adjacent breakpoints have the same value, which can't be detected
+        //  by looking for changes in the value.
+        boolean standardOrder = isStandardOrder(lines, tokenizer, breakpoints);
+        int[] counter = new int[numDims];
+
+        for (int i = 0; i < numElements; ++i) {
+            String aLine = lines.get(i);
             tokenizer.setText(aLine);
+            if (standardOrder && i > 0) {
+                int k = numDims - 1;
+                ++counter[k];
+                while (k > 0 && counter[k] >= breakpoints.get(k).getDimension()) {
+                    counter[k] = 0;
+                    --k;
+                    ++counter[k];
+                }
+                for (int j = 0; j < numDims; ++j)
+                    pos.set(j, Integer64.valueOf(counter[j]));
+            }
 
             //  Read in the independent values.
             for (int j = 0; j < numDims; ++j) {
@@ -280,7 +346,7 @@ public class CSVReader implements FTableReader {
                         // First time through, store off old values.
                         old.set(j, value);
 
-                    } else {
+                    } else if (!standardOrder) {
                         // Only increment this dimension's index if the value has changed.
                         if (!value.equals(old.get(j))) {
                             old.set(j, value);
@@ -297,11 +363,11 @@ public class CSVReader implements FTableReader {
 
                 } catch (NoSuchElementException e) {
                     throw new IOException(format(RESOURCES.getString("csvMissingValueMsg"),
-                            indepNames.get(j), reader.getLineNumber()), e);
+                            indepNames.get(j), lastLineNumber - numElements + i + 1), e);
                     
                 } catch (NumberFormatException e) {
                     throw new IOException(format(RESOURCES.getString("csvCantParseValueMsg"), 
-                            indepNames.get(j), reader.getLineNumber()), e);
+                            indepNames.get(j), lastLineNumber - numElements + i + 1), e);
                 }
             }
 
@@ -315,13 +381,13 @@ public class CSVReader implements FTableReader {
 
                 } catch (NoSuchElementException e) {
                     throw new IOException(format(RESOURCES.getString("csvMissingValueMsg"), 
-                            table.getName(), reader.getLineNumber()), e);
+                            table.getName(), lastLineNumber - numElements + i + 1), e);
                 } catch (NumberFormatException e) {
                     throw new IOException(format(RESOURCES.getString("csvCantParseValueMsg"), 
-                            table.getName(), reader.getLineNumber()), e);
+                            table.getName(), lastLineNumber - numElements + i + 1), e);
                 } catch (Exception e) {
                     throw new IOException(format(RESOURCES.getString("csvCantParseValueMsg"), 
-                            table.getName(), reader.getLineNumber()), e);
+                            table.getName(), lastLineNumber - numElements + i + 1), e);
                 }
             }
         }
@@ -432,8 +498,6 @@ public class CSVReader implements FTableReader {
      * @param tables A list of tables to be written to the file.
      */
     private static void writeCSVFile(BufferedWriter output, FTableList tables) throws IOException {
-        GeneralFormat fmt = new GeneralFormat(Locale.US);
-
         Float64Table table0 = tables.get(0);
         int numDims = table0.getDimensions();
 
@@ -441,20 +505,20 @@ public class CSVReader implements FTableReader {
         for (int i = 0; i < numDims; ++i) {
             if (i != 0)
                 output.write(DELIMITER);
-            output.write(fmt.format(table0.getNumBreakpoints(i)));
+            output.write(Integer.toString(table0.getNumBreakpoints(i)));
         }
         output.newLine();
 
         // Write out the name of each independent variable.
         for (int i = 0; i < numDims; ++i) {
             Text indepName = table0.getIndepName(i);
-            indepName.print(output);
+            output.write(TRUtils.replaceIllegalChars(indepName, ",\r\n"));
             output.write(DELIMITER);
         }
 
         // Write out the name of the dependent variables.
         for (Float64Table table : tables) {
-            Text.valueOf(table.getName()).print(output);
+            output.write(TRUtils.replaceIllegalChars(table.getName(), ",\r\n"));
             output.write(DELIMITER);
         }
         output.newLine();
@@ -472,14 +536,14 @@ public class CSVReader implements FTableReader {
                 // Write out the independent values.
                 Float64Vector breakpoints = table0.getBreakpoints(j);
                 double value = breakpoints.getValue(pos.get(j).intValue());
-                output.write(fmt.format(value));
+                output.write(Double.toString(value));       //  Shortest string that reads back exactly.
                 output.write(DELIMITER);
             }
 
             // Write out the dependent values.
             for (Float64Table table : tables) {
                 double value = table.getValue(pos);
-                output.write(fmt.format(value));
+                output.write(Double.toString(value));
                 output.write(DELIMITER);
             }
 
@@ -547,9 +611,9 @@ public class CSVReader implements FTableReader {
             output.newLine();
             output.write("\"Date:, ");
             Date theDate = new Date();
-            output.write(DateFormat.getDateInstance(DateFormat.SHORT).format(theDate));
+            output.write(DateFormat.getDateInstance(DateFormat.SHORT, Locale.US).format(theDate));
             output.write(", ");
-            output.write(DateFormat.getTimeInstance().format(theDate));
+            output.write(DateFormat.getTimeInstance(DateFormat.DEFAULT, Locale.US).format(theDate));
             output.write("\"");
             output.newLine();
             output.write(",");

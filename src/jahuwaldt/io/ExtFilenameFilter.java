@@ -157,7 +157,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
     public boolean accept(File dir, String name) {
         if (nonNull(dir) && nonNull(name)) {
 
-            if (nonNull(nameFilters.get(name)))
+            if (nonNull(nameFilters.get(name.toLowerCase())))
                 return true;
 
             return extensionMatch(name);
@@ -175,10 +175,15 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
      */
     private boolean extensionMatch(String fileName) {
         if (filters.isEmpty())
-            return true;
+            return nameFilters.isEmpty();	//  If only specific file names were requested, accept nothing else.
 
         for (String ext : filters) {
             if (getExtension(fileName).equals(ext))
+                return true;
+
+            //  Also allow multi-part extensions such as "tar.gz".
+            String lower = fileName.toLowerCase();
+            if (ext.indexOf('.') >= 0 && lower.length() > ext.length() + 1 && lower.endsWith("." + ext))
                 return true;
         }
 
@@ -304,18 +309,22 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
     public String getDescription() {
         if (isNull(fullDescription)) {
             if (isNull(description) || isExtensionListInDescription()) {
+                StringBuilder buf = new StringBuilder();
                 if (nonNull(description))
-                    fullDescription = description;
-                fullDescription += " (";
+                    buf.append(description);
 
                 // build the description from the extension list
-                Iterator<String> extensions = filters.iterator();
-                if (nonNull(extensions)) {
-                    fullDescription += extensions.next().substring(1);
+                if (!filters.isEmpty()) {
+                    if (buf.length() > 0)
+                        buf.append(" ");
+                    buf.append("(");
+                    Iterator<String> extensions = filters.iterator();
+                    buf.append(extensions.next());
                     while (extensions.hasNext())
-                        fullDescription += ", " + extensions.next().substring(1);
+                        buf.append(", ").append(extensions.next());
+                    buf.append(")");
                 }
-                fullDescription += ")";
+                fullDescription = buf.toString();
 
             } else {
                 fullDescription = description;

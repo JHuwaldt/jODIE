@@ -17,7 +17,6 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
-import java.util.StringTokenizer;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
@@ -112,6 +111,11 @@ public class TableClipboardAdapter implements ActionListener {
         int[] rowsselected = jTable1.getSelectedRows();
         int[] colsselected = jTable1.getSelectedColumns();
 
+        //	Nothing to copy if there is no selection.
+        if (rowsselected.length == 0 || colsselected.length == 0)
+            return;
+
+
         if (!((numrows - 1 == rowsselected[rowsselected.length - 1] - rowsselected[0]
                 && numrows == rowsselected.length)
                 && (numcols - 1 == colsselected[colsselected.length - 1] - colsselected[0]
@@ -144,21 +148,37 @@ public class TableClipboardAdapter implements ActionListener {
      */
     public void paste() throws Exception {
 
-        int startRow = (jTable1.getSelectedRows())[0];
-        int startCol = (jTable1.getSelectedColumns())[0];
+        int[] selRows = jTable1.getSelectedRows();
+        int[] selCols = jTable1.getSelectedColumns();
+        if (selRows.length == 0 || selCols.length == 0)
+            return;
+        
+        int startRow = selRows[0];
+        int startCol = selCols[0];
 
         String trstring = (String) (system.getContents(this).getTransferData(DataFlavor.stringFlavor));
-        StringTokenizer st1 = new StringTokenizer(trstring, "\n");
+        
+        //	Split into rows and cells without discarding empty ones, so that the
+        //	remaining cells stay lined up with the right rows and columns.
+        String[] lines = trstring.split("\r?\n", -1);
+        int numLines = lines.length;
+        if (numLines > 0 && lines[numLines - 1].isEmpty())
+            --numLines;		//	Ignore the newline at the end of the last row.
 
         TableCellEditor editor = jTable1.getCellEditor();
         if (editor != null)
             editor.cancelCellEditing();
 
-        for (int i = 0; st1.hasMoreTokens(); i++) {
-            rowstring = st1.nextToken();
-            StringTokenizer st2 = new StringTokenizer(rowstring, "\t");
-            for (int j = 0; st2.hasMoreTokens(); j++) {
-                value = (String) st2.nextToken();
+        for (int i = 0; i < numLines; i++) {
+            rowstring = lines[i];
+            String[] cells = rowstring.split("\t", -1);
+            for (int j = 0; j < cells.length; j++) {
+                value = cells[j];
+                
+                //	Empty cells in the clipboard text leave the corresponding table cell alone.
+                if (value.isEmpty())
+                    continue;
+                
                 if (startRow + i < jTable1.getRowCount() && startCol + j < jTable1.getColumnCount()
                         && jTable1.isCellEditable(startRow + i, startCol + j))
                     jTable1.setValueAt(value, startRow + i, startCol + j);

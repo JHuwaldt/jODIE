@@ -7,17 +7,15 @@
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
+ * version 3 of the License, or (at your option) any later version.
  *   
  * This library is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
+ * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- * Or visit:  http://www.gnu.org/licenses/lgpl.html
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -130,6 +128,13 @@ public final class Float64Table implements Realtime, XMLSerializable {
         if (brkpoints.size() != numDims
                 || (!isNull(dData) && dData.getDimensions() != numDims)) {
             throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64tIncDimensionsErr"));
+        }
+        if (!isNull(dData)) {
+            //  The length of each dimension of the data must match the number of breakpoints.
+            for (int i = 0; i < numDims; ++i) {
+                if (dData.length(i) != brkpoints.get(i).getDimension())
+                    throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64tIncDimensionsErr"));
+            }
         }
 
         //  Get an instance of a table.
@@ -283,7 +288,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
         
         int length1 = indep1.getDimension();
         int length2 = indep2.getDimension();
-        if (!isNull(dependent) && (dependent.size() != length1
+        if (!isNull(dependent) && (dependent.size() != length1 || dependent.isEmpty()
                 || dependent.get(0).getDimension() != length2)) {
             throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64tIncDimensionsErr"));
         }
@@ -386,8 +391,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
         int length1 = indep1.getDimension();
         int length2 = indep2.getDimension();
         int length3 = indep3.getDimension();
-        if (!isNull(dependent) && (dependent.size() != length1 || dependent.get(0).size() != length2
-                || dependent.get(0).get(0).getDimension() != length3)) {
+        if (!isNull(dependent) && (dependent.size() != length1 || dependent.isEmpty() || dependent.get(0).size() != length2
+                || dependent.get(0).isEmpty() || dependent.get(0).get(0).getDimension() != length3)) {
             throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64tIncDimensionsErr"));
         }
 
@@ -866,7 +871,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @return Returns the interpolated value of the table at the given independent
      *         variables as a <code>double</code>.
      */
-    public double lookupValue(List<Float64> independents) {
+    public synchronized double lookupValue(List<Float64> independents) {
         int numDims = getDimensions();
         if (isNull(independents) || independents.size() != numDims)
             throw new ArrayIndexOutOfBoundsException(RESOURCES.getString("f64tNumIndepErr"));
@@ -1040,6 +1045,9 @@ public final class Float64Table implements Realtime, XMLSerializable {
      * @return Returns the value resulting from linear interpolation.
      */
     public static final double interp(double ind1, double dep1, double ind2, double dep2, double indep) {
+        //  Only one breakpoint (both ends are the same point): nothing to interpolate.
+        if (ind1 == ind2)
+            return dep1;
         return ((dep2 - dep1) / (ind2 - ind1) * (indep - ind1) + dep1);
     }
 
@@ -1472,7 +1480,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
     //////////////////////
     private static Float64Table newInstance(CharSequence name, CharSequence indepName) {
         Float64Table o = FACTORY.object();
-        o._tblName = name;
+        o._tblName = Text.valueOf(name);
         o._independentNames = FastTable.newInstance();
         o._independentNames.add(Text.valueOf(indepName));
         o._breakpoints = FastTable.newInstance();
@@ -1482,7 +1490,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 
     private static Float64Table newInstance(CharSequence name, List<? extends CharSequence> indepNames) {
         Float64Table o = FACTORY.object();
-        o._tblName = name;
+        o._tblName = Text.valueOf(name);
         o._independentNames = FastTable.newInstance();
         o.setIndepNames(indepNames);
         o._breakpoints = FastTable.newInstance();

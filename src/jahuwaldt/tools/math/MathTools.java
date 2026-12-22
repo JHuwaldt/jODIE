@@ -5,15 +5,14 @@
  * 
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  * 
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
  * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  * 
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.tools.math;
 
@@ -336,7 +335,15 @@ public final class MathTools {
      * @see #roundToPlace(double, int) 
      */
     public static double roundToSigFig(double value, int sigFig) {
-        int p = (int)Math.round(Math.log10(value) + 0.5);
+        if (sigFig < 1)
+            throw new IllegalArgumentException("sigFig must be at least 1.");
+
+        //  Zero, NaN and infinity have no digits to round.
+        if (value == 0 || Double.isNaN(value) || Double.isInfinite(value))
+            return value;
+
+        //  Find the number of digits to the left of the decimal point using the magnitude.
+        int p = (int)Math.round(Math.log10(Math.abs(value)) + 0.5);
         p -= sigFig;
         return MathTools.roundToPlace(value, p);
     }
@@ -393,20 +400,14 @@ public final class MathTools {
      * @return The largest number that can be divided into both input values.
      */
     public static long greatestCommonDivisor(long xval, long yval) {
-        // Uses Euler's method.
-        long value = 0;
-        while (value != xval) {
-            if (xval < yval)
-                yval = yval - xval;
-
-            else {
-                if (xval > yval)
-                    xval = xval - yval;
-                else
-                    value = xval;
-            }
+        // Uses Euclid's algorithm.  The result is always non-negative, and the GCD
+        // of any number and zero is the absolute value of that number.
+        while (yval != 0) {
+            long r = xval % yval;
+            xval = yval;
+            yval = r;
         }
-        return (value);
+        return Math.abs(xval);
     }
 
     /**

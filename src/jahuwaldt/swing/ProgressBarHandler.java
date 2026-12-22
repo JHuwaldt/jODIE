@@ -37,8 +37,8 @@ public class ProgressBarHandler {
 	private ProgressMonitor progressMonitor;
 	private Timer timer;
 	private final static int ONE_SECOND = 1000;
-	private boolean cancel = false;
-	private float progress = 0;
+	private volatile boolean cancel = false;
+	private volatile float progress = 0;
 	
 	
 	/**

@@ -112,7 +112,9 @@ public class StreamGobbler extends Thread {
      * buffered.
      */
     public int getNumberOfLines() {
-        return lines.size();
+        synchronized (lines) {
+            return lines.size();
+        }
     }
     
 	/**

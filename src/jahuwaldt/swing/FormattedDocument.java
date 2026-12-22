@@ -64,6 +64,17 @@ public class FormattedDocument extends PlainDocument {
     }
 
     /**
+    *  Returns true if the text is the start of a number that can't be parsed yet,
+    *  but that could become valid as more is typed (just a decimal point,
+    *  just a minus sign, or a minus sign followed by a decimal point).
+    **/
+    private boolean isPartialNumber(String text) {
+        return format instanceof DecimalFormat
+                && (text.equals(decimalSymbol) || text.equals(minusSignSymbol)
+                    || text.equals(minusSignSymbol + decimalSymbol));
+    }
+
+    /**
      * Inserts some content into the document using the documents Format to validate what
      * has be inserted. Inserting content causes a write lock to be held while the actual
      * changes are taking place, followed by notification to the observers on the thread
@@ -88,8 +99,7 @@ public class FormattedDocument extends PlainDocument {
 
         //  Work around a couple of "bugs" in DecimalFormat.parseObject().
         //  Allow leading decimal places when typing in a number.
-        if (format instanceof DecimalFormat
-                && (proposedResult.equals(decimalSymbol) || proposedResult.equals(minusSignSymbol + decimalSymbol)))
+        if (isPartialNumber(proposedResult))
             super.insertString(offs, str, a);
 
         else {
@@ -122,7 +132,7 @@ public class FormattedDocument extends PlainDocument {
         String afterOffset = currentText.substring(len + offs, currentText.length());
         String proposedResult = beforeOffset + afterOffset;
 
-        if (proposedResult.length() != 0) {
+        if (proposedResult.length() != 0 && !isPartialNumber(proposedResult)) {
             pos.setIndex(0);
             format.parseObject(proposedResult, pos);
             if (pos.getIndex() != proposedResult.length()) {

@@ -92,7 +92,7 @@ public class SpringUtilities {
         Spring maxWidthSpring = layout.getConstraints(parent.getComponent(0)).
                                     getWidth();
         Spring maxHeightSpring = layout.getConstraints(parent.getComponent(0)).
-                                    getWidth();
+                                    getHeight();
         for (int i = 1; i < max; i++) {
             SpringLayout.Constraints cons = layout.getConstraints(
                                             parent.getComponent(i));

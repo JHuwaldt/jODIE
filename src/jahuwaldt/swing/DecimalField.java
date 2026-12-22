@@ -90,13 +90,16 @@ public class DecimalField extends JTextField {
         }
 
         try {
-            retVal = format.parse(text).doubleValue();
+            //  A partly typed number such as "-" or "." parses to null: it has no value yet.
+            Number number = format.parse(text);
+            retVal = (number != null ? number.doubleValue() : Double.NaN);
 
         } catch (ParseException e) {
             // This should never happen because insertString allows
             // only properly formatted data to get in the field.
             Toolkit.getDefaultToolkit().beep();
             System.err.println("getValue: could not parse: " + text);
+            retVal = Double.NaN;		//	Same as for an empty field: there is no valid value.
         }
 
         return retVal;

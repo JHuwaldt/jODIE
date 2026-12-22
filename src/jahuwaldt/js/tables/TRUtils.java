@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -83,19 +81,24 @@ public class TRUtils {
         }
 
         double value = tokenizer.nval;
+        int numberLine = tokenizer.lineno();
 
-        // Check to see if this is an exponential number.
+        // Check to see if this is an exponential number.  An exponent must be on the same
+        // line as the number it belongs to.  A word on a later line (such as a table named
+        // "e" or "e1") is the start of the next item, not an exponent.
         tokentype = tokenizer.nextToken();
-        if (tokentype == TT_WORD) {
-            if (tokenizer.sval.startsWith("E+") || tokenizer.sval.startsWith("E-")
-                    || tokenizer.sval.startsWith("e+") || tokenizer.sval.startsWith("e-")) {
-
+        if (tokentype == TT_WORD && tokenizer.lineno() == numberLine) {
+            String word = tokenizer.sval;
+            if (word.matches("[eE][+-]?\\d+")) {
                 // We have an exponent, build up the number.
-                try {
-                    String numStr = tokenizer.sval.substring(1);
-                    value = value * Math.pow(10., Double.parseDouble(numStr));
+                value = applyExponent(value, Integer.parseInt(word.substring(1)));
 
-                } catch (NumberFormatException e) {
+            } else if (word.equals("e") || word.equals("E")) {
+                // The tokenizer may treat "+" as white space ("1.5E+3" is then "1.5", "E", "3").
+                int next = tokenizer.nextToken();
+                if (next == TT_NUMBER && tokenizer.lineno() == numberLine && tokenizer.nval == Math.rint(tokenizer.nval))
+                    value = applyExponent(value, (int)tokenizer.nval);
+                else {
                     throw new IOException(format(RESOURCES.getString("expExponentErrMsg"), tokenizer.lineno()));
                 }
 
@@ -104,11 +107,21 @@ public class TRUtils {
                 tokenizer.pushBack();
 
         } else
-            // It's not a word, so it isn't an exponential number.
+            // It's not a word on the same line, so it isn't an exponential number.
             tokenizer.pushBack();
 
         // Return the final number.
         return value;
+    }
+
+    /**
+     * Multiplies a value by a power of ten. Negative exponents divide by an exactly
+     * representable power of ten to avoid needless round-off.
+     */
+    private static double applyExponent(double value, int exp) {
+        if (exp < 0)
+            return value / Math.pow(10., -exp);
+        return value * Math.pow(10., exp);
     }
 
     /**
@@ -152,6 +165,25 @@ public class TRUtils {
             length += 1;
         }
         return input;
+    }
+
+    /**
+     * Replace any characters in a table or variable name that the file format can't
+     * hold with an underscore.
+     *
+     * @param name    The name to be cleaned.
+     * @param illegal The characters that can not be used in the name.
+     * @return The name with each illegal character replaced by "_".
+     */
+    public static String replaceIllegalChars(CharSequence name, String illegal) {
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
+
+        StringBuilder buf = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); ++i) {
+            char c = name.charAt(i);
+            buf.append(illegal.indexOf(c) >= 0 ? '_' : c);
+        }
+        return buf.toString();
     }
 
 }

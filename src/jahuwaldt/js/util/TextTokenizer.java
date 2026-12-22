@@ -7,7 +7,7 @@
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 3 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
 *   Lesser General Public License for more details.
 *
 *   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 *
 */
 package jahuwaldt.js.util;
@@ -109,6 +107,12 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 */
 	private boolean _returnEmptyTokens;
 
+	/**
+	 * Only used when empty tokens are returned. True if there is still a token
+	 * (possibly empty) at the current position, even if that is the end of the text.
+	 */
+	private boolean _tokenPending = true;
+
     /**
      * _maxDelimChar stores the value of the delimiter character with the
      * highest value. It is used to optimize the detection of delimiter
@@ -135,6 +139,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		o._maxPosition = o._text.length();
 		o._delimsChanged = false;
 		o._returnEmptyTokens = false;
+		o._tokenPending = true;
 		o._retDelims = false;
         o._honorQuotes = false;
         o._quoteChar = '"';
@@ -154,6 +159,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		_maxPosition = _text.length();
 		_delimsChanged = false;
 		_returnEmptyTokens = false;
+		_tokenPending = true;
 		_retDelims = false;
         _honorQuotes = false;
         _quoteChar = '"';
@@ -191,6 +197,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		o._maxPosition = o._text.length();
 		
 		o._delimsChanged = false;
+		o._tokenPending = true;
 		o._delimiters = (delim != null ? Text.valueOf(delim) : Text.EMPTY);
 		o._retDelims = returnDelims;
         o.setMaxDelimChar();
@@ -243,6 +250,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		_currentPosition = 0;
 		_newPosition = -1;
 		_maxPosition = _text.length();
+		_tokenPending = true;
 	}
 	
 	/**
@@ -327,7 +335,30 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 * @param returnEmptyTokens true if and only if empty tokens should be returned.
 	 */
 	public void setReturnEmptyTokens(boolean returnEmptyTokens){
+		if (returnEmptyTokens && !_returnEmptyTokens) {
+			//	Turning this on part way through the text.  If the last token returned
+			//	ended at a delimiter, that delimiter is consumed and a token follows it.
+			boolean advanced = false;
+			if (_currentPosition > 0 && _currentPosition < _maxPosition && !_retDelims
+					&& isDelimiter(_text.charAt(_currentPosition))) {
+				++_currentPosition;
+				advanced = true;
+			}
+			_tokenPending = (_currentPosition == 0) || advanced || (_currentPosition < _maxPosition);
+			_newPosition = -1;
+		}
 		_returnEmptyTokens = returnEmptyTokens;
+	}
+
+	/**
+	 * Returns true if empty tokens are being returned and delimiters are not.
+	 */
+	private boolean emptyMode() {
+		return _returnEmptyTokens && !_retDelims;
+	}
+
+	private boolean isDelimiter(char c) {
+		return (c <= _maxDelimChar) && (_delimiters.indexOf(c, 0) >= 0);
 	}
 
    /**
@@ -336,7 +367,6 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * after startPos. If _retDelims is true, startPos is returned.
      */
     private int skipDelimiters(int startPos) {
-		if (Text.EMPTY.equals(_delimiters))	return _maxPosition;
 		
         int position = startPos;
 		while (!_retDelims && position < _maxPosition) {
@@ -344,8 +374,6 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 			if ( (c > _maxDelimChar) || (_delimiters.indexOf(c,0) < 0) )
 				break;
 			position++;
-			if (_returnEmptyTokens)
-				break;
 		}
         return position;
     }
@@ -392,6 +420,8 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		 * nextToken() method only if the delimiters have'nt been changed in
 		 * that nextToken() invocation.
 		 */
+		if (emptyMode())
+			return _tokenPending;
 		_newPosition = skipDelimiters(_currentPosition);
 		return (_newPosition < _maxPosition);
     }
@@ -404,6 +434,23 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      *               tokenizer's text.
      */
     public Text nextToken() {
+		if (emptyMode()) {
+			//	Every delimiter ends a token, so there may be empty tokens anywhere.
+			if (!_tokenPending)
+				throw new NoSuchElementException();
+			_delimsChanged = false;
+			_newPosition = -1;
+			int begin = _currentPosition;
+			int end = scanToken(begin);
+			if (end < _maxPosition) {
+				_currentPosition = end + 1;		//	Skip the delimiter.
+			} else {
+				_currentPosition = _maxPosition;
+				_tokenPending = false;
+			}
+			return _text.subtext(begin, end);
+		}
+
 		/* 
 		 * If next position already computed in hasMoreElements() and
 		 * delimiters have changed between the computation and this invocation,
@@ -540,6 +587,16 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
     public int countTokens() {
 		int count = 0;
 		int currpos = _currentPosition;
+		if (emptyMode()) {
+			boolean pending = _tokenPending;
+			while (pending) {
+				int end = scanToken(currpos);
+				++count;
+				pending = end < _maxPosition;
+				currpos = end + 1;
+			}
+			return count;
+		}
 		while (currpos < _maxPosition) {
 				currpos = skipDelimiters(currpos);
 			if (currpos >= _maxPosition)
@@ -570,30 +627,34 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 
 	/**
 	 * Retrieves the rest of the text as a single token.
+	 * Delimiters between the last token returned and the rest of the text are
+	 * skipped (unless delimiters are being returned as tokens).
 	 * After calling this method hasMoreTokens() will always return false.
 	 *
 	 * @return any part of the text that has not yet been tokenized.
 	 */
 	public Text restOfText() {
-		Text output = _text.subtext(_currentPosition, _maxPosition);
+		int start = emptyMode() ? _currentPosition : skipDelimiters(_currentPosition);
+		Text output = _text.subtext(start, _maxPosition);
+		_newPosition = -1;
 		_currentPosition = _maxPosition;
+		_tokenPending = false;
 		return output;
 	}
 
 	/**
-	 * Returns the same value as the <code>nextToken()</code> method.
+	 * Returns the part of the text that has not yet been tokenized.
+	 * This does not consume any tokens or advance the current position.
 	 * It exists so that this class can implement the
 	 * <code>Realtime</code> interface.
 	 *
-	 * @return the next token in the text.
-	 * @throws NoSuchElementException if there are no more tokens in this tokenizer's text.
+	 * @return the text that has not yet been tokenized.
 	 *
 	 * @see javolution.lang.Realtime
-	 * @see #nextToken()
 	 */
     @Override
 	public Text toText() {
-		return nextToken();
+		return _text.subtext(Math.min(_currentPosition, _maxPosition), _maxPosition);
 	}
 
 	/**

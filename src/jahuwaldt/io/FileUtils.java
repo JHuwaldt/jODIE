@@ -14,6 +14,8 @@ package jahuwaldt.io;
 
 import java.io.*;
 import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import static java.util.Objects.requireNonNull;
@@ -26,7 +28,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version February 23, 2025
+ * @version December 15, 2026
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -100,6 +102,11 @@ public final class FileUtils {
      * @return The name of the specified file without the extension (if there is one).
      */
     public static String getFileNameWithoutExtension(String name) {
+        //  Ensure that we strip off any path info.
+        File file = new File(name);
+        name = file.getName();
+        
+        // Now remove the extension.
         int index = name.lastIndexOf('.');
         if (index > 0 && index <= name.length() - 2) {
             name = name.substring(0, index);
@@ -226,11 +233,28 @@ public final class FileUtils {
      * destination.
      *
      * @param source      The source directory or file to copy. May not be null.
-     * @param destination The destination directory or file. May not be null.
+     * @param destination The destination directory or file. May not be null. May not be
+     *                    located inside of the source directory.
      * @throws java.io.IOException If there is any problem copying the directories or
-     * files.
+     * files or if the destination is inside of the source directory.
      */
     public static void copyDirectory(File source, File destination) throws IOException {
+        requireNonNull(source, "source == null");
+        requireNonNull(destination, "destination == null");
+
+        //  Copying a directory into itself would never end.
+        if (source.isDirectory() && !sameFile(source, destination)
+                && destination.getCanonicalFile().toPath().startsWith(source.getCanonicalFile().toPath()))
+            throw new IOException("Can not copy directory \"" + source.getPath()
+                    + "\" into itself: \"" + destination.getPath() + "\".");
+
+        copyDirectoryTree(source, destination);
+    }
+
+    /**
+     * Recursively copy a directory tree or file without checking the destination.
+     */
+    private static void copyDirectoryTree(File source, File destination) throws IOException {
         if (source.isDirectory()) {
             if (!destination.exists()) {
                 boolean success = destination.mkdirs();
@@ -239,12 +263,14 @@ public final class FileUtils {
             }
 
             String files[] = source.list();
+            if (files == null)
+                throw new IOException("Could not read directory " + source);
 
             for (String file : files) {
                 File srcFile = new File(source, file);
                 File destFile = new File(destination, file);
 
-                copyDirectory(srcFile, destFile);
+                copyDirectoryTree(srcFile, destFile);
             }
         } else {
             copy(source, destination);
@@ -254,8 +280,10 @@ public final class FileUtils {
     /**
      * Attempt to rename a file from the source File location to the destination File
      * location. If the standard atomic rename fails, this method falls back on copying
-     * the file which is dangerous as it is not atomic. The fall back will not work if the
-     * source or destination is a directory and an exception is thrown in that case.
+     * the file to a temporary file next to the destination and then moving that into
+     * place. An existing destination file is never removed until its replacement is
+     * complete. The fall back will not work if the source or destination is a directory
+     * and an exception is thrown in that case.
      *
      * @param src The source file to be renamed. Upon exit, this object MAY point to the
      *            same location as "dst" or it may be left unchanged. Either way, barring
@@ -288,30 +316,64 @@ public final class FileUtils {
             dst.delete();
         }
 
-        try {
-            //  Try to use the atomic rename first.
-            boolean success = src.renameTo(dst);
-            if (!success) {
-                //  Delete the destination file, if it exists.  Then wait a second and try again.
-                if (dst.exists())
-                    dst.delete();
-                Thread.sleep(1000);
-                success = src.renameTo(dst);
+        //  Try to use the atomic rename first.
+        if (atomicMove(src, dst))
+            return;
 
-                if (!success) {
-                    //  If renaming the file doesn't work, fall back on copying it.
-                    //  This doesn't work for directories.
-                    if (!src.isFile())
-                        throw new IOException("Move failed, source is dir: \"" + src.getPath() + "\".");
-                    if (dst.isDirectory())
-                        throw new IOException("Move failed, destination is dir: \"" + dst.getPath() + "\".");
-                    copy(src, dst);
-                    src.delete();
-                }
-            }
+        //  Remove the destination if it is an empty directory (this does nothing to a
+        //  directory with contents).  Never delete an existing destination file here.
+        if (dst.isDirectory())
+            dst.delete();
+
+        //  Wait a second and try again.
+        try {
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             throw new InterruptedIOException();
         }
+        if (atomicMove(src, dst))
+            return;
+
+        //  If renaming the file doesn't work, fall back on copying it.
+        //  This doesn't work for directories.
+        if (!src.isFile())
+            throw new IOException("Move failed, source is dir: \"" + src.getPath() + "\".");
+        if (dst.isDirectory())
+            throw new IOException("Move failed, destination is dir: \"" + dst.getPath() + "\".");
+
+        File tmp = createSiblingTempFile(dst);
+        try {
+            copy(src, tmp);
+            Files.move(tmp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            tmp.delete();       //  Does nothing if the move succeeded.
+        }
+        if (!src.delete())
+            throw new IOException("Copied \"" + src.getPath() + "\" to \"" + dst.getPath()
+                    + "\", but could not delete the original.");
+    }
+
+    /**
+     * Attempt to atomically move a file, replacing any existing destination file.
+     *
+     * @return true if the file was moved, false if it was not (in which case both the
+     *         source and destination are unchanged).
+     */
+    private static boolean atomicMove(File src, File dst) {
+        try {
+            Files.move(src.toPath(), dst.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Create an empty temporary file in the same directory as the specified file so that
+     * it can be atomically moved to that file's location.
+     */
+    private static File createSiblingTempFile(File file) throws IOException {
+        return File.createTempFile("tmp", null, file.getAbsoluteFile().getParentFile());
     }
 
     /**
@@ -433,8 +495,8 @@ public final class FileUtils {
 
         int fileSize = (int)file.length();
         byte[] buffer = new byte[fileSize];
-        try (FileInputStream fis = new FileInputStream(file)) {
-            fis.read(buffer, 0, fileSize);
+        try (DataInputStream fis = new DataInputStream(new FileInputStream(file))) {
+            fis.readFully(buffer);
         }
 
         return buffer;
@@ -459,7 +521,10 @@ public final class FileUtils {
     }
 
     /**
-     * Returns a ByteBuffer that contains the contents of the specified file.
+     * Returns a ByteBuffer that contains the contents of the specified file. The returned
+     * buffer is ready to be read from (the position is 0 and the limit is the file size).
+     * To write it back out using <code>byteBuffer2File</code>, the position must first be
+     * moved to the end of the data: <code>buffer.position(buffer.limit())</code>.
      *
      * @param file The file to be read into a new ByteBuffer. May not be null.
      * @return The ByteBuffer containing the contents of the specified file.
@@ -473,8 +538,8 @@ public final class FileUtils {
 
         int fileSize = (int)file.length();
         byte[] mybytearray = new byte[fileSize];
-        try (FileInputStream fis = new FileInputStream(file)) {
-            fis.read(mybytearray, 0, fileSize);
+        try (DataInputStream fis = new DataInputStream(new FileInputStream(file))) {
+            fis.readFully(mybytearray);
         }
 
         ByteBuffer buffer = ByteBuffer.wrap(mybytearray);
@@ -484,7 +549,8 @@ public final class FileUtils {
 
     /**
      * Write the contents of a ByteBuffer, from the beginning up to the current position,
-     * to the specified file.
+     * to the specified file. Nothing is written if the position is 0. The position and
+     * limit of the buffer are not changed.
      *
      * @param buffer The buffer to be written to the file. May not be null.
      * @param file   The file to write the buffer to (it's existing contents will be
@@ -494,16 +560,14 @@ public final class FileUtils {
      */
     public static void byteBuffer2File(ByteBuffer buffer, File file) throws IOException {
         requireNonNull(file);
-        int pos = buffer.position();
-        buffer.flip();
-        byte[] mybytearray = new byte[buffer.limit()];
-        buffer.get(mybytearray);
+        ByteBuffer data = buffer.duplicate();       //  Leaves the input position & limit alone.
+        data.flip();
+        byte[] mybytearray = new byte[data.limit()];
+        data.get(mybytearray);
 
         try (FileOutputStream fos = new FileOutputStream(file)) {
             fos.write(mybytearray);
         }
-
-        buffer.position(pos);
     }
 
     /**
@@ -590,7 +654,7 @@ public final class FileUtils {
     
     /**
      * Read in an optionally GZIP compressed, delimited text file that contains a regular
-     * array of Double values.
+     * array of Double values. Blank lines at the end of the file are ignored.
      *
      * @param txtFile   The possibly GZIP compressed table file being read in.
      * @param delimiter The delimiter to use to separate columns (such as "," for commas,
@@ -612,7 +676,10 @@ public final class FileUtils {
         //  Read in the lines from the file.
         List<String> lines = readlines(txtFile);
         
+        //  Ignore any blank lines at the end of the file.
         int size = lines.size();
+        while (size > 0 && lines.get(size - 1).trim().isEmpty())
+            --size;
         int numRows = size - skiprows;
         if (numRows < 1)
             return new double[0][0];
@@ -664,20 +731,19 @@ public final class FileUtils {
 
     /**
      * Recursively deletes the directory tree indicated by the specified path. The
-     * directory and all of it's contents are deleted.
+     * directory and all of it's contents are deleted. Symbolic links are deleted, but are
+     * not followed; the files or directories that they point to are left alone.
      *
      * @param path The directory to be deleted. If a plain file is passed in rather than a
      *             directory, it is simply deleted. May not be null.
      * @return true if the directory and it's contents were successfully deleted.
      */
     public static boolean deleteDirectory(File path) {
-        if (path.exists() && path.isDirectory()) {
+        if (path.isDirectory() && !Files.isSymbolicLink(path.toPath())) {
             File[] files = path.listFiles();
-            for (File file : files) {
-                if (file.isDirectory())
+            if (files != null) {        //  null if the directory can't be read.
+                for (File file : files)
                     deleteDirectory(file);
-                else
-                    file.delete();
             }
         }
         return (path.delete());
@@ -713,32 +779,26 @@ public final class FileUtils {
         requireNonNull(src, "src == null");
         requireNonNull(dst, "dst = null");
 
-        File dst2 = dst;
-        if (sameFile(src, dst))
-            dst2 = File.createTempFile("gzip", null);
-
-        InputStream in = null;
-        OutputStream out = null;
-        try {
-
-            in = new FileInputStream(src);
-            out = new FileOutputStream(dst2);
-            gzip(in, out);
-
-        } finally {
-            if (in != null)
-                in.close();
-            if (out != null)
-                out.close();
-
-            if (dst2 != dst) {
-                //  If we used a temporary file, move it to the originally
-                //  desired location.
-                rename(dst2, dst);
-
-                //  Delete the temporary file.
-                dst2.delete();
+        if (!sameFile(src, dst)) {
+            try (InputStream in = new FileInputStream(src);
+                    OutputStream out = new FileOutputStream(dst)) {
+                gzip(in, out);
             }
+            return;
+        }
+
+        //  The change is being made in place, so write to a temporary file and only replace
+        //  the original if that succeeds.
+        File target = dst.getCanonicalFile();
+        File tmp = createSiblingTempFile(target);
+        try {
+            try (InputStream in = new FileInputStream(src);
+                    OutputStream out = new FileOutputStream(tmp)) {
+                gzip(in, out);
+            }
+            rename(tmp, target);
+        } finally {
+            tmp.delete();       //  Does nothing if the rename succeeded.
         }
     }
 
@@ -790,32 +850,26 @@ public final class FileUtils {
         requireNonNull(src, "src == null");
         requireNonNull(dst, "dst == null");
 
-        File dst2 = dst;
-        if (sameFile(src, dst))
-            dst2 = File.createTempFile("gzip", null);
-
-        InputStream in = null;
-        OutputStream out = null;
-        try {
-
-            in = new FileInputStream(src);
-            out = new FileOutputStream(dst2);
-            ungzip(in, out);
-
-        } finally {
-            if (in != null)
-                in.close();
-            if (out != null)
-                out.close();
-
-            if (dst2 != dst) {
-                //  If we used a temporary file, move it to the originally
-                //  desired location.
-                rename(dst2, dst);
-
-                //  Delete the temporary file.
-                dst2.delete();
+        if (!sameFile(src, dst)) {
+            try (InputStream in = new FileInputStream(src);
+                    OutputStream out = new FileOutputStream(dst)) {
+                ungzip(in, out);
             }
+            return;
+        }
+
+        //  The change is being made in place, so write to a temporary file and only replace
+        //  the original if that succeeds.
+        File target = dst.getCanonicalFile();
+        File tmp = createSiblingTempFile(target);
+        try {
+            try (InputStream in = new FileInputStream(src);
+                    OutputStream out = new FileOutputStream(tmp)) {
+                ungzip(in, out);
+            }
+            rename(tmp, target);
+        } finally {
+            tmp.delete();       //  Does nothing if the rename succeeded.
         }
     }
 
@@ -823,7 +877,8 @@ public final class FileUtils {
      * Copy a file to the specified destination directory while decompressing the GZIP
      * file. The source file is not modified. A new file is created in the destination
      * directory that has the same name as the source file, but without the ".gz"
-     * extension (if there is one).
+     * extension (if there is one). An exception is thrown if that would overwrite the
+     * source file.
      *
      * @param src     The source file GZIP file. May not be null.
      * @param destDir The directory to copy the uncompressed file into. May not be null.
@@ -841,6 +896,10 @@ public final class FileUtils {
             dst = new File(destDir, src.getName().substring(0, len - 3));
         } else
             dst = new File(destDir, name);
+
+        //  Opening the output would erase the source if they are the same file.
+        if (sameFile(src, dst))
+            throw new IOException("The source and destination are the same file: \"" + src.getPath() + "\".");
 
         InputStream in = null;
         OutputStream out = null;

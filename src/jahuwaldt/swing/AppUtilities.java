@@ -964,9 +964,10 @@ public class AppUtilities {
                     null, initialValue);
             if (output != null) {
                 try {
-                    value = Integer.valueOf(output);
-                    if (value < lowerBound || value > upperBound)
+                    int entered = Integer.valueOf(output);
+                    if (entered < lowerBound || entered > upperBound)
                         throw new NumberFormatException();
+                    value = entered;		//	Only an acceptable value is ever returned.
                     break;
                 } catch (NumberFormatException e) {
                     Toolkit.getDefaultToolkit().beep();
@@ -1013,7 +1014,7 @@ public class AppUtilities {
             File dirFile = new File(directory);
             if (!dirFile.isDirectory())
                 directory = dirFile.getParent();
-            if (new File(directory).exists())
+            if (directory != null && new File(directory).exists())
                 fd.setDirectory(directory);
         }
 
@@ -1026,11 +1027,16 @@ public class AppUtilities {
 
         fd.setVisible(true);
         String fileName = fd.getFile();
+        String dirName = fd.getDirectory();
+        
+        //  Don't leak the frame we created just to own the dialog.
+        if (parent == null)
+            frame.dispose();
 
         if (fileName != null) {
 
             //  Create the file reference to the chosen file.
-            File chosenFile = new File(fd.getDirectory(), fileName);
+            File chosenFile = new File(dirName, fileName);
 
             return chosenFile;
         }
@@ -1080,14 +1086,21 @@ public class AppUtilities {
             if (filter != null)
                 fd.setFilenameFilter(filter);
 
-            fd.setVisible(true);
+            try {
+                fd.setVisible(true);
+            } finally {
+                System.setProperty("apple.awt.fileDialogForDirectories", "false");
+            }
             String fileName = fd.getFile();
 
             if (fileName != null)
                 //  The user has chosen a directory.
                 theFile = new File(fd.getDirectory(), fileName);
+            
+            //  Don't leak the frame we created just to own the dialog.
+            if (parent == null)
+                frame.dispose();
 
-            System.setProperty("apple.awt.fileDialogForDirectories", "false");
 
         } else {
             //  Use the Java Swing file chooser.
@@ -1183,7 +1196,7 @@ public class AppUtilities {
                 extension = "." + extension;
 
             String fileName = theFile.getName();
-            if (!fileName.toLowerCase().endsWith(extension)) {
+            if (!fileName.toLowerCase().endsWith(extension.toLowerCase())) {
                 //  Create a new file reference including the extension.
                 theFile = new File(theFile.getParent(), fileName + extension);
 

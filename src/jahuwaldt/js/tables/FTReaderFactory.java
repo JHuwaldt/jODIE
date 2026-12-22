@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -85,6 +83,10 @@ public final class FTReaderFactory {
      * read the data in the specified input stream.
      *
      * @param inputStream An input stream to the file that a reader is to be returned for.
+     *                    If this is a <code>BufferedInputStream</code>, it is left positioned
+     *                    at its start so that it can be passed to the returned reader.
+     *                    Any other stream is wrapped in a buffer and is left in an
+     *                    undefined position.
      * @param pathName    The path or file name for the file that a reader is to be
      *                    returned for.
      * @return A reader that is appropriate for the specified file, or <code>null</code>
@@ -102,8 +104,8 @@ public final class FTReaderFactory {
         BufferedInputStream input;
 
         try {
-            //  Wrap input stream in a buffered stream.
-            input = new BufferedInputStream(inputStream);
+            //  Use the stream as is if it is already buffered, otherwise wrap it in a buffered stream.
+            input = (inputStream instanceof BufferedInputStream ? (BufferedInputStream)inputStream : new BufferedInputStream(inputStream));
             String name = new File(pathName).getName();
 
             //  Loop through all the available readers and see if any of them will work.
@@ -117,6 +119,7 @@ public final class FTReaderFactory {
 
                 //  If the reader is certain it can read the data, use it.
                 if (canReadFile == FTableReader.YES) {
+                    input.reset();      //  Leave the stream positioned at its start.
                     FastTable.recycle(list);
                     return reader;
                 }

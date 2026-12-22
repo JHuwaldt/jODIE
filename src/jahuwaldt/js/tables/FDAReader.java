@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -69,6 +67,12 @@ public class FDAReader implements FTableReader {
      * format file.
      */
     private static final int NUM_DIGITS = 14;
+
+    /**
+     * The read-ahead limit used when marking the stream to skip comments and blank lines
+     * between tables.
+     */
+    private static final int MARK_LIMIT = 1048576;
 
     /**
      * Returns a string representation of the object. This will return a brief description
@@ -133,7 +137,7 @@ public class FDAReader implements FTableReader {
 
             //  Skip any blank lines
             String line = lnr.readLine();
-            while (line != null && !line.trim().equals(""))
+            while (line != null && line.trim().equals(""))
                 line = lnr.readLine();
 
             //  If the file starts with *FDHS, then we've got the right type.
@@ -193,7 +197,7 @@ public class FDAReader implements FTableReader {
             FTableList db = FTableList.newInstance();
 
             // Loop over all the tables in the file, reading them in one after the other.
-            reader.mark(10240);
+            reader.mark(MARK_LIMIT);
             Text aLine = readLineNoComments(reader);
             while (aLine != null) {
                 reader.reset();
@@ -201,7 +205,7 @@ public class FDAReader implements FTableReader {
                 db.add(table);
 
                 //  Is there another table?
-                reader.mark(10240);
+                reader.mark(MARK_LIMIT);
                 aLine = readLineNoComments(reader);
             }
 
@@ -216,6 +220,8 @@ public class FDAReader implements FTableReader {
     /**
      * Method for writing out all the data stored in the specified list of
      * {@link Float64Table} objects to the specified output stream in FDA format.
+     * Note that FDA files use fixed-width number fields (about 8 significant digits), so
+     * values are rounded when written and a round trip is not exact.
      *
      * @param output The output stream to which the data is to be written.
      * @param tables The list of {@link Float64Table} objects to be written out.
@@ -295,6 +301,12 @@ public class FDAReader implements FTableReader {
 
         // Start filling in some variables.
         int numDims = names.size() - 1;
+        if (numDims < 1) {
+            FastTable.recycle(names);
+            FastTable.recycle(comments);
+            TextTokenizer.recycle(tokenizer);
+            throw new IOException(format(RESOURCES.getString("parseErrMsg"), reader.getLineNumber()));
+        }
         Text tblName = names.get(0);
         FastTable<Text> indepNames = FastTable.newInstance();
         for (int j = numDims - 1; j >= 0; --j)
@@ -320,7 +332,7 @@ public class FDAReader implements FTableReader {
         aLine = readLineKeepingComments(reader, comments);
         if (aLine == null)
             throw new IOException(format(RESOURCES.getString("EOFErrMsg"), reader.getLineNumber()));
-        tokenizer.setText(aLine);
+        tokenizer.setText(splitFixedFields(aLine));
 
         // *** Read in the breakpoints.
         // Read in breakpoints for each independent variable.
@@ -416,7 +428,7 @@ public class FDAReader implements FTableReader {
                     Text aLine = readLineNoComments(reader);
                     if (aLine == null)
                         throw new IOException(format(RESOURCES.getString("EOFErrMsg"), reader.getLineNumber()));
-                    tokenizer.setText(aLine);
+                    tokenizer.setText(splitFixedFields(aLine));
                 }
                 Text token = tokenizer.nextToken().trim();
                 Float64 fvalue = Float64.valueOf(token);
@@ -476,7 +488,9 @@ public class FDAReader implements FTableReader {
             Float64NDimArray depData, int length) throws IOException {
 
         Text aLine = readLineNoComments(reader);
-        TextTokenizer tokenizer = TextTokenizer.valueOf(aLine);
+        if (aLine == null)
+            throw new IOException(format(RESOURCES.getString("EOFErrMsg"), reader.getLineNumber()));
+        TextTokenizer tokenizer = TextTokenizer.valueOf(splitFixedFields(aLine));
 
         // Loop over all the breakpoints in the last independent (the array) and read in the array.
         for (int j = 0; j < length; ++j) {
@@ -485,7 +499,9 @@ public class FDAReader implements FTableReader {
                 if (!tokenizer.hasMoreTokens()) {
                     //  Read in more data.
                     aLine = readLineNoComments(reader);
-                    tokenizer.setText(aLine);
+                    if (aLine == null)
+                        throw new IOException(format(RESOURCES.getString("EOFErrMsg"), reader.getLineNumber()));
+                    tokenizer.setText(splitFixedFields(aLine));
                 }
                 Text token = tokenizer.nextToken();
                 double value = TypeFormat.parseDouble(token);
@@ -497,7 +513,7 @@ public class FDAReader implements FTableReader {
                 for (int i = 0; i < indep.size(); ++i) {
                     if (i != 0)
                         msg.append("][");
-                    msg.append(indep.get(i).toString());
+                    msg.append(String.valueOf(indep.get(i)));
                 }
                 msg.append("]");
                 throw new IOException(format(RESOURCES.getString("fdaMissingDepDataMsg"), msg.toString(), reader.getLineNumber()), e);
@@ -506,7 +522,7 @@ public class FDAReader implements FTableReader {
                 for (int i = 0; i < indep.size(); ++i) {
                     if (i != 0)
                         msg.append("][");
-                    msg.append(indep.get(i).toString());
+                    msg.append(String.valueOf(indep.get(i)));
                 }
                 msg.append("]");
                 throw new IOException(format(RESOURCES.getString("fdaParseDepDataMsg"), msg.toString(), reader.getLineNumber()), e);
@@ -514,6 +530,55 @@ public class FDAReader implements FTableReader {
         }
 
         TextTokenizer.recycle(tokenizer);
+    }
+
+    /**
+     * FDA numbers are written in fixed width fields of {@link #NUM_DIGITS} characters. A number
+     * that fills its field has no space between it and the next number, so a
+     * whitespace delimited token may actually be two or more numbers run together.
+     * This method puts a space between them. Fields are right justified, so tokens
+     * are split from the right.
+     *
+     * @param line The line of numbers to be split.
+     * @return The line with a space inserted wherever fixed width fields ran together.
+     */
+    private static Text splitFixedFields(Text line) {
+        String str = line.toString();
+        StringBuilder out = null;
+        int n = str.length();
+        int i = 0;
+        while (i < n) {
+            if (Character.isWhitespace(str.charAt(i))) {
+                if (out != null)
+                    out.append(str.charAt(i));
+                ++i;
+                continue;
+            }
+            int end = i;
+            while (end < n && !Character.isWhitespace(str.charAt(end)))
+                ++end;
+            if (end - i > NUM_DIGITS) {
+                if (out == null) {
+                    out = new StringBuilder(n + 8);
+                    out.append(str, 0, i);
+                }
+                int extra = (end - i) % NUM_DIGITS;
+                int start = i;
+                if (extra > 0) {
+                    out.append(str, start, start + extra).append(' ');
+                    start += extra;
+                }
+                for (; start < end; start += NUM_DIGITS) {
+                    out.append(str, start, start + NUM_DIGITS);
+                    if (start + NUM_DIGITS < end)
+                        out.append(' ');
+                }
+            } else if (out != null) {
+                out.append(str, i, end);
+            }
+            i = end;
+        }
+        return (out != null ? Text.valueOf(out.toString()) : line);
     }
 
     /**
@@ -584,11 +649,14 @@ public class FDAReader implements FTableReader {
         }
 
         // Write out the table name and independent variable names.
-        Text.valueOf(table.getName()).print(output);
+        output.write(TRUtils.replaceIllegalChars(table.getName(), " \t\r\n"));
         output.write(space);
+        //  The names are written in the reverse order of the table's independents (the
+        //  same order as the number of breakpoints below, and the reverse of what the reader
+        //  expects to find in the file).
         List<Text> indepNames = table.getIndepNames();
-        for (Text name : indepNames) {
-            name.print(output);
+        for (int i = indepNames.size() - 1; i >= 0; --i) {
+            output.write(TRUtils.replaceIllegalChars(indepNames.get(i), " \t\r\n"));
             output.write(space);
         }
 
