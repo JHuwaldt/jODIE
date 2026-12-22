@@ -40,10 +40,3 @@ OTIS is export restricted. A locally built `FORTRAN/odie` may be present for tes
 - With more than about 3045 breakpoints in one variable ODIE silently writes no plot.
 - Plot file results come in a fixed order (first variable fastest), and are placed by position.
 
-## `src/jahuwaldt/**` is a synchronized copy of the shared library
-
-Everything under `src/jahuwaldt/` except `jodie/` is a subset of `/Users/jhuwaldt/Programming/Java/jahuwaldt-java-lib` (its own git repository). Fix bugs in the library and copy the file here (the `synch-java-lib` skill; use `src/jahuwaldt` rather than `java/src`), never only one side.
-
-## Version control
-
-Git (`main`, GitHub `JHuwaldt/jODIE`), converted from Subversion with its history; each converted commit ends with `SVN-Revision: N`. Don't commit or push unless asked.
