@@ -6,6 +6,10 @@
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
     <property name="lib" location="lib"/> <!-- local libraries linked against -->
+    <property name="test" location="test"/> <!-- JUnit 5 test source folder -->
+    <property name="bin.test" location="bin-test"/> <!-- compiled tests -->
+    <property name="lib.test" location="lib-test"/> <!-- JUnit 5 console launcher (not merged into the jar) -->
+    <property name="test.odie" location="FORTRAN/odie"/> <!-- ODIE executable for the tests (optional) -->
     <property name="dist" value="dist"/> <!-- build product location -->
     <property name="resources" location="resources"/> <!-- location of general java resources -->
     <property name="resources_macosx" location="resources_macosx"/> <!-- location of MacOS specific resources -->
@@ -46,15 +50,47 @@
 
     <target name="jar" depends="compile" description="Build jar">
         <mkdir dir="${jars}"/>
-        <jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest">
+        <jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest" duplicate="preserve">
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
-            <fileset dir="${src}/" excludes="*/.java"/>
+            <fileset dir="${src}/" excludes="**/*.java"/>
             <!-- Merge library jars into final jar file -->
             <zipgroupfileset refid="lib.jars"/>
         </jar>
     </target>
     
+    <!-- Compile and run the JUnit 5 tests. They run against the compiled classes in bin/ and
+         the .properties files in src/ and resources/. Nothing here goes into the jar. -->
+    <target name="test" depends="compile" description="Run the JUnit 5 tests">
+        <mkdir dir="${bin.test}"/>
+        <javac srcdir="${test}" destdir="${bin.test}" encoding="UTF-8"
+               source="11" target="11" includeAntRuntime="no" debug="true">
+            <classpath>
+                <pathelement location="${bin}"/>
+                <path refid="lib.path"/>
+                <fileset dir="${lib.test}" includes="*.jar"/>
+            </classpath>
+        </javac>
+        <java classname="org.junit.platform.console.ConsoleLauncher" fork="true" failonerror="true">
+            <jvmarg value="-Dapple.awt.UIElement=true"/>
+            <jvmarg value="-Dtest.sampleDir=${basedir}/Sample Data"/>
+            <jvmarg value="-Dtest.odie=${test.odie}"/>
+            <classpath>
+                <pathelement location="${bin.test}"/>
+                <pathelement location="${bin}"/>
+                <pathelement location="${src}"/>
+                <pathelement location="${resources}"/>
+                <path refid="lib.path"/>
+                <fileset dir="${lib.test}" includes="*.jar"/>
+            </classpath>
+            <arg value="execute"/>
+            <arg value="--scan-class-path"/>
+            <arg value="${bin.test}"/>
+            <arg value="--details=tree"/>
+            <arg value="--disable-banner"/>
+        </java>
+    </target>
+
     <target name="run-jar" depends="jar">
         <java jar="${jars}/${ant.project.name}.jar" fork="true">
         </java>
@@ -152,6 +188,7 @@
     
     <target name="clean" description="Remove build and dist directories">
         <delete dir="${bin}"/>
+        <delete dir="${bin.test}"/>
         <delete dir="${jars}"/>
         <delete dir="${basedir}/${dist}/${dispName}.app"/>
         <delete includeemptydirs="true">

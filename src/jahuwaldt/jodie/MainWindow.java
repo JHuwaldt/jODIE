@@ -41,6 +41,7 @@ import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.*;
+import javolution.text.Text;
 import javax.swing.border.EmptyBorder;
 
 /**
@@ -107,10 +108,19 @@ public class MainWindow extends JFrame {
         this.setJMenuBar(menuBar);
 
         //	Register a quit listener so that the user can save unsaved changes before the application quits.
-        MDIApplication.addQuitListener(new QuitListener() {
+        final QuitListener quitListener = new QuitListener() {
             @Override
             public boolean quit() {
                 return handleQuit();
+            }
+        };
+        MDIApplication.addQuitListener(quitListener);
+
+        //  Drop the quit listener when this window closes, or the closed window is never freed.
+        this.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                MDIApplication.removeQuitListener(quitListener);
             }
         });
 
@@ -284,9 +294,12 @@ public class MainWindow extends JFrame {
                         //	Attempt to read in the data file.
                         FTableList newDB = readData(MainWindow.this, theFile, false, MDIApplication.getInstance().getResourceBundle());
 
-                        //	Add the newly read in tables to this window's display.
-                        addNewTables(newDB);
-                        addedCount = newDB.size();
+                        //	Add the newly read in tables to this window's display. An unreadable file
+                        //	has already been reported to the user and is skipped.
+                        if (newDB != null) {
+                            addNewTables(newDB);
+                            addedCount += newDB.size();
+                        }
                     }
                 }
 
@@ -510,11 +523,12 @@ public class MainWindow extends JFrame {
                 }
 
                 //	Export the data.
-                exportData(selectionIndices, reader, chosenFile);
+                if (exportData(selectionIndices, reader, chosenFile)) {
 
-                //	Store off the path reference for later use.
-                fileRef = chosenFile;
-                guiApp.getPreferences().setLastPath(chosenFile.getParent());
+                    //	Store off the path reference for later use.
+                    fileRef = chosenFile;
+                    guiApp.getPreferences().setLastPath(chosenFile.getParent());
+                }
             }
 
         }
@@ -526,8 +540,9 @@ public class MainWindow extends JFrame {
          * @param selection A list of the indices of the selected tables to be saved.
          * @param writer    The FTableReader to use to write out the data.
          * @param theFile   Reference to the file path where the file should be written.
+         * @return <code>true</code> if the file was written, <code>false</code> if not.
          */
-        private void exportData(int[] selection, FTableReader writer, File theFile) {
+        private boolean exportData(int[] selection, FTableReader writer, File theFile) {
 
             // Create a new table database containing only the selected tables.
             FTableList theTables = FTableList.newInstance();
@@ -537,16 +552,20 @@ public class MainWindow extends JFrame {
             // Copy over the notes.
             theTables.addAllNotes(allTables.getAllNotes());
 
-            try (OutputStream output = new FileOutputStream(theFile)) {
-                // Write out the selected tables using the specified writer.
-                writer.write(output, theTables);
+            try {
+                writeFileSafely(writer, theTables, theFile);
+                return true;
 
-            } catch (IOException | ArrayIndexOutOfBoundsException ex) {
-                theFile.delete();
+            } catch (Exception ex) {
+                //  Anything a writer throws (not only I/O errors) is reported to the user.
                 LOGGER.log(Level.SEVERE, null, ex);
                 ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-                JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(), resBundle.getString("ioErrorTitle"),
+                String msg = ex.getMessage();
+                if (msg == null || msg.isEmpty())
+                    msg = ex.toString();
+                JOptionPane.showMessageDialog(MainWindow.this, msg, resBundle.getString("ioErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
+                return false;
             }
         }
 
@@ -637,6 +656,12 @@ public class MainWindow extends JFrame {
                     String label = createListEntrtyLabel(newTable);
                     listModel.addElement(label);
                 }
+
+                //  Keep the notes from the newly added file too (but not ones we already have).
+                for (Text note : newDB.getAllNotes()) {
+                    if (!allTables.getAllNotes().contains(note))
+                        allTables.addNote(note);
+                }
             }
 
             // Update the display.
@@ -702,9 +727,14 @@ public class MainWindow extends JFrame {
             JOptionPane.showMessageDialog(parent,
                     MessageFormat.format(resBundle.getString("fileNotFoundMsg"), theFile.getName()),
                     resBundle.getString("fileNotFoundTitle"), JOptionPane.ERROR_MESSAGE);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
+            //  A reader may fail with an unchecked exception when a file is not what it expected
+            //  (for example a short line), so any failure is reported the same way.
             LOGGER.log(Level.SEVERE, null, e);
-            JOptionPane.showMessageDialog(parent, e.getMessage(), resBundle.getString("ioErrorTitle"),
+            String msg = (e instanceof RuntimeException ? null : e.getMessage());
+            if (msg == null || msg.isEmpty())
+                msg = MessageFormat.format(resBundle.getString("readerFailed"), theFile.getName());
+            JOptionPane.showMessageDialog(parent, msg, resBundle.getString("ioErrorTitle"),
                     JOptionPane.ERROR_MESSAGE);
         } finally {
             //  Make sure we close the stream no matter what happens.
@@ -936,4 +966,35 @@ public class MainWindow extends JFrame {
         }
     }
 
+    /**
+     * Write a list of tables to a file without ever damaging an existing file. The tables are
+     * first written to a temporary file in the same folder. Only if that succeeds is the
+     * temporary file moved over the destination. If anything goes wrong, the temporary
+     * file is removed and the destination is left as it was.
+     *
+     * @param writer The FTableReader to use to write out the data.
+     * @param tables The tables to be written.
+     * @param dest   The file to be written.
+     * @throws IOException If the file could not be written.
+     */
+    static void writeFileSafely(FTableReader writer, FTableList tables, File dest) throws IOException {
+        File dir = dest.getAbsoluteFile().getParentFile();
+        File temp = File.createTempFile(".jodie", ".tmp", dir);
+        try {
+            try (OutputStream output = new BufferedOutputStream(new FileOutputStream(temp))) {
+                writer.write(output, tables);
+            } catch (RuntimeException e) {
+                //  Writers can fail with unchecked exceptions (such as bad array indices).
+                throw new IOException(e.getMessage() != null ? e.getMessage() : e.toString(), e);
+            }
+            try {
+                java.nio.file.Files.move(temp.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                java.nio.file.Files.move(temp.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            temp.delete();      //  Does nothing if the temp file was moved.
+        }
+    }
 }

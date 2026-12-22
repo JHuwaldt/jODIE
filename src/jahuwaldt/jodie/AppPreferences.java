@@ -1,7 +1,6 @@
 package jahuwaldt.jodie;
 
 import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.io.StreamGobbler;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.EscapeJDialog;
 import jahuwaldt.swing.MDIApplication;
@@ -9,13 +8,14 @@ import java.awt.*;
 import java.awt.event.*;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.concurrent.TimeUnit;
 import java.util.prefs.Preferences;
 import javax.swing.*;
 
@@ -113,7 +113,13 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     @Override
     public String get(String key) {
-        return prefs.get(key, null);
+        String value = prefs.get(key, null);
+
+        //  Use the copy of ODIE found on the search path if the user hasn't chosen one.
+        if (value == null && ODIEPATH.equals(key) && new File(odiePath_default).isFile())
+            value = odiePath_default;
+
+        return value;
     }
 
     /**
@@ -341,54 +347,6 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     }
 
     /**
-     * Method that executes the specified command as a separate process and returns a list
-     * containing the output to standard out and standard error for that process.
-     *
-     * @param cmds The array of commands and arguments to run in the system's command
-     *      shell (Unix "sh" or DOS cmd.exe shell).
-     * @param dir The working directory for the process to run in.
-     * @param wait Wait for the command to complete before returning if true. Return after
-     *      a short pause if false.
-     * @return A list of strings that represent the combination of standard out and
-     *      standard error from the process.
-     * @throws IOException if there is any I/O error.
-     * @throws InterruptedException if the current thread is interrupted by another thread
-     *      while it is waiting.
-     */
-    private static List<String> runCommand(List<String> cmds, File dir, boolean wait) throws IOException, InterruptedException {
-        ProcessBuilder pb = new ProcessBuilder(cmds);
-        pb = pb.redirectErrorStream(true);
-        pb = pb.directory(dir);
-
-        if (!AppUtilities.isWindows()) {
-            //	Add more directories to the search path where commands might be found.
-            //	Java apps on MacOS have only the default system path and not the user path,
-            //	so this is necessary on that platform and harmless on other Unix type systems.
-            Map<String, String> env = pb.environment();
-            String path = env.get("PATH");
-            env.put("PATH", path + ":/usr/local/bin:/opt/local/bin:/sw/bin:/opt/homebrew/bin:~/bin:.");
-        }
-
-        Process proc = pb.start();			//	Start the process.
-
-        //	Collect the output from the process.
-        StreamGobbler stdout = new StreamGobbler(proc.getInputStream(), "OUTPUT");
-        stdout.start();
-        if (wait)
-            proc.waitFor();
-        else
-            Thread.sleep(1000 * 2);	//	Sleep this thread for a couple of seconds.
-
-        //  Collect the output as a list and return it.
-        stdout.join(3000);
-        stdout.close();
-        proc.destroy();
-        List<String> messages = stdout.getLines();
-
-        return messages;
-    }
-
-    /**
      * Method that, on UNIX platforms ONLY, uses the "which" command to locate the
      * specified executable on the search path.
      *
@@ -398,47 +356,31 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      * found.
      */
     private static String findExecutablePath(String name, String defaultPath) {
-        //  Assumes we have a UNIX-like system.
-        List<String> cmds = new ArrayList();
-        cmds.add("which");
-        cmds.add(name);
-        File dir = new File(System.getProperty("user.dir"));
         try {
-            List<String> output = runCommand(cmds, dir, false);
-            if (!output.isEmpty()) {
-                String line = output.get(0);
-                if (!line.contains("No such file")) {
-                    return line;
+            ProcessBuilder pb = new ProcessBuilder("which", name);
+
+            //	Java apps on MacOS have only the default system path and not the user path,
+            //	so add the usual places; this is harmless on other Unix type systems.
+            Map<String, String> env = pb.environment();
+            env.put("PATH", env.get("PATH") + ":/usr/local/bin:/opt/local/bin:/sw/bin:/opt/homebrew/bin:"
+                    + System.getProperty("user.home") + "/bin");
+
+            Process proc = pb.start();
+            if (proc.waitFor(5, TimeUnit.SECONDS) && proc.exitValue() == 0) {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream()))) {
+                    String line = reader.readLine();
+                    if (line != null)
+                        return line;
                 }
             }
-        } catch (Exception ignore) { }
-        
-        return defaultPath;
-    }
+            proc.destroy();
 
-    /**
-     * Returns true if this system has the required programs on the search path.
-     */
-    public boolean hasODIE() {
-
-        try {
-            File dir = new File(System.getProperty("user.dir"));
-
-            //  Look for ODIE
-            List<String> cmds = new ArrayList();
-            cmds.add(getODIEPath());
-            List<String> output = runCommand(cmds, dir, false);
-            if (output.size() < 3)
-                return false;
-            String line = output.get(2);
-            if (!line.contains("Odie")) {
-                return false;
-            }
-
-        } catch (Exception e) {
-            return false;
+        } catch (IOException e) {
+            //  There is no "which" command; use the default.
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
 
-        return true;
+        return defaultPath;
     }
 }

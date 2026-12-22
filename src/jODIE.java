@@ -74,6 +74,15 @@ public class jODIE implements MainApp {
      */
     public static void main(final String[] args) {
 
+        //  Handle the options that only print something, before there is any GUI.
+        if (argumentStartsWith(args, "-h") || argumentStartsWith(args, "--help"))
+            printHelpAndDie();
+        if (argumentStartsWith(args, "-v")) {
+            System.out.println("jODIE version " + RESBUNDLE.getString("appVersion"));
+            if (argumentsWithoutOptions(args).isEmpty())
+                System.exit(0);
+        }
+
         // Schedule a job for the event-dispatching thread:
         // creating and showing this application's GUI.
         javax.swing.SwingUtilities.invokeLater(new Runnable() {
@@ -147,6 +156,7 @@ public class jODIE implements MainApp {
 
         //	Load in the user preferences.
         prefs = new AppPreferences();
+        MDIApplication.setPreferences(prefs);
 
         // Check the configuration.
         boolean setPrefs = checkPathPreference(AppPreferences.ODIEPATH, "ODIE");
@@ -155,15 +165,6 @@ public class jODIE implements MainApp {
 
         //	Return a list of arguments without the options.
         List<String> argsNoOptions = argumentsWithoutOptions(args);
-
-        if (argumentStartsWith(args, "-h") || argumentStartsWith(args, "--help"))
-            printHelpAndDie();
-
-        if (argumentStartsWith(args, "-v")) {
-            System.out.print("jODIE version ");
-            System.out.println(RESBUNDLE.getString("appVersion"));
-            System.out.println();
-        }
 
         //	Create an instance of the application window using the supplied data file.
         if (!argsNoOptions.isEmpty()) {
@@ -210,7 +211,7 @@ public class jODIE implements MainApp {
      * Returns true if any of the arguments starts with the specified string (ignoring
      * case).
      */
-    private boolean argumentStartsWith(String[] args, String value) {
+    private static boolean argumentStartsWith(String[] args, String value) {
         value = value.toLowerCase();
         int length = args.length;
         for (int i = 0; i < length; ++i) {
@@ -224,37 +225,14 @@ public class jODIE implements MainApp {
      * Takes the input list of arguments and strips out any arguments that are options
      * (i.e.: start with "-").
      */
-    private List<String> argumentsWithoutOptions(String[] args) {
-        List<String> list = new ArrayList();
+    private static List<String> argumentsWithoutOptions(String[] args) {
+        List<String> list = new ArrayList<>();
         int length = args.length;
         for (int i = 0; i < length; ++i) {
             if (!args[i].startsWith("-"))
                 list.add(args[i]);
-
-            //	Skip the next argument if this one starts with "--".
-            if (args[i].startsWith("--"))
-                ++i;
         }
         return list;
-    }
-
-    /**
-     * Return the index to the argument that starts with the specified value (ignoring
-     * case).
-     *
-     * @param args The list of all the arguments.
-     * @param value The value we are looking for.
-     * @return the index to the argument that starts with the specified value ignoring
-     *      case or -1 if none could be found.
-     */
-    private int argumentIndex(String[] args, String value) {
-        value = value.toLowerCase();
-        int length = args.length;
-        for (int i = 0; i < length; ++i) {
-            if (args[i].toLowerCase().startsWith(value))
-                return i;
-        }
-        return -1;
     }
 
     /**

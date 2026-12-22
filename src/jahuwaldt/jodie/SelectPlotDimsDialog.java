@@ -360,16 +360,24 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         //	Copy the selected elements to the output table.
         int[] selected = availTable.getSelectedRows();
         int numSelected = selected.length;
+        if (numSelected == 0)
+            return;
 
+        //  Add them in the order they are listed.
         for (int i = 0; i < numSelected; ++i) {
-            Integer element = availElements.get(selected[i]);
-            selElements.add(element);
+            selElements.add(availElements.get(selected[i]));
             selRowData.add(availTable.getValueAt(selected[i], 0));
+        }
+
+        //  Remove them from the highest row down, so the rows still to be removed don't move.
+        for (int i = numSelected - 1; i >= 0; --i) {
             availElements.remove(selected[i]);
             availRowData.remove(selected[i]);
         }
 
-        //	Update the output table's UI.
+        //  Update the output table's UI. The old selection no longer refers to the same rows.
+        availTable.clearSelection();
+        selectedTable.clearSelection();
         selectedTable.revalidate();
         availTable.revalidate();
 
@@ -390,6 +398,10 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         availElements.clear();
         availRowData.clear();
 
+        availTable.clearSelection();
+        selectedTable.clearSelection();
+        availTable.clearSelection();
+        selectedTable.clearSelection();
         selectedTable.revalidate();
         availTable.revalidate();
 
@@ -403,15 +415,22 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         //	Get a list of all the selected rows in the table.
         int[] selected = selectedTable.getSelectedRows();
         int numSelected = selected.length;
+        if (numSelected == 0)
+            return;
 
         for (int i = 0; i < numSelected; ++i) {
-            Integer element = selElements.get(i);
-            availElements.add(element);
-            availRowData.add((String) selectedTable.getValueAt(i, 0));
+            availElements.add(selElements.get(selected[i]));
+            availRowData.add((String)selectedTable.getValueAt(selected[i], 0));
+        }
+
+        //  Remove them from the highest row down, so the rows still to be removed don't move.
+        for (int i = numSelected - 1; i >= 0; --i) {
             selElements.remove(selected[i]);
             selRowData.remove(selected[i]);
         }
 
+        availTable.clearSelection();
+        selectedTable.clearSelection();
         selectedTable.revalidate();
         availTable.revalidate();
     }
@@ -431,6 +450,10 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         selElements.clear();
         selRowData.clear();
 
+        availTable.clearSelection();
+        selectedTable.clearSelection();
+        availTable.clearSelection();
+        selectedTable.clearSelection();
         selectedTable.revalidate();
         availTable.revalidate();
     }

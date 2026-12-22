@@ -30,10 +30,13 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
 import javax.swing.*;
 import javolution.util.FastTable;
 import org.jfree.chart.ChartFactory;
@@ -178,7 +181,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		
         _rightButton = new JButton(resBundle.getString("rightBtnText"));
         _rightButton.setToolTipText(resBundle.getString("rightBtnToolTip"));
-		_rightButton.setEnabled(_origTbl.getDimensions() > 2);
+		_rightButton.setEnabled(false);     //  Enabled by updateStepButtons().
 		_rightButton.setHorizontalAlignment(SwingConstants.CENTER);
 		_rightButton.addActionListener(new ActionListener() {
             @Override
@@ -238,6 +241,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
             _rightButton.setEnabled(false);
             fullRightBtn.setEnabled(false);
 		}
+        updateStepButtons();
 		if (_origTbl.getDimensions() < 2) {
             xPlotBtn.setEnabled(false);
 		}
@@ -301,6 +305,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 			
             //	Have the window re-configure itself.
 			validate();
+            updateStepButtons();
 		
 		} catch( NoSuchMethodException e ) {
 			System.err.println( "Menu action listener method not found!" );
@@ -368,16 +373,19 @@ public class TablePlotWindow extends AbstractPlotWindow {
             //  Create the original (uninterpolated) set of curves.
             Float64Vector xArr = origTbl.getBreakpoints(dimOrder[dim - 1]);
 			int numD2BrkPoints = d2BrkPoints.getDimension();
+
+            //  Labels for the 2nd independent. A series name must be unique.
+            String[] labels = uniqueLabels(d2BrkPoints, nf);
 			for (int i=0; i < numD2BrkPoints; ++i) {
 				index.set(dimOrder[dim - 2], Integer64.valueOf(i));			//	index[dimOrder[dim - 2]] = i;
-				String runName = indepName2 + " = " + nf.format(d2BrkPoints.getValue(i));
+				String runName = indepName2 + " = " + labels[i];
 				runList.addSeries(createRun(origTbl, runName, xArr, index, dimOrder, undefined));
 			}
             
             //  Create the interpolated curves from the ODIE output table.
             for (int i=0; i < numD2BrkPoints; ++i) {
 				index.set(dimOrder[dim - 2], Integer64.valueOf(i));			//	index[dimOrder[dim - 2]] = i;
-                String runName = indepName2 + "_odie = " + nf.format(d2BrkPoints.getValue(i));
+                String runName = indepName2 + "_odie = " + labels[i];
                 runList.addSeries(createInterpRun(origTbl, interpTbl, runName, index, dimOrder, undefined));
             }
 		}
@@ -443,6 +451,26 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		return chart;
 	}
 
+
+    /**
+     * Format a set of breakpoints so that no two look the same. Breakpoints that look the
+     * same when rounded are given all their digits, and if they really are the same value,
+     * a number.
+     */
+    static String[] uniqueLabels(Float64Vector breakpoints, NumberFormat nf) {
+        String[] labels = new String[breakpoints.getDimension()];
+        Set<String> used = new HashSet<>();
+        for (int i = 0; i < labels.length; ++i) {
+            String label = nf.format(breakpoints.getValue(i));
+            if (!used.add(label)) {
+                label = BigDecimal.valueOf(breakpoints.getValue(i)).toPlainString();
+                while (!used.add(label))
+                    label += " (" + (i + 1) + ")";
+            }
+            labels[i] = label;
+        }
+        return labels;
+    }
 
 	/**
 	*  Creates a single run from a table at the specified dimension.
@@ -520,91 +548,95 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		return thePanel;
 	}
 	
-	/**
-	*  Handles the user clicking on the full-left button.
-	*/
-	private void doFullLeftButton() {
-		_leftButton.setEnabled(false);
-		_rightButton.setEnabled(true);
-		
-		int dim = _origTbl.getDimensions() - 3;
-		for (int i=0; i <= dim; ++i) {
-			_index.set(_dimOrder[i], Integer64.ZERO);			//	_index[dimOrder[i]] = 0;
-		}
+    /**
+     * Handles the user clicking on the full-left button.
+     */
+    private void doFullLeftButton() {
+        for (int i = 0; i <= _origTbl.getDimensions() - 3; ++i) {
+            _index.set(_dimOrder[i], Integer64.ZERO);           //  _index[dimOrder[i]] = 0;
+        }
 
-		regeneratePlot();
-	}
+        regeneratePlot();
+    }
 
-	/**
-	*  Handles the user clicking on the left button.
-	*/
-	private void doLeftButton() {
-		_rightButton.setEnabled(true);
-		int dim = _origTbl.getDimensions() - 3;
-		int old_dim = dim;
-		
-		_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));		//	--_index[dimOrder[dim]];
-		while (dim != 0 && _index.get(_dimOrder[dim]).intValue() < 0) {
-			int bpIdx = _origTbl.getNumBreakpoints(_dimOrder[dim]) - 1;
-			_index.set(_dimOrder[dim], Integer64.valueOf(bpIdx));						//	_index[dimOrder[dim]] = bpIdx;
-			--dim;
-			_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));	//	--_index[dimOrder[dim]];
-		}
-		
-		//	Have we reached the end of all the breakpoints of
-		//	all the dimensions of the table?
-		dim = old_dim;
-		while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == 0) {
-			--dim;
-		}
-		if (dim == 0 && _index.get(_dimOrder[dim]).intValue() == 0)
-			_leftButton.setEnabled(false);
-		
-		regeneratePlot();
-	}
-	
-	/**
-	*  Handles the user clicking on the right button.
-	*/
-	private void doRightButton() {
-		_leftButton.setEnabled(true);
-		int dim = _origTbl.getDimensions() - 3;
-		int old_dim = dim;
-		
-		_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE));		//	++_index[dimOrder[dim]];
-		while ( dim != 0 && _index.get(_dimOrder[dim]).intValue() == _origTbl.getNumBreakpoints(_dimOrder[dim]) ) {
-			_index.set(_dimOrder[dim], Integer64.ZERO);			//	_index[dimOrder[dim]] = 0;
-			--dim;
-			_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE));	//	++_index[dimOrder[dim]];
-		}
-		
-		//	Have we reached the end of all the breakpoints of
-		//	all the dimensions of the table?
-		dim = old_dim;
-		while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == _origTbl.getNumBreakpoints(_dimOrder[dim]) - 1) {
-			--dim;
-		}
-		if (dim == 0 && _index.get(_dimOrder[dim]).intValue() == _origTbl.getNumBreakpoints(_dimOrder[dim]) - 1)
-			_rightButton.setEnabled(false);
-		
-		regeneratePlot();
-	}
-	
-	/**
-	*  Handles the user clicking on the full-right button.
-	*/
-	private void doFullRightButton() {
-		_leftButton.setEnabled(true);
-		_rightButton.setEnabled(false);
-		
-		int dim = _origTbl.getDimensions() - 3;
-		for (int i=0; i <= dim; ++i) {
-			int bpIdx = _origTbl.getNumBreakpoints(_dimOrder[i]) - 1;
-			_index.set(_dimOrder[i], Integer64.valueOf(bpIdx));			//	_index[dimOrder[i]] = bpIdx;
-		}
+    /**
+     * Handles the user clicking on the left button.
+     */
+    private void doLeftButton() {
+        if (atFirstPosition()) {
+            updateStepButtons();
+            return;
+        }
+        int dim = _origTbl.getDimensions() - 3;
 
-		regeneratePlot();
-	}
+        _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));    //  --_index[dimOrder[dim]];
+        while (dim != 0 && _index.get(_dimOrder[dim]).intValue() < 0) {
+            int bpIdx = _origTbl.getNumBreakpoints(_dimOrder[dim]) - 1;
+            _index.set(_dimOrder[dim], Integer64.valueOf(bpIdx));                       //  _index[dimOrder[dim]] = bpIdx;
+            --dim;
+            _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));    //  --_index[dimOrder[dim]];
+        }
+
+        regeneratePlot();
+    }
+
+    /**
+     * Handles the user clicking on the right button.
+     */
+    private void doRightButton() {
+        if (atLastPosition()) {
+            updateStepButtons();
+            return;
+        }
+        int dim = _origTbl.getDimensions() - 3;
+
+        _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE));     //  ++_index[dimOrder[dim]];
+        while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == _origTbl.getNumBreakpoints(_dimOrder[dim])) {
+            _index.set(_dimOrder[dim], Integer64.ZERO);                                 //  _index[dimOrder[dim]] = 0;
+            --dim;
+            _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE)); //  ++_index[dimOrder[dim]];
+        }
+
+        regeneratePlot();
+    }
+
+    /**
+     * Handles the user clicking on the full-right button.
+     */
+    private void doFullRightButton() {
+        for (int i = 0; i <= _origTbl.getDimensions() - 3; ++i) {
+            int bpIdx = _origTbl.getNumBreakpoints(_dimOrder[i]) - 1;
+            _index.set(_dimOrder[i], Integer64.valueOf(bpIdx));         //  _index[dimOrder[i]] = bpIdx;
+        }
+
+        regeneratePlot();
+    }
+
+    //  Are the stepped (3rd and higher) independents all at their first breakpoint?
+    private boolean atFirstPosition() {
+        for (int i = 0; i <= _origTbl.getDimensions() - 3; ++i) {
+            if (_index.get(_dimOrder[i]).intValue() != 0)
+                return false;
+        }
+        return true;
+    }
+
+    //  Are the stepped independents all at their last breakpoint? An independent with a
+    //  single breakpoint is always at its last.
+    private boolean atLastPosition() {
+        for (int i = 0; i <= _origTbl.getDimensions() - 3; ++i) {
+            if (_index.get(_dimOrder[i]).intValue() < _origTbl.getNumBreakpoints(_dimOrder[i]) - 1)
+                return false;
+        }
+        return true;
+    }
+
+    //  Enable the left and right buttons only if there is somewhere to step to.
+    private void updateStepButtons() {
+        boolean stepping = _origTbl.getDimensions() > 2;
+        _leftButton.setEnabled(stepping && !atFirstPosition());
+        _rightButton.setEnabled(stepping && !atLastPosition());
+    }
 
 	/**
 	*  Handles the user clicking on the X-Plot button.

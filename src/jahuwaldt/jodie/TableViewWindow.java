@@ -21,7 +21,6 @@
 package jahuwaldt.jodie;
 
 import jahuwaldt.js.tables.Float64Table;
-import jahuwaldt.js.tables.OTISTableReader;
 import jahuwaldt.swing.*;
 import jahuwaldt.util.GeneralFormat;
 import java.awt.BorderLayout;
@@ -38,6 +37,7 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableModel;
 import javolution.util.FastTable;
 import org.jscience.mathematics.number.Integer64;
@@ -55,10 +55,6 @@ public class TableViewWindow extends JFrame {
 
     //  The logger for this class.
     private static final Logger LOGGER = Logger.getLogger(TableViewWindow.class.getName());
-
-    //  Table meta-data keys.
-    private static final String CURVEFITDEGREE = OTISTableReader.CURVEFITDEGREE_KEY;
-    private static final String CHAMFERWIDTH = OTISTableReader.CHAMFERWIDTH_KEY;
 
     //  An adapter that will place our table data on the clipboard in an
     //  Excel compatible format.
@@ -121,11 +117,7 @@ public class TableViewWindow extends JFrame {
             interpPanel.add(label);
 
             //  Get the OTIS interpolation type.
-            indepName = OTISTableReader.sanitizeIndepName(indepName).toString();
-            String key = CURVEFITDEGREE + "_" + indepName;
-            Integer cfDeg = (Integer) tbl.getMetaData(key);
-            if (cfDeg == null)
-                cfDeg = 5;
+            int cfDeg = OTISFit.getDegree(tbl, dim);
 
             //  Create a combo-box for the interpolation type.
             MyComboBoxModel cbModel = new MyComboBoxModel(dim, cfOptions);
@@ -173,43 +165,19 @@ public class TableViewWindow extends JFrame {
                             break;
                     }
 
-                    //  Get the name of the independent variable in this dimension.
-                    String indepName = OTISTableReader.sanitizeIndepName(table.getIndepName(dim)).toString();
-
                     //  Store the new curve fit degree in the table's meta data.
-                    String key = CURVEFITDEGREE + "_" + indepName;
-                    table.putMetaData(key, cfDeg);
-
-                    key = CHAMFERWIDTH + "_" + indepName;
-                    table.removeMetaData(key);
-                    if (cfDeg == 6) {
-                        //  Handle chamfer.
-                        //  Enable the associated chamfer width.
-                        chamferLabels[dim].setEnabled(true);
-                        DecimalField tf = chamferFields[dim];
-                        tf.setEnabled(true);
-                        double Wc = tf.getValue();
-                        table.putMetaData(key, Wc);
-                    }
+                    boolean chamfer = (cfDeg == 6);
+                    chamferLabels[dim].setEnabled(chamfer);
+                    chamferFields[dim].setEnabled(chamfer);
+                    OTISFit.set(table, dim, cfDeg, chamferFields[dim].getValue());
                 }
             });
 
             //  Create a label and text field for the chamfer width.
             label = new JLabel("width = ", JLabel.TRAILING);
-            DecimalField tf;
-            if (cfDeg == 6) {
-                //  Chamfer needs a chamfer width.
-                key = CHAMFERWIDTH + "_" + indepName;
-                Double Wc = (Double) tbl.getMetaData(key);
-                if (Wc == null)
-                    Wc = 0.05;
-
-                tf = new DecimalField(Wc, 8, new GeneralFormat());
-
-            } else {
-                //  Just put in a blank entry.
+            DecimalField tf = new DecimalField(OTISFit.getChamferWidth(tbl, dim), 8, new GeneralFormat());
+            if (cfDeg != 6) {
                 label.setEnabled(false);
-                tf = new DecimalField(0.05, 8, new GeneralFormat());
                 tf.setEnabled(false);
             }
             interpPanel.add(label);
@@ -218,34 +186,17 @@ public class TableViewWindow extends JFrame {
             chamferLabels[dim] = label;
 
             //  Add an action listener and focus listener for the chamfer width text field.
-            tf.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    DecimalField tf = (DecimalField) e.getSource();
-                    int dim = 0;
-                    for (; dim < table.getDimensions(); ++dim) {
-                        if (chamferFields[dim] == tf)
-                            break;
-                    }
-                    String indepName = OTISTableReader.sanitizeIndepName(table.getIndepName(dim)).toString();
-                    String key = CHAMFERWIDTH + "_" + indepName;
-                    double Wc = tf.getValue();
-                    table.putMetaData(key, Wc);
-                }
-            });
+            final int tfDim = dim;
+            final DecimalField widthField = tf;
+            final Runnable storeWidth = () -> {
+                if (OTISFit.getDegree(table, tfDim) == 6)
+                    OTISFit.set(table, tfDim, 6, widthField.getValue());
+            };
+            tf.addActionListener(e -> storeWidth.run());
             tf.addFocusListener(new FocusAdapter() {
                 @Override
                 public void focusLost(FocusEvent e) {
-                    DecimalField tf = (DecimalField) e.getSource();
-                    int dim = 0;
-                    for (; dim < table.getDimensions(); ++dim) {
-                        if (chamferFields[dim] == tf)
-                            break;
-                    }
-                    String indepName = OTISTableReader.sanitizeIndepName(table.getIndepName(dim)).toString();
-                    String key = CHAMFERWIDTH + "_" + indepName;
-                    double Wc = tf.getValue();
-                    table.putMetaData(key, Wc);
+                    storeWidth.run();
                 }
             });
 
@@ -271,11 +222,11 @@ public class TableViewWindow extends JFrame {
         // Create a table to show the data.
         final DecimalField decField = new DecimalField(8, nfd);
         DefaultCellEditor decEditor = new DefaultCellEditor(decField) {
-            //Override DefaultCellEditor's getCellEditorValue method
-            //to return an Float, not a String:
+            //  Return the text exactly as typed. Formatting the number would round it to the
+            //  number of digits that the display uses.
             @Override
             public Object getCellEditorValue() {
-                return nfd.format(decField.getValue());
+                return decField.getText();
             }
         };
         
@@ -288,6 +239,20 @@ public class TableViewWindow extends JFrame {
         JTable tableView = new JTable(dataModel);
         tableView.setRowHeight(rowHeight);
         tableView.setDefaultEditor(String.class, decEditor);
+        tableView.setDefaultRenderer(String.class, new DefaultTableCellRenderer() {
+            //  The model holds every number at full precision (so editing and copying lose nothing).
+            //  Only the display is limited to the digits that the number format shows.
+            @Override
+            protected void setValue(Object value) {
+                String text = String.valueOf(value);
+                try {
+                    text = nfd.format(Double.parseDouble(text));
+                } catch (NumberFormatException e) {
+                    //  Not a number: show it as is.
+                }
+                super.setValue(text);
+            }
+        });
         tableView.setCellSelectionEnabled(true);
         clipboard = new TableClipboardAdapter(tableView);
         JScrollPane scrollpane = new JScrollPane(tableView);
@@ -496,7 +461,7 @@ public class TableViewWindow extends JFrame {
                 _pos = tablePosition(row, numDims, _pos);
 
                 //  Get the value from the table.
-                value = nfd.format(table.getValue(_pos));
+                value = fullPrecision(table.getValue(_pos));
 
             } else {
                 //  We are dealing with one of the independents.
@@ -505,7 +470,7 @@ public class TableViewWindow extends JFrame {
                 int idx = indepPosition(row, col);
 
                 //  Get the value from the table.
-                value = nfi.format(table.getBreakpoint(col, idx));
+                value = fullPrecision(table.getBreakpoint(col, idx).doubleValue());
             }
 
             return value;
@@ -533,13 +498,17 @@ public class TableViewWindow extends JFrame {
 
         @Override
         public void setValueAt(Object aValue, int row, int col) {
+            //  Leave the table alone if the user didn't change the cell.
+            if (aValue != null && aValue.equals(getValueAt(row, col)))
+                return;
+
             try {
 
                 int numDims = table.getDimensions();
                 if (col == numDims) {
                     //  We are dealing with the dependent value.
 
-                    double value = nfd.parse((String) aValue).doubleValue();
+                    double value = parseNumber(nfd, (String)aValue);
 
                     //  Determine position in the table.
                     _pos = tablePosition(row, numDims, _pos);
@@ -550,7 +519,7 @@ public class TableViewWindow extends JFrame {
                 } else {
                     //  We are dealing with one of the independents.
 
-                    double value = nfi.parse((String) aValue).doubleValue();
+                    double value = parseNumber(nfi, (String)aValue);
 
                     //  Determine position in the table.
                     int idx = indepPosition(row, col);
@@ -566,6 +535,23 @@ public class TableViewWindow extends JFrame {
                 TableViewWindow.this.repaint();
             }
 
+        }
+
+        /**
+         * A number as plain decimal text with every digit that is needed to get exactly the same
+         * number back.
+         */
+        private String fullPrecision(double value) {
+            if (Double.isNaN(value) || Double.isInfinite(value))
+                return String.valueOf(value);
+            return java.math.BigDecimal.valueOf(value).toPlainString();
+        }
+
+        private double parseNumber(NumberFormat format, String text) throws ParseException {
+            Number number = format.parse(text);
+            if (number == null)
+                throw new ParseException(text, 0);
+            return number.doubleValue();
         }
 
         private List<Integer64> tablePosition(int row, int numDims, List<Integer64> pos) {
