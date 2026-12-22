@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/bin-test/
+/build/
+/jars/
+/dist/
+
+# NetBeans per-user settings
+/nbproject/private/
+
+# ODIE executable (needs OTIS; never committed)
+/FORTRAN/odie
+/FORTRAN/odie.exe
+
+# macOS
+.DS_Store
