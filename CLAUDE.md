@@ -17,7 +17,7 @@ ant test      # JUnit 5 tests
 ant           # jar + macOS app in dist/ (needs ../MyJavaLib/universal_jre-main)
 ```
 
-- `buildDistributions.sh` assembles the Windows/Linux/Mac/source release archives. The source archive comes from `git archive HEAD`, so only committed files are included. The disk image's icon layout is set by `makeDmg.sh` through Finder, which needs a login session. The Windows zip gets DOS line endings from `zip -l`, so text files must be LF when it runs.
+- `scripts/buildDistributions.sh` assembles the Windows/Linux/Mac/source release archives. The source archive comes from `git archive HEAD`, so only committed files are included. The disk image's icon layout is set by `scripts/makeDmg.sh` through Finder, which needs a login session. The Windows zip gets DOS line endings from `zip -l`, so text files must be LF when it runs.
 - `ant test`: `ODIEFormatTest` and `ODIERunnerTest` need no ODIE (the latter uses `FakeODIE`, a stand-in run through a shell script). `RealODIETest` is skipped unless `FORTRAN/odie` (or `-Dtest.odie=`) is an executable. `AppFixesTest` needs a display. There is no linter.
 - Releases: the version is in `build.xml`, `resources/appStrings.properties` (`appVersion`, `appModDate`) and `README.txt`. Release tags (`vX.Y.Z`) are made at release time.
 

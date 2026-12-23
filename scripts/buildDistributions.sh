@@ -11,6 +11,11 @@
 #
 # Each distribution includes FORTRAN/odie.f.  The odie executable is part of
 # OTIS, which is export restricted, so it must never be put in any of them.
+#
+# The script can be run from any folder.  Its output goes in dist/ in the
+# project folder, the parent of the folder holding this script.
+
+cd "$(dirname "$0")/.." || exit 1
 
 # Build the windows distribution.
 DEST_FILE_PFX="jODIE_Windows"
@@ -81,4 +86,4 @@ ln -s /Applications $DEST_DIR/Applications
 cp FORTRAN/odie.f $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 cp -r dist/jODIE_Windows/Sample\ Data $DEST_DIR/Sample\ Data
-./makeDmg.sh $DEST_DIR "jODIE" dist/$DEST_FILE_PFX.dmg "jODIE.app"
+scripts/makeDmg.sh $DEST_DIR "jODIE" dist/$DEST_FILE_PFX.dmg "jODIE.app"
