@@ -546,7 +546,7 @@ public abstract class AbstractPlotWindow extends JFrame {
     public void saveChartAsSVG(JFreeChart aChart, OutputStream outputStream, int aWidth, int aHeight) throws IOException {
 
         // Use reflection to get the SVG string
-        String svg = generateSVG(aChart, getWidth(), getHeight());
+        String svg = generateSVG(aChart, aWidth, aHeight);
         if (svg == null)
             throw new IOException(MDIApplication.getInstance().getResourceBundle().getString("svgErrMsg"));
 
