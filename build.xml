@@ -162,6 +162,11 @@
             <arg line="-R ${jre_src}/${jre_name} &quot;${basedir}/${dist}/${application.jre}&quot;"/>
         </exec>
         
+        <!-- Drop any Finder files copied with the JRE; this must come before signing -->
+        <delete>
+            <fileset dir="${basedir}/${dist}/${dispName}.app" includes="**/.DS_Store" defaultexcludes="no"/>
+        </delete>
+        
         <!-- Ad hoc sign the executable -->
         <exec executable="/usr/bin/codesign">
             <arg line="--force --deep -s - &quot;${dist}/${dispName}.app&quot;"/>
