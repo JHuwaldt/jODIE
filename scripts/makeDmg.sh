@@ -17,6 +17,11 @@ hdiutil create "$RW" -srcfolder "$SRC" -fs HFS+ -format UDRW -volname "$VOL" -ov
 MNT=$(hdiutil attach "$RW" -noverify -noautoopen | sed -n 's|.*\(/Volumes/.*\)$|\1|p' | head -1)
 osascript <<OSA
 tell application "Finder"
+  -- Finder can take a few seconds to notice a newly attached disk.
+  repeat 40 times
+    if exists disk "$VOL" then exit repeat
+    delay 0.5
+  end repeat
   tell disk "$VOL"
     open
     set current view of container window to icon view
